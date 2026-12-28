@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { CookieBanner } from "@/components/layout/CookieBanner";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://torkara.com"),
+  title: "Tòrkárà | Car and bike spare parts marketplace",
+  description: "Buy car and bike spare parts from verified merchants, distributors and individual sellers. Pay securely with Tòrkárà Shield.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Tòrkárà",
+    locale: "en_NG",
+    title: "Tòrkárà | Car and bike spare parts marketplace",
+    description: "Buy car and bike spare parts from verified merchants, distributors and individual sellers. Pay securely with Tòrkárà Shield.",
+    url: "https://torkara.com/",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Tòrkárà logo" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og-image.png"] },
+};
+
+export const viewport: Viewport = { themeColor: "#275EED", colorScheme: "light", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios')}catch(e){}",
+          }}
+        />
+      </head>
+      <body>
+        {children}
+        <CookieBanner />
+      </body>
+    </html>
+  );
+}
