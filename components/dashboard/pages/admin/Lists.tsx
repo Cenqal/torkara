@@ -30,18 +30,19 @@ export const AdminSellers = () => (
 export function AdminListings() {
   return (
     <>
-      <DashTitle sub="Review, remove and restore products">Listings</DashTitle>
+      <DashTitle sub="Review individual listings. Remove and restore any product.">Listings</DashTitle>
       <Card className="mb-4">
         <Field label="Reason (required to reject or remove; sent to the seller)" placeholder="e.g. Photos do not show the part clearly" />
       </Card>
       <SearchBox placeholder="Search listings" />
-      <FilterTabs label="Status" tabs={[["All", "All"], ["Pending review", "Pending review"], ["Live", "Live"], ["Removed", "Removed"]]}>
-        {() => (
+      <FilterTabs label="Status" tabs={[["All", "All"], ["Pending review", "Individual listings to review"], ["Live", "Live"], ["Removed", "Removed"]]}>
+        {(st) => (
           <>
+            {st === "Pending review" ? <Card><EmptyBlock icon="layers" title="No individual listings to review" text="Only listings from individual sellers are reviewed. Merchant and distributor listings go live without review." /></Card> : <>
             <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted">Seller type</p>
             <FilterTabs label="Seller type" tabs={["All sellers", "Individual", "Merchant", "Distributor"].map((t) => [t, t] as const)}>
               {() => <Card><EmptyBlock icon="layers" title="No listings yet" /></Card>}
-            </FilterTabs>
+            </FilterTabs></>}
           </>
         )}
       </FilterTabs>

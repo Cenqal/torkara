@@ -9,7 +9,7 @@ export function DistributorCatalogue() {
   return (
     <>
       <DashTitle sub="Distributor · gold tick" actions={<button type="button" className="btn bs sm" onClick={() => setAdding(!adding)}>{adding ? "Close" : "Add product"}</button>}>Catalogue</DashTitle>
-      <div className="mb-6"><StatGrid><Stat label="SKUs" value="0" /><Stat label="In review" value="0" /><Stat label="Low stock" value="0" /><Stat label="Out of stock" value="0" /></StatGrid></div>
+      <div className="mb-6"><StatGrid><Stat label="SKUs" value="0" /><Stat label="Live" value="0" /><Stat label="Low stock" value="0" /><Stat label="Out of stock" value="0" /></StatGrid></div>
       {adding && (
         <Card className="mb-5">
           <b>Add to catalogue</b>
@@ -22,7 +22,7 @@ export function DistributorCatalogue() {
             <Field label="Minimum order quantity" type="number" placeholder="20" required />
           </div>
           <ShipmentMeasurements />
-          <div className="mt-3 flex gap-2"><PendingButton small>Submit for review</PendingButton><button type="button" className="btn bl sm" onClick={() => setAdding(false)}>Cancel</button></div>
+          <div className="mt-3 flex gap-2"><PendingButton small>Add product</PendingButton><button type="button" className="btn bl sm" onClick={() => setAdding(false)}>Cancel</button></div>
         </Card>
       )}
       <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">

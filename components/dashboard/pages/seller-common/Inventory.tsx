@@ -55,11 +55,11 @@ export function MerchantInventory({ rest }: { rest: string[] }) {
   return (
     <>
       <DashTitle sub="Merchant · blue tick" actions={<Link className="btn bs sm" href={dashHref("merchant", "inventory/new")}>Add product</Link>}>Inventory</DashTitle>
-      <div className="mb-6"><StatGrid><Stat label="Products" value="0" /><Stat label="Low stock" value="0" /><Stat label="Out of stock" value="0" /><Stat label="Awaiting review" value="0" /></StatGrid></div>
-      <FilterTabs label="Filter inventory" tabs={[["all", "All"], ["low", "Low stock"], ["out", "Out of stock"], ["drafts", "In review"]]}>
+      <div className="mb-6"><StatGrid><Stat label="Products" value="0" /><Stat label="Low stock" value="0" /><Stat label="Out of stock" value="0" /><Stat label="Live" value="0" /></StatGrid></div>
+      <FilterTabs label="Filter inventory" tabs={[["all", "All"], ["low", "Low stock"], ["out", "Out of stock"]]}>
         {(f) => (
           <Card>
-            <DataTable columns={f === "drafts" ? ["Listing", "Price", "Submitted"] : ["Product", "Price", "Stock", "Method", ""]} min={480} empty={{ icon: "layers", title: f === "drafts" ? "Nothing in review" : "No products yet", text: f === "drafts" ? "New listings wait here until Tòrkárà approves them." : "Add your first product to start selling.", cta: f === "drafts" ? undefined : <Link className="btn bs" href={dashHref("merchant", "inventory/new")}>Add product</Link> }} />
+            <DataTable columns={f === "drafts" ? ["Listing", "Price", "Saved"] : ["Product", "Price", "Stock", "Method", ""]} min={480} empty={{ icon: "layers", title: f === "drafts" ? "No drafts" : "No products yet", text: f === "drafts" ? "Products you save without publishing wait here." : "Add your first product to start selling.", cta: f === "drafts" ? undefined : <Link className="btn bs" href={dashHref("merchant", "inventory/new")}>Add product</Link> }} />
           </Card>
         )}
       </FilterTabs>

@@ -9,7 +9,7 @@ const KPIS: readonly [label: string, value: string, icon: string, slug: string][
   ["Open orders", "0", "package", "orders"], ["Protected by Shield", formatMoney(0), "shield", "transactions"], ["Released to sellers", formatMoney(0), "wallet", "transactions"], ["Suspended stores", "0", "flag", "sellers"],
 ];
 const QUEUE: readonly [string, string, string][] = [
-  ["Seller verifications to review", "sellers", "shield"], ["Listings awaiting approval", "listings", "layers"], ["Open disputes", "disputes", "scale"], ["Ads awaiting review", "advertising", "megaphone"], ["Reported listings", "reports", "flag"],
+  ["Seller verifications to review", "sellers", "shield"], ["Individual listings awaiting approval", "listings", "layers"], ["Open disputes", "disputes", "scale"], ["Ads awaiting review", "advertising", "megaphone"], ["Reported listings", "reports", "flag"],
 ];
 const STATUS = ["Awaiting shipment", "Shipped", "Delivered", "Return requested", "Completed", "Refunded", "Cancelled"];
 

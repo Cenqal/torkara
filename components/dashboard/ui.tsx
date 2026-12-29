@@ -60,7 +60,7 @@ export function DataTable<R = never>({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm" style={{ minWidth: min }}>
+      <table className="dt w-full text-sm" style={{ minWidth: min }}>
         <thead>
           <tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr>
         </thead>
