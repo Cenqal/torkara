@@ -186,7 +186,7 @@ export function SellerRegister() {
   };
 
   return (
-    <AuthFrame wide eyebrow="SELLER CENTER" title={`Question ${i + 1} of ${STEPS.length}`} sub="Open your Tòrkárà store in a few short steps."
+    <AuthFrame wide deskHeading={false} eyebrow="SELLER CENTER" title={`Question ${i + 1} of ${STEPS.length}`} sub="Open your Tòrkárà store in a few short steps."
       asideTitle="Open your Tòrkárà store." asideText="Answer a few short questions and we will get your store ready for verification." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "Exit" }}
       footLink={<Link href="/seller/login" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}

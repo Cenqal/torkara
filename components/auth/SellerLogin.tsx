@@ -10,7 +10,7 @@ import { PendingButton } from "@/components/ui/primitives";
 export function SellerLogin() {
   const [step, setStep] = useState(0);
   return (
-    <AuthFrame eyebrow="SELLER CENTER" title={step ? "Enter your password" : "Welcome back. How do you sign in?"} sub={step ? "Forgot it? Reset your password below." : "Use the email address on your seller account."}
+    <AuthFrame deskHeading={false} eyebrow="SELLER CENTER" title={step ? "Enter your password" : "Welcome back. How do you sign in?"} sub={step ? "Forgot it? Reset your password below." : "Use the email address on your seller account."}
       asideTitle="Sell spare parts to buyers across Africa." asideText="List your parts, reach verified buyers and get paid safely." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "About Seller Center" }}
       asideExtra={<Link href="/seller/register" className="mt-6 inline-block text-sm font-bold text-white underline">New here? Open a store</Link>}>
