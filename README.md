@@ -35,3 +35,9 @@ roles and permissions, rate limits, and file/MIME checks. The frontend does not 
 ## Security
 No secrets in code. `.env*` is git-ignored; `.env.example` lists names only. Nothing is stored in localStorage
 except the cookie-consent choice. Authorisation, roles, payments and rate limits must be enforced server-side.
+
+## Forms and validation
+- Required fields show a red asterisk (`components/ui/Req.tsx`, `.req`).
+- One validation style everywhere (`lib/validate.ts`, `.ferr`): red text under the field, red border, checked on leaving a field and on submit, cleared as the person corrects it. This is convenience only; the server must validate everything again.
+- Every product listing form (individual, merchant, distributor, admin official store) has a required Vehicle Type (Car, Bus, Truck, Trailer, Motorcycle, Tricycle) and an optional SKU.
+- Flash Sales are per fixed-price product, 1 to 7 days, chosen by the seller.

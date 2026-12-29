@@ -1,3 +1,4 @@
+import { Req } from "@/components/ui/Req";
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
 import Link from "next/link";
 import { AuthFrame } from "@/components/auth/AuthFrame";
@@ -12,8 +13,8 @@ export default function ResetPage() {
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-brand"><Icon name="lock" size={26} /></div>
         <h2 className="font-display text-2xl font-extrabold">Forgot your password?</h2>
         <p className="mt-2 text-muted">Enter the email address on your account and we’ll send you a 6-digit code to reset it.</p>
-        <label className="mt-4 block text-sm text-muted">Email address <span aria-hidden="true">*</span><input className="fld" type="email" placeholder="you@example.com" autoComplete="email" required /></label>
-        <PendingButton className="mt-5 w-full" title="Password reset is available when the authentication service is connected">Send reset code</PendingButton>
+        <label className="mt-4 block text-sm text-muted">Email address<Req /><input className="fld" type="email" placeholder="you@example.com" autoComplete="email" required /></label>
+        <PendingButton className="mt-5 w-full">Send reset code</PendingButton>
         <p className="mt-4 text-center"><Link href="/login" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-brand"><Icon name="arrow-left" size={16} />Back to sign in</Link></p>
       </NoSubmitForm>
     </AuthFrame>

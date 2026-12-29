@@ -1,4 +1,5 @@
 "use client";
+import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthFrame } from "./AuthFrame";
@@ -26,7 +27,6 @@ const OWN: readonly [string, string, boolean][] = [
 ];
 const DIST = "Import or wholesale licence, or authorised-dealer or supplier agreements";
 const CURRENCIES = Array.from(new Map(COUNTRIES.map((c) => [c[1], c[2]])).entries()).sort((a, b) => a[0].localeCompare(b[0]));
-const Req = () => <span aria-hidden="true"> *</span>;
 
 interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; street: string; city: string; state: string; post: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
 const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", street: "", city: "", state: "", post: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
@@ -131,7 +131,7 @@ export function SellerRegister() {
       <>
         <label className="mt-3 block text-sm text-muted">Password<Req /><input className="fld" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(e) => set("pw", e.target.value)} /></label>
         <label className="mt-3 block text-sm text-muted">Confirm password<Req /><input className="fld" type="password" autoComplete="new-password" placeholder="Type it again" value={f.pw2} onChange={(e) => set("pw2", e.target.value)} /></label>
-        {f.pw.length > 0 && f.pw.length < 8 ? <p className="mt-2 text-xs text-spark" role="status">Use at least 8 characters.</p> : f.pw2 && f.pw !== f.pw2 ? <p className="mt-2 text-xs text-spark" role="status">The passwords do not match.</p> : null}
+        {f.pw.length > 0 && f.pw.length < 8 ? <p className="ferr" role="alert">Your password must be at least 8 characters.</p> : f.pw2 && f.pw !== f.pw2 ? <p className="ferr" role="alert">The passwords do not match.</p> : null}
       </>
     ),
     cats: (
@@ -146,7 +146,6 @@ export function SellerRegister() {
           <legend className="text-sm font-bold">How is your business registered in {f.country}?</legend>
           <div className="hrow mt-2 flex gap-2">{([["company", "Registered company"], ["sole", "Business name or sole trader"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={f.structure === k} onClick={() => set("structure", k)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold ${f.structure === k ? "bg-brand text-white" : "border border-line bg-panel"}`}>{l}</button>)}</div>
         </fieldset>
-        <p className="mb-2 rounded-xl bg-tint p-3 text-sm">Document upload switches on when secure document storage is connected. These are the items you will be asked for.</p>
         <p className="mb-2 mt-4 text-sm font-bold">Business documents (KYB)</p>
         {bizDocs.map((d) => <Slot key={d.id} label={d.label} opt={d.opt} />)}
         <p className="mb-2 mt-5 text-sm font-bold">Owner identity (KYC)</p>
@@ -196,9 +195,8 @@ export function SellerRegister() {
       {body[key]}
       <div className="mt-6 flex justify-between gap-3">
         {i > 0 ? <button type="button" className="btn bl" onClick={() => setI(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-        {last ? <PendingButton title="Submitting needs the seller verification service">Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled={!ok} onClick={() => setI(i + 1)}>Continue</button>}
+        {last ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled={!ok} onClick={() => setI(i + 1)}>Continue</button>}
       </div>
-      {last && <p className="mt-3 text-xs text-muted">Applications are accepted once the seller verification service is connected. Nothing you entered here is saved.</p>}
     </AuthFrame>
   );
 }

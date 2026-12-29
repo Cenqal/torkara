@@ -32,7 +32,7 @@ export function WalletPage({ role }: { role: DashRole }) {
       </div>
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card title="Transactions">
-          <DataTable columns={["Activity", "Status", "Amount"]} min={420} empty={{ icon: "receipt", title: "No activity yet", text: "Deposits, payments, refunds and withdrawals appear here." }} />
+          <DataTable columns={["Activity", "Status", "Amount"]} min={420} empty={{ icon: "receipt", title: "No activity yet", }} />
         </Card>
         <div className="space-y-5">
           <Card title="Deposit money">

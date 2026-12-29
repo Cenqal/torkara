@@ -1,4 +1,5 @@
 "use client";
+import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -12,7 +13,7 @@ function Row({ a, b, cls = "" }: { a: string; b: string; cls?: string }) {
   return <p className={`flex justify-between text-sm ${cls}`}><span>{a}</span><span>{b}</span></p>;
 }
 function TextField({ label, ph, type = "text", req }: { label: string; ph?: string; type?: string; req?: boolean }) {
-  return <label className="mt-3 block text-sm text-muted">{label}{req && <span aria-hidden="true"> *</span>}<input className="fld" type={type} placeholder={ph} /></label>;
+  return <label className="mt-3 block text-sm text-muted">{label}{req &&<Req />}<input className="fld" type={type} placeholder={ph} /></label>;
 }
 
 /** Checkout layout. The cart is empty and paying needs the wallet, orders and delivery services, so Pay stays unavailable. */
@@ -32,7 +33,7 @@ export function CheckoutPage() {
             <TextField label="Recipient’s full name" ph="Full name" req />
             <TextField label="Phone number" ph="+234 800 000 0000" type="tel" req />
             {ng ? (
-              <label className="mt-3 block text-sm text-muted">State <span aria-hidden="true">*</span><select className="fld" aria-label="State" defaultValue=""><option value="">Choose your state</option>{NG_STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
+              <label className="mt-3 block text-sm text-muted">State<Req /><select className="fld" aria-label="State" defaultValue=""><option value="">Choose your state</option>{NG_STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
             ) : <TextField label="State / Province / Region" ph="State" req />}
             <TextField label="City" ph="City" req />
             <TextField label="Area" ph="e.g. Allen" />
@@ -48,7 +49,7 @@ export function CheckoutPage() {
           <div className="pn">
             <h2 className="font-display font-bold">Coupon</h2>
             {coupon ? (
-              <div className="mt-2 flex gap-2"><input className="fld !mt-0 flex-1 uppercase" placeholder="Enter coupon code" aria-label="Coupon code" /><PendingButton title="Coupons are available when the orders service is connected">Apply</PendingButton></div>
+              <div className="mt-2 flex gap-2"><input className="fld !mt-0 flex-1 uppercase" placeholder="Enter coupon code" aria-label="Coupon code" /><PendingButton>Apply</PendingButton></div>
             ) : <button type="button" className="mt-1 text-sm font-extrabold text-brand" onClick={() => setCoupon(true)}>Have a coupon code?</button>}
           </div>
           <div className="pn">
@@ -66,8 +67,7 @@ export function CheckoutPage() {
           <div className="mb-3 space-y-1.5 text-sm"><Row a="Total delivery" b={formatMoney(0)} cls="font-bold" /></div>
           <p className="mb-3 flex justify-between border-t border-line pt-3 text-lg font-bold"><span>Final payable</span><span className="font-display">{formatMoney(0)}</span></p>
           <p className="mb-3 flex items-start gap-2 rounded-xl bg-tint p-3 text-sm text-brand"><span className="mt-0.5 shrink-0"><Icon name="shield" size={22} /></span><span><b>Tòrkárà Shield</b><br /><span className="text-muted">Each shipment is protected separately until you confirm the part fits, or 5 days after that shipment is delivered. Delivery fees are not part of the protected amount.</span></span></p>
-          <PendingButton className="w-full" title="Paying is available when the wallet and orders services are connected">Pay from wallet</PendingButton>
-          <p className="mt-2 text-xs text-muted">You will confirm with your 4-digit wallet PIN in a pop-up once payments are connected.</p>
+          <PendingButton className="w-full">Pay from wallet</PendingButton>
         </div>
       </div>
     </>

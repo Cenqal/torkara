@@ -33,9 +33,6 @@ export function SellerDirectory({ sellers }: { sellers: Seller[] }) {
               <GhostSellerCard key={i} />
             ))}
           </div>
-          <p className="absolute inset-x-0 top-1/4 mx-auto w-fit max-w-[90%] rounded-full bg-panel px-5 py-2.5 text-center text-sm font-bold text-muted shadow-md ring-1 ring-line">
-            {sellers.length === 0 ? "No verified sellers yet" : "No sellers match."}
-          </p>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">

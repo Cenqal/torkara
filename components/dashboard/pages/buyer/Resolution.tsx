@@ -88,11 +88,11 @@ function ReportWizard() {
         </ol>
         <h2 className="font-display text-xl font-extrabold">{head[0]}</h2>
         <p className="mb-4 mt-1 text-sm text-muted">{head[1]}</p>
-        {i === 0 && <EmptyBlock icon="package" title="No orders to report" text="Delivered orders within the 5-day window appear here." />}
+        {i === 0 && <EmptyBlock icon="package" title="No orders to report" />}
         {i === 1 && <EmptyBlock icon="truck" title="No shipments" text="Choose an order first." />}
         {i === 2 && <div className="space-y-3">{CATEGORIES.map((x) => (
           <Option key={x[0]} on={cat === x[0]} onClick={() => setCat(x[0])}>
-            <span className="flex items-center gap-2 font-bold"><span className="text-brand"><Icon name={x[2]} size={18} /></span>{x[1]}</span>
+            <span className="block font-bold">{x[1]}</span>
             <span className="block text-sm text-muted">{x[3]}</span>
           </Option>
         ))}</div>}

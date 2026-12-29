@@ -51,6 +51,7 @@ export function ProductCard({ product: p, sellerName }: { product: Product; sell
           {[p.brand, p.condition].filter(Boolean).join(" · ")}
         </p>
         <p className="mt-auto pt-2 font-display text-base font-extrabold sm:text-lg">{price}</p>
+        {p.flashEndsAt && <p className="mt-1 text-xs font-bold text-[#8A3B00]">Flash sale · ends {new Date(p.flashEndsAt).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>}
       </div>
     </Link>
   );

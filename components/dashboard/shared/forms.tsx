@@ -1,7 +1,9 @@
 "use client";
+import { Req } from "@/components/ui/Req";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Field } from "../ui";
+import { VEHICLE_TYPES } from "@/lib/content/categories";
 
 /** Five picture slots (main plus four extras). Files stay in the browser until an upload service exists. */
 export function ImageGrid() {
@@ -33,7 +35,7 @@ export function ImageGrid() {
 export function ShipmentMeasurements() {
   return (
     <div className="mt-4 rounded-2xl bg-tint p-3">
-      <b className="text-sm">Shipment measurements <span aria-hidden="true">*</span></b>
+      <b className="text-sm">Shipment measurements<Req /></b>
       <p className="mt-1 text-xs text-muted">GIG Logistics prices delivery from these. Enter the weight and size of the packed parcel. For example, an alternator packed in its box might be 6.5 kg and 30 × 22 × 22 cm. An engine, a litre of oil and a wiper blade each have their own real measurements.</p>
       <div className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
         <Field label="Weight (kg)" type="number" placeholder="e.g. 6.5" />
@@ -48,4 +50,21 @@ export function ShipmentMeasurements() {
       <p className="text-xs text-muted">If one package holds several units (a carton of 4 oil bottles), enter the carton’s weight and size and how many units it holds.</p>
     </div>
   );
+}
+
+/** Required on every product listing form: the kind of vehicle the part is for. */
+export function VehicleTypeField() {
+  return (
+    <label className="mt-3 block text-sm text-muted">Vehicle type<Req />
+      <select className="fld" required defaultValue="">
+        <option value="" disabled>Choose a vehicle type</option>
+        {Object.entries(VEHICLE_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Optional Stock Keeping Unit, the seller's own code for the product. */
+export function SkuField() {
+  return <Field label="SKU (optional)" placeholder="Your own stock code, e.g. BP-FR-0142" hint="Stock Keeping Unit. Helps you find this product in your own records." />;
 }

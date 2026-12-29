@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Seller } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
-import { Initials, PendingButton, VerifiedTick } from "@/components/ui/primitives";
+import { Avatar, PendingButton, VerifiedTick } from "@/components/ui/primitives";
 
 const KIND_LABEL = { official: "Official store", merchant: "Merchant", distributor: "Distributor", individual: "Individual seller" } as const;
 
@@ -9,7 +9,7 @@ export function SellerCard({ seller: s, productCount = 0 }: { seller: Seller; pr
   return (
     <div className="pn !p-0 overflow-hidden">
       <Link href={`/store/${s.id}`} className="group flex items-center gap-4 rounded-2xl bg-panel p-4 text-ink transition hover:shadow-xl">
-        <Initials name={s.name} kind={s.kind} className="h-14 w-14 text-lg" />
+        <Avatar name={s.name} kind={s.kind} src={s.avatarUrl} className="h-14 w-14 text-lg" />
         <span className="min-w-0 flex-1">
           <b className="flex items-center gap-1.5 font-display text-base">
             <span className="truncate">{s.name}</span>

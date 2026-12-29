@@ -3,11 +3,11 @@ import { useState } from "react";
 import { formatMoney } from "@/lib/format";
 import { Card, DashTitle, DataTable, PendingButton, Stat, StatGrid } from "../../ui";
 
-function Bars({ title, text, tone }: { title: string; text: string; tone: "brand" | "spark" }) {
+function Bars({ title, text, tone }: { title: string; text?: string; tone: "brand" | "spark" }) {
   return (
     <Card>
       <h2 className="font-display font-bold">{title}</h2>
-      <p className="mt-2 text-sm text-muted">{text}</p>
+      {text && <p className="mt-2 text-sm text-muted">{text}</p>}
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-tint"><div className={`h-full ${tone === "brand" ? "bg-brand" : "bg-spark"}`} style={{ width: "0%" }} /></div>
     </Card>
   );
@@ -32,7 +32,7 @@ export function SellerReports({ role }: { role: string }) {
       </Card>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Bars title="Top products" text="No sales in this period." tone="brand" />
-        <Bars title="What buyers search for" text="Terms typed into search across Tòrkárà appear here. Stock the parts people look for." tone="spark" />
+        <Bars title="What buyers search for" tone="spark" />
       </div>
     </div>
   );

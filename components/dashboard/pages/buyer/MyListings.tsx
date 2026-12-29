@@ -5,7 +5,7 @@ import { NG_STATES } from "@/lib/content/ng-states";
 import { dashHref } from "../../nav";
 import { Card, DashTitle, DataTable, Field, PendingButton, SelectField, AreaField, Stat, StatGrid } from "../../ui";
 import { FilterTabs } from "../../shared/FilterTabs";
-import { ImageGrid, ShipmentMeasurements } from "../../shared/forms";
+import { ImageGrid, ShipmentMeasurements, SkuField, VehicleTypeField } from "../../shared/forms";
 
 const SUB = "Spare parts you sell as an individual";
 const MAX = 4;
@@ -39,7 +39,7 @@ export function MyListings({ rest }: { rest: string[] }) {
         <Tabs active="offers" />
         <div className="mb-6"><StatGrid><Stat label="New offers" value="0" /><Stat label="Countered" value="0" /><Stat label="Accepted" value="0" /><Stat label="All offers" value="0" /></StatGrid></div>
         <FilterTabs label="Filter offers" tabs={[["all", "All"], ["new", "New"], ["countered", "Countered"], ["accepted", "Accepted"], ["closed", "Closed"]]}>
-          {() => <Card><DataTable columns={["Part", "From", "Asking", "Offer", "Status", "Action"]} min={640} empty={{ icon: "tag", title: "No offers here", text: "Buyers send offers on your listings. They appear here for you to accept, counter or decline." }} /></Card>}
+          {() => <Card><DataTable columns={["Part", "From", "Asking", "Offer", "Status", "Action"]} min={640} empty={{ icon: "tag", title: "No offers here", }} /></Card>}
         </FilterTabs>
       </>
     );
@@ -51,7 +51,7 @@ export function MyListings({ rest }: { rest: string[] }) {
         <Tabs active="sales" />
         <div className="mb-6"><StatGrid><Stat label="Sales" value="0" /><Stat label="Completed" value="0" /><Stat label="In Shield" value="₦0" /><Stat label="Paid to wallet" value="₦0" /></StatGrid></div>
         <p className="mb-4 text-sm text-muted">Sale proceeds are paid to your personal wallet after the buyer confirms fitment, minus the Tòrkárà commission.</p>
-        <Card><DataTable columns={["Order", "Part", "Buyer", "Sale price", "You receive", "Status", ""]} min={760} empty={{ icon: "package", title: "No sales yet", text: "When a buyer orders one of your parts, the sale appears here." }} /></Card>
+        <Card><DataTable columns={["Order", "Part", "Buyer", "Sale price", "You receive", "Status", ""]} min={760} empty={{ icon: "package", title: "No sales yet", }} /></Card>
       </>
     );
   }
@@ -62,14 +62,16 @@ export function MyListings({ rest }: { rest: string[] }) {
         <Meter />
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Card title="Part details">
-            <Field label="Part name" placeholder="e.g. Toyota Corolla front bumper" />
-            <SelectField label="System category" options={["Choose a category", ...SYSTEMS]} />
+            <Field label="Part name" placeholder="e.g. Toyota Corolla front bumper" required />
+            <VehicleTypeField />
+            <SelectField label="System category" options={SYSTEMS} required />
+            <SkuField />
             <SelectField label="Condition" options={["Tokunbo (Used)", "New"]} />
-            <Field label="Fits (make, model, years)" placeholder="e.g. Toyota Corolla 2014–2019" />
-            <AreaField label="Description" rows={3} placeholder="Condition, part number, reason for selling" />
-            <Field label="Asking price (NGN)" type="number" placeholder="0" />
-            <SelectField label="State where the part is" options={["Choose a state", ...NG_STATES]} />
-            <Field label="City" placeholder="City" />
+            <Field label="Fits (make, model, years)" placeholder="e.g. Toyota Corolla 2014–2019" required />
+            <AreaField label="Description" rows={3} placeholder="Condition, part number, reason for selling" required />
+            <Field label="Asking price (NGN)" type="number" placeholder="0" required />
+            <SelectField label="State where the part is" options={NG_STATES} required />
+            <Field label="City" placeholder="City" required />
             <ShipmentMeasurements />
             <ImageGrid />
             <PendingButton className="mt-5">Submit for review</PendingButton>

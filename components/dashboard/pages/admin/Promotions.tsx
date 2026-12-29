@@ -82,16 +82,15 @@ function Discounts() {
 function Flash() {
   return (
     <Split>
-      <Card title="Flash-sale events">
-        <p className="py-4 text-sm text-muted">No flash-sale events yet.</p>
-        <h2 className="mb-2 mt-3 font-display font-bold">Submissions and live sales</h2>
-        <DataTable columns={["Seller", "Products", "Discount", "Funding", "Status", "Featured", ""]} min={720} empty={{ title: "No submissions yet." }} />
+      <Card title="Products in Flash Sales">
+        <DataTable columns={["Product", "Seller", "Discount", "Funding", "Ends", "Status", "Featured", ""]} min={760} empty={{ title: "No products in Flash Sales." }} />
       </Card>
-      <Side title="Create an event">
-        <Field label="Event name" /><Field label="Starts" type="datetime-local" /><Field label="Ends" type="datetime-local" />
-        <Field label="Minimum discount to join (%)" type="number" placeholder="10" />
-        <p className="mt-2 text-xs text-muted">Sellers join with fixed-price products only. Negotiation products can’t take part.</p>
-        <div className="mt-3"><PendingButton small>Create event</PendingButton></div>
+      <Side title="How Flash Sales works">
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+          <li>Sellers choose individual fixed-price products. Flash Sales is not tied to a merchant or an event.</li>
+          <li>Each product stays for the time its seller picks, up to seven days.</li>
+          <li>Negotiation products can’t take part.</li>
+        </ul>
       </Side>
     </Split>
   );
@@ -117,7 +116,7 @@ function Influencers() {
 export function AdminCoupons() {
   return (
     <Split>
-      <Card title="All coupons"><DataTable columns={["Code", "Discount", "Minimum", "Used", "Expires", "Status", ""]} min={640} empty={{ icon: "tag", title: "No coupon codes yet", text: "Platform coupon codes appear here." }} /></Card>
+      <Card title="All coupons"><DataTable columns={["Code", "Discount", "Minimum", "Used", "Expires", "Status", ""]} min={640} empty={{ icon: "tag", title: "No coupon codes yet", }} /></Card>
       <Side title="Create a coupon code">
         <p className="text-sm text-muted">Tòrkárà funds platform coupons.</p>
         <Field label="Coupon code" placeholder="e.g. WELCOME10" />

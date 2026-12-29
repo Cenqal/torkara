@@ -6,7 +6,7 @@ export function Placeholder({ title }: { title: string } & Partial<DashPageProps
   return (
     <>
       <DashTitle>{title}</DashTitle>
-      <Card><EmptyBlock title="Nothing here yet" text="This section will fill in when your account has data." /></Card>
+      <Card><EmptyBlock title="Nothing here yet" /></Card>
     </>
   );
 }

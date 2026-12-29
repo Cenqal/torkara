@@ -22,3 +22,26 @@ export async function getSeller(_id: string): Promise<Seller | null> {
 export async function listReviews(_scope: { productId?: string; sellerId?: string }): Promise<Paged<Review>> {
   return none<Review>();
 }
+
+import type { BannerAd, CampaignBanner, SponsoredSet } from "@/lib/types";
+
+/** Parts from the stores the signed-in person follows. */
+export async function listFollowedProducts(): Promise<Paged<Product>> {
+  return none<Product>();
+}
+/** Live stores worth following, used when the person follows nobody yet. */
+export async function listSuggestedStores(): Promise<Paged<Seller>> {
+  return none<Seller>();
+}
+/** Paid banners for a named placement, for example "Home promo row" or "Home wide banner". */
+export async function listBannerAds(_placement: string): Promise<BannerAd[]> {
+  return [];
+}
+/** Sponsored parts and featured stores for the homepage. */
+export async function getHomeSponsored(): Promise<SponsoredSet> {
+  return { parts: [], stores: [] };
+}
+/** Live campaigns, and campaigns starting within five days. */
+export async function listCampaignBanners(): Promise<CampaignBanner[]> {
+  return [];
+}

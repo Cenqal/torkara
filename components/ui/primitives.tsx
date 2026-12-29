@@ -1,3 +1,4 @@
+import { Character } from "@/components/profile/Character";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
@@ -34,16 +35,14 @@ export function PendingButton({
   small,
   className,
   children,
-  title = "Available when accounts are connected",
 }: {
   tone?: Tone;
   small?: boolean;
   className?: string;
   children: ReactNode;
-  title?: string;
 }) {
   return (
-    <button type="button" disabled aria-disabled="true" title={title} className={cx("btn", TONE[tone], small && "sm", className)}>
+    <button type="button" disabled aria-disabled="true" className={cx("btn", TONE[tone], small && "sm", className)}>
       {children}
     </button>
   );
@@ -126,14 +125,14 @@ export function PageHead({
   );
 }
 
-export function EmptyState({ icon, title, text, cta, as: Tag = "h1" }: { icon: string; title: string; text: string; cta?: ReactNode; as?: "h1" | "h2" | "h3" }) {
+export function EmptyState({ icon, title, text, cta, as: Tag = "h1" }: { icon: string; title: string; text?: string; cta?: ReactNode; as?: "h1" | "h2" | "h3" }) {
   return (
     <div className="mx-auto max-w-md py-14 text-center">
       <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-tint text-brand">
         <Icon name={icon} size={34} />
       </div>
       <Tag className="font-display text-2xl font-extrabold md:text-3xl">{title}</Tag>
-      <p className="mx-auto mt-2 text-muted">{text}</p>
+      {text && <p className="mx-auto mt-2 text-muted">{text}</p>}
       {cta && <div className="mt-6 flex flex-wrap justify-center gap-3">{cta}</div>}
     </div>
   );
@@ -196,23 +195,27 @@ export function ImageFrame({ src, alt, square = false }: { src?: string; alt: st
   );
 }
 
-export function Initials({ name, kind, className }: { name: string; kind: SellerKind; className?: string }) {
-  const text = name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+/**
+ * Profile picture. Individual accounts are always circular and fall back to their chosen character;
+ * merchant, distributor and official stores are always square-rounded and fall back to initials.
+ */
+export function Avatar({ name, kind, src, character, background, className }: { name: string; kind: SellerKind; src?: string; character?: number; background?: number | null; className?: string }) {
+  const round = kind === "individual";
+  const shape = round ? "rounded-full" : "rounded-[22%]";
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" className={cx("shrink-0 object-cover", shape, className)} />;
+  }
+  if (round) {
+    return <span className={cx("inline-block shrink-0 overflow-hidden", shape, className)} aria-hidden="true"><Character index={character ?? 0} bg={background ?? null} /></span>;
+  }
+  const text = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <span
-      className={cx(
-        "flex shrink-0 items-center justify-center rounded-[22%] font-display font-extrabold",
-        kind === "distributor" ? "bg-gold text-[#1A1208]" : "bg-navy text-white",
-        className,
-      )}
-      aria-hidden="true"
-    >
+    <span className={cx("flex shrink-0 items-center justify-center font-display font-extrabold", shape, kind === "distributor" ? "bg-gold text-[#1A1208]" : "bg-navy text-white", className)} aria-hidden="true">
       {text}
     </span>
   );
 }
+
+/** Kept for existing imports; use Avatar. */
+export const Initials = ({ name, kind, className }: { name: string; kind: SellerKind; className?: string }) => <Avatar name={name} kind={kind} className={className} />;

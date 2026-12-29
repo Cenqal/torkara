@@ -1,4 +1,6 @@
 "use client";
+import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
+import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -8,7 +10,7 @@ import { COUNTRIES, flagOf } from "@/lib/content/countries";
 function Google() {
   return (
     <>
-      <button type="button" disabled aria-disabled="true" title="Available when accounts are connected" className="btn bl w-full !border-line !text-ink">
+      <button type="button" disabled aria-disabled="true" className="btn bl w-full !border-line !text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" /><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" /><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" /></svg>
         Continue with Google
       </button>
@@ -20,7 +22,7 @@ function Google() {
 function Field({ label, type = "text", placeholder, auto, id }: { label: string; type?: string; placeholder?: string; auto?: string; id: string }) {
   return (
     <label htmlFor={id} className="mt-3 block text-sm text-muted">
-      {label} <span aria-hidden="true">*</span>
+      {label}<Req />
       <input id={id} className="fld" type={type} placeholder={placeholder} autoComplete={auto} required aria-required="true" />
     </label>
   );
@@ -58,7 +60,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           </div>
         </header>
         <main className="relative mx-auto -mt-8 w-full max-w-xl px-4 pb-10 sm:px-6 lg:mt-0 lg:max-w-md lg:px-0 lg:pb-0">
-          <form className="pn !p-5 sm:!p-7 lg:!border-0 lg:!bg-transparent lg:!p-0 lg:!shadow-none" onSubmit={(e) => e.preventDefault()}>
+          <NoSubmitForm className="pn !p-5 sm:!p-7 lg:!border-0 lg:!bg-transparent lg:!p-0 lg:!shadow-none">
             <div className="mb-4 grid grid-cols-2 gap-2">
               <Link href="/signup" className={`btn ${signup ? "bb" : "bl"}`}>Sign up</Link>
               <Link href="/login" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
@@ -88,7 +90,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                 <Field id="ae" label="Email address" type="email" placeholder="you@example.com" auto="email" />
                 <div className="mt-3">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <label htmlFor="apw" className="text-muted">Password <span aria-hidden="true">*</span></label>
+                    <label htmlFor="apw" className="text-muted">Password<Req /></label>
                     <Link href="/reset" className="-my-3 inline-flex min-h-[44px] items-center font-extrabold text-brand">Forgot password?</Link>
                   </div>
                   <span className="relative block">
@@ -100,10 +102,9 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                 </div>
               </>
             )}
-            <PendingButton className="mt-5 w-full" title="Accounts are available when the authentication service is connected">{signup ? "Sign up" : "Sign in"}</PendingButton>
-            <p className="mt-3 text-xs text-muted">Accounts switch on when the authentication service is connected.</p>
+            <PendingButton className="mt-5 w-full">{signup ? "Sign up" : "Sign in"}</PendingButton>
             <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
-          </form>
+          </NoSubmitForm>
         </main>
       </div>
     </div>

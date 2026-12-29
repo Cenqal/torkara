@@ -186,7 +186,7 @@ export function ProductDetail({
         {/* Details */}
         <div className="pn min-w-0 !p-0 lg:col-start-1 lg:row-start-2">
           <Section id="sec-desc" title="Description">
-            <p className="text-[15px] leading-relaxed text-muted">{p?.description ?? "The seller’s description of the part appears here."}</p>
+            <p className="text-[15px] leading-relaxed text-muted">{p?.description ?? ""}</p>
             <ul className="mt-3 list-inside list-disc space-y-1 text-[15px]">
               <li>Condition: {p?.condition ?? dash}</li>
               <li>Brand: {p?.brand ?? dash}</li>
@@ -245,7 +245,7 @@ export function ProductDetail({
                 </p>
               </div>
             </div>
-            <button type="button" disabled className="mt-4 flex items-center gap-1.5 text-xs font-bold text-muted" title="Available when accounts are connected">
+            <button type="button" disabled className="mt-4 flex items-center gap-1.5 text-xs font-bold text-muted">
               <Icon name="flag" size={14} />
               Report this listing
             </button>
@@ -272,7 +272,7 @@ export function ProductDetail({
             </div>
             <div className="mt-5 space-y-4">
               {reviews.length === 0 ? (
-                <p className="border-t border-line pt-4 text-sm text-muted">No reviews yet. Reviews from verified purchases appear here.</p>
+                <p className="border-t border-line pt-4 text-sm text-muted">No reviews yet.</p>
               ) : (
                 reviews.slice(0, 3).map((r) => (
                   <div key={r.id} className="flex items-start gap-3 border-t border-line pt-4">

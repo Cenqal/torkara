@@ -23,8 +23,7 @@ export default function ContactPage() {
           <label className="mt-3 block text-sm text-muted">Topic<select className="fld">{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></label>
           <label className="mt-3 block text-sm text-muted">Order number (optional)<input className="fld" type="text" placeholder="e.g. TKR-ORD-2026-000123" /></label>
           <label className="mt-3 block text-sm text-muted">Message<textarea rows={5} className="fld" /></label>
-          <PendingButton className="mt-4" title="Sending messages is available when the support service is connected">Send message</PendingButton>
-          <p id="contact-note" className="mt-3 text-xs text-muted">Sending is switched on when the support service is connected. Until then, write to support@torkara.com.</p>
+          <PendingButton className="mt-4">Send message</PendingButton>
         </form>
         <div className="space-y-5">
           <div className="pn">

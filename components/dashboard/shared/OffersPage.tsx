@@ -29,7 +29,7 @@ export function OffersPage({ role }: { role: DashRole }) {
       <FilterTabs label="Filter offers" tabs={[["all", "All"], ["new", "New"], ["countered", q ? "Quoted" : "Countered"], ["accepted", "Accepted"], ["closed", "Closed"]]}>
         {() => (
           <div className="mb-5">
-            <Card><DataTable columns={["Product", "From", "Listed", "Offer", "Status", "Action"]} min={640} empty={{ icon: "tag", title: "No offers here", text: "Offers on your parts appear here." }} /></Card>
+            <Card><DataTable columns={["Product", "From", "Listed", "Offer", "Status", "Action"]} min={640} empty={{ icon: "tag", title: "No offers here", }} /></Card>
           </div>
         )}
       </FilterTabs>

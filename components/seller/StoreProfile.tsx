@@ -1,6 +1,6 @@
 import type { Seller, Product, Review } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
-import { Initials, PendingButton, VerifiedTick } from "@/components/ui/primitives";
+import { Avatar, PendingButton, VerifiedTick } from "@/components/ui/primitives";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { GhostProductCard } from "@/components/product/ProductCard";
 
@@ -17,7 +17,7 @@ export function StoreProfile({ seller: s, products, reviews }: { seller: Seller 
           <div className="relative z-10 -mt-12 flex items-end justify-between gap-3 sm:-mt-16">
             <span className="inline-flex">
               {s ? (
-                <Initials name={s.name} kind={s.kind} className="h-24 w-24 text-3xl shadow-xl ring-4 ring-white sm:h-32 sm:w-32 sm:text-4xl" />
+                <Avatar name={s.name} kind={s.kind} src={s.avatarUrl} className="h-24 w-24 text-3xl shadow-xl ring-4 ring-white sm:h-32 sm:w-32 sm:text-4xl" />
               ) : (
                 <span className="flex h-24 w-24 items-center justify-center rounded-[22%] bg-tint text-brand shadow-xl ring-4 ring-white sm:h-32 sm:w-32">
                   <Icon name="store" size={36} />
@@ -82,7 +82,6 @@ export function StoreProfile({ seller: s, products, reviews }: { seller: Seller 
             <div className="grid-c" aria-hidden="true">
               {Array.from({ length: 4 }).map((_, i) => <GhostProductCard key={i} />)}
             </div>
-            <p className="absolute inset-x-0 top-1/3 mx-auto w-fit max-w-[90%] rounded-full bg-panel px-5 py-2.5 text-center text-sm font-bold text-muted shadow-md ring-1 ring-line">No products yet</p>
           </div>
         )}
       </section>
@@ -100,7 +99,7 @@ export function StoreProfile({ seller: s, products, reviews }: { seller: Seller 
             ))}
           </div>
         ) : (
-          <p className="text-muted">No reviews yet. Reviews from verified purchases appear here.</p>
+          <p className="text-muted">No reviews yet.</p>
         )}
       </section>
     </div>

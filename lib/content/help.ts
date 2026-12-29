@@ -375,7 +375,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "## What you can create",
    "- Product discount: a percentage or fixed amount off one product, for the dates you choose.",
    "- Store-wide promotion: a percentage or fixed amount off every fixed-price product in your store. A fixed amount comes off each product, one product at a time.",
-   "- Flash sale: pick an open flash-sale event, your products and the discount. Tòrkárà reviews each entry and may approve it, ask for changes or reject it.",
+   "- Flash sale: pick individual fixed-price products, set the discount and choose how long each product stays in Flash Sales, up to seven days.",
    "Discounts apply automatically. Buyers do not need a code.",
    "## Rules",
    "- No discount can be more than 50% off a product.",

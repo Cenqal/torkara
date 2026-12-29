@@ -57,7 +57,7 @@ export function DashShell({ role, children }: { role: DashRole; children: ReactN
             <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:bg-tint" onClick={() => setOpen(false)} aria-label="Close menu"><Icon name="close" size={18} /></button>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-tint p-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[22%] bg-navy text-white"><Icon name={role === "buyer" ? "user" : role === "admin" ? "shield" : "store"} size={20} /></span>
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center ${role === "buyer" ? "rounded-full" : "rounded-[22%]"} bg-navy text-white`}><Icon name={role === "buyer" ? "user" : role === "admin" ? "shield" : "store"} size={20} /></span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-sm">{roleName}</b>
               <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>

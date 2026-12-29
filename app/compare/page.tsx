@@ -24,7 +24,7 @@ export default function ComparePage() {
         </section>
         <section>
           <h2 className="mb-3 font-display text-2xl font-extrabold">Parts you can compare</h2>
-          <Panel><EmptyState as="h3" icon="scale" title="Nothing to compare yet" text="Parts offered by two or more sellers appear here." cta={<LinkButton href="/search" tone="spark">Browse parts</LinkButton>} /></Panel>
+          <Panel><EmptyState as="h3" icon="scale" title="Nothing to compare yet" cta={<LinkButton href="/search" tone="spark">Browse parts</LinkButton>} /></Panel>
         </section>
       </div>
     </SiteShell>

@@ -29,7 +29,7 @@ function Products() {
         </div>
         <div className="mt-3"><PendingButton small>Create ad product</PendingButton></div>
       </Card>
-      <Card><EmptyBlock icon="megaphone" title="No ad products yet" text="Placements, their packages and prices appear here once created. Price changes apply to new purchases only, and a package priced at 0 is hidden from advertisers." /></Card>
+      <Card><EmptyBlock icon="megaphone" title="No ad products yet" /></Card>
     </>
   );
 }

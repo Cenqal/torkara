@@ -1,4 +1,5 @@
 "use client";
+import { FieldError } from "@/components/ui/Req";
 import { useState } from "react";
 import { PageHead, Panel } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
@@ -14,7 +15,7 @@ export function TrackLookup({ initial = "" }: { initial?: string }) {
     const n = q.trim().toUpperCase();
     setErr("");
     if (!n) return setErr("Enter your order number.");
-    if (!FORMAT.test(n)) return setErr("That doesn’t look like a Tòrkárà order number. Order numbers look like TKR-ORD-2026-000001.");
+    if (!FORMAT.test(n)) return setErr("Enter a valid order number, like TKR-ORD-2026-000001.");
     setQ(n);
     setSearched(n);
   };
@@ -27,9 +28,9 @@ export function TrackLookup({ initial = "" }: { initial?: string }) {
             <label htmlFor="tkq" className="block font-display font-bold">Order number</label>
             <div className="relative mt-3">
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand"><Icon name="package" size={18} /></span>
-              <input id="tkq" className="fld !mt-0 !pl-11 font-bold" autoComplete="off" placeholder="e.g. TKR-ORD-2026-000001" value={q} onChange={(e) => setQ(e.target.value)} aria-invalid={!!err} />
+              <input id="tkq" className="fld !mt-0 !pl-11 font-bold" autoComplete="off" placeholder="e.g. TKR-ORD-2026-000001" value={q} onChange={(e) => setQ(e.target.value)} aria-invalid={!!err} aria-describedby={err ? "tkq-err" : undefined} />
             </div>
-            {err && <p role="alert" className="mt-3 rounded-xl bg-[#FFE3D2] px-4 py-2 text-sm font-bold">{err}</p>}
+            <FieldError id="tkq-err">{err}</FieldError>
             <button type="submit" className="btn bs mt-3 w-full">Track Order</button>
             <p className="mt-3 text-xs text-muted">No account needed. You can share the number with whoever is receiving the parcel.</p>
           </form>

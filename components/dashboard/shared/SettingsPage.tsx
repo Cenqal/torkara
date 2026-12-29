@@ -65,7 +65,7 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
       )];
     case "business":
       return ["Verification", "Decisions come from our verification team.", (
-        <div key="b" className="text-sm"><p>Verification: <b>Not submitted</b></p><p className="mt-1">Store: <b>Not active</b></p><p className="mt-3 text-muted">Your status appears here once your documents are reviewed.</p><Link href="/seller/requirements" className="mt-3 inline-block font-extrabold text-brand">Documents needed in your country</Link></div>
+        <div key="b" className="text-sm"><p>Verification: <b>Not submitted</b></p><p className="mt-1">Store: <b>Not active</b></p><Link href="/seller/requirements" className="mt-3 inline-block font-extrabold text-brand">Documents needed in your country</Link></div>
       )];
     case "privacy":
       return ["Your data and account", "Get a copy of your data or ask us to close your account.", (
@@ -135,28 +135,33 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
   }
 }
 
-function Addresses({ seller }: { seller: boolean }) {
+function Addresses(_: { seller: boolean }) {
   const [country, setCountry] = useState("Nigeria");
+  const [same, setSame] = useState(false);
   const ng = country === "Nigeria";
   return (
     <div>
       <h3 className="font-display text-lg font-extrabold">Delivery address</h3>
       <p className="mt-1 text-sm text-muted">Where your orders are delivered. It fills in your details at checkout.</p>
       <label className="mt-3 block text-sm text-muted">Country<select className="fld" value={country} onChange={(e) => setCountry(e.target.value)}>{["Nigeria", "Ghana", "Kenya", "United Kingdom", "United States"].map((c) => <option key={c}>{c}</option>)}</select></label>
-      <Field label="Recipient’s full name" placeholder="Full name" />
+      <Field label="Recipient’s full name" placeholder="Full name" required />
       <Field label="Phone number" type="tel" placeholder="+234 800 000 0000" />
       {ng ? <SelectField label="State" options={["Choose your state", ...NG_STATES]} /> : <Field label="State / Province / Region" placeholder="State" />}
       <Field label="City" placeholder="City" />
       <Field label="Area" placeholder="e.g. Allen" />
-      <Field label="Street address" placeholder="House number and street" />
+      <Field label="Street address" placeholder="House number and street" required />
       <AreaField label="Additional address instructions (optional)" rows={2} placeholder="Landmark, gate colour, who to ask for" />
-      {seller && (
+      <h3 className="mt-6 font-display text-lg font-extrabold">Pickup address</h3>
+      <p className="mt-1 text-sm text-muted">Where GIG Logistics collects the parts you sell.</p>
+      <label className="mt-3 flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={same} onChange={(e) => setSame(e.target.checked)} />
+        <span>My delivery address is also my pickup address</span>
+      </label>
+      {!same && (
         <>
-          <h3 className="mt-6 font-display text-lg font-extrabold">Pickup address</h3>
-          <p className="mt-1 text-sm text-muted">Where GIG Logistics collects your orders.</p>
-          <Field label="Pickup state" placeholder="State" />
-          <Field label="Pickup city" placeholder="City" />
-          <Field label="Pickup street address" placeholder="House number and street" />
+          <Field label="Pickup state" placeholder="State" required />
+          <Field label="Pickup city" placeholder="City" required />
+          <Field label="Pickup street address" placeholder="House number and street" required />
         </>
       )}
       <PendingButton className="mt-4">Save address</PendingButton>

@@ -114,7 +114,7 @@ export function ProductBuyPanel({ mode, productName, minOrder }: { mode: Listing
       </div>
       <div className="flex items-center gap-2.5">
         <PendingButton className="flex-1">Add to cart</PendingButton>
-        <PendingButton tone="outline" className="!px-3.5" title="Available when accounts are connected">
+        <PendingButton tone="outline" className="!px-3.5">
           <Icon name="heart" size={18} />
         </PendingButton>
       </div>

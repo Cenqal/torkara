@@ -100,7 +100,6 @@ export function ProductBrowser({
         ) : products.length === 0 ? (
           <div className="pn py-12 text-center">
             <b>No parts listed yet.</b>
-            <p className="mt-1 text-sm text-muted">Parts appear here as soon as sellers list them.</p>
           </div>
         ) : (
           <div className="pn py-12 text-center">

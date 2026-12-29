@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Req } from "@/components/ui/Req";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/primitives";
 import { cx } from "@/lib/cx";
@@ -125,28 +126,31 @@ export function FilterPills({ options, active }: { options: readonly string[]; a
 }
 
 /* ---- Form fields ---- */
-export function Field({ label, type = "text", placeholder, hint, disabled, name }: { label: string; type?: string; placeholder?: string; hint?: string; disabled?: boolean; name?: string }) {
+export function Field({ label, type = "text", placeholder, hint, disabled, name, required }: { label: string; type?: string; placeholder?: string; hint?: string; disabled?: boolean; name?: string; required?: boolean }) {
   return (
     <label className="mt-3 block text-sm text-muted">
-      {label}
-      <input className="fld" type={type} placeholder={placeholder} disabled={disabled} name={name} />
+      {label}{required && <Req />}
+      <input className="fld" type={type} placeholder={placeholder} disabled={disabled} name={name} required={required} />
       {hint && <span className="mt-1 block text-xs">{hint}</span>}
     </label>
   );
 }
-export function SelectField({ label, options, disabled }: { label: string; options: readonly string[]; disabled?: boolean }) {
+export function SelectField({ label, options, disabled, required }: { label: string; options: readonly string[]; disabled?: boolean; required?: boolean }) {
   return (
     <label className="mt-3 block text-sm text-muted">
-      {label}
-      <select className="fld" disabled={disabled}>{options.map((o) => <option key={o}>{o}</option>)}</select>
+      {label}{required && <Req />}
+      <select className="fld" disabled={disabled} required={required} defaultValue={required ? "" : undefined}>
+        {required && <option value="" disabled>Choose…</option>}
+        {options.map((o) => <option key={o}>{o}</option>)}
+      </select>
     </label>
   );
 }
-export function AreaField({ label, rows = 4, placeholder }: { label: string; rows?: number; placeholder?: string }) {
+export function AreaField({ label, rows = 4, placeholder, required }: { label: string; rows?: number; placeholder?: string; required?: boolean }) {
   return (
     <label className="mt-3 block text-sm text-muted">
-      {label}
-      <textarea rows={rows} className="fld" placeholder={placeholder} />
+      {label}{required && <Req />}
+      <textarea rows={rows} className="fld" placeholder={placeholder} required={required} />
     </label>
   );
 }

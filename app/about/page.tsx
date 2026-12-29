@@ -45,10 +45,10 @@ export default function AboutPage() {
           </div>
         </section>
         <section className="flex flex-col justify-between gap-4 rounded-[28px] bg-navy p-6 text-white md:flex-row md:items-center">
-          <h2 className="font-display text-2xl font-extrabold">Ready to find your part?</h2>
-          <div className="flex gap-3">
-            <LinkButton href="/search">Browse parts</LinkButton>
-            <LinkButton href="/seller" tone="outline">Sell on Tòrkárà</LinkButton>
+          <h2 className="font-display text-2xl font-extrabold">Ready to find your parts?</h2>
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 md:w-auto md:shrink-0">
+            <LinkButton href="/search" className="w-full justify-center">Browse parts</LinkButton>
+            <LinkButton href="/seller" tone="outline" className="w-full justify-center">Sell on Tòrkárà</LinkButton>
           </div>
         </section>
       </div>

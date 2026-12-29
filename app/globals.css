@@ -119,3 +119,7 @@ body{overflow-wrap:break-word}
 .hrow>*{flex-shrink:0;white-space:nowrap;scroll-snap-align:start}
 .hrow>*:focus-visible{outline-offset:-2px}
 .bi{position:absolute;display:block;line-height:0}.bi>svg{width:100%;height:100%}
+/* Required marker and the single validation-message style */
+.req{color:#D92D20;font-weight:800}
+.ferr{margin-top:6px;font:700 13px/1.35 Manrope,sans-serif;color:#D92D20}
+.fld.invalid,.fld[aria-invalid="true"]{border-color:#D92D20}

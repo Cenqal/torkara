@@ -30,7 +30,6 @@ export function OrdersPage({ role, rest }: { role: DashRole; rest: string[] }) {
           <EmptyBlock
             icon="package"
             title="No orders yet"
-            text={buyer ? "Your orders and their delivery progress will appear here." : "Orders from buyers appear here with shipping and delivery steps."}
             cta={buyer ? <LinkButton href="/search">Browse parts</LinkButton> : undefined}
           />
         </Card>

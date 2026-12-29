@@ -5,15 +5,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://torkara.com"),
-  title: "Tòrkárà | Car and bike spare parts marketplace",
-  description: "Buy car and bike spare parts from verified merchants, distributors and individual sellers. Pay securely with Tòrkárà Shield.",
+  title: "Tòrkárà | Automotive Spare Parts Marketplace",
+  description: "Discover, compare and buy quality car, motorcycle and truck spare parts from verified merchants and distributors on Tòrkárà. Shop with confidence.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Tòrkárà",
     locale: "en_NG",
-    title: "Tòrkárà | Car and bike spare parts marketplace",
-    description: "Buy car and bike spare parts from verified merchants, distributors and individual sellers. Pay securely with Tòrkárà Shield.",
+    title: "Tòrkárà | Automotive Spare Parts Marketplace",
+    description: "Discover, compare and buy quality car, motorcycle and truck spare parts from verified merchants and distributors on Tòrkárà. Shop with confidence.",
     url: "https://torkara.com/",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Tòrkárà logo" }],
   },

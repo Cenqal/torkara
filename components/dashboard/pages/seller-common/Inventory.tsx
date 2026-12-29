@@ -7,7 +7,8 @@ import { VehicleSelect } from "@/components/vehicle/VehicleSelect";
 import { dashHref } from "../../nav";
 import { Card, DashTitle, DataTable, Field, PendingButton, SelectField, Stat, StatGrid } from "../../ui";
 import { FilterTabs } from "../../shared/FilterTabs";
-import { ImageGrid, ShipmentMeasurements } from "../../shared/forms";
+import { Req } from "@/components/ui/Req";
+import { ImageGrid, ShipmentMeasurements, SkuField, VehicleTypeField } from "../../shared/forms";
 
 function NewProduct() {
   const [mode, setMode] = useState("fixed");
@@ -17,12 +18,14 @@ function NewProduct() {
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-5">
           <Card title="Product details">
-            <Field label="Product title" placeholder="e.g. Front brake pad set" />
+            <Field label="Product title" placeholder="e.g. Front brake pad set" required />
             <Field label="Part number" placeholder="Manufacturer part number" />
-            <label className="mt-3 block text-sm text-muted">System category<select className="fld" defaultValue=""><option value="">Select a system category</option>{SYSTEMS.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <SkuField />
+            <VehicleTypeField />
+            <label className="mt-3 block text-sm text-muted">System category<Req /><select className="fld" required defaultValue=""><option value="">Select a system category</option>{SYSTEMS.map((c) => <option key={c}>{c}</option>)}</select></label>
             <p className="mt-1 text-xs text-muted">Vehicle type is the kind of vehicle. System category is the system the part belongs to, such as Braking or Lubrication. Make, model and year below say which vehicles it fits.</p>
             <p className="mt-3 text-sm text-muted">Fits vehicles</p>
-            <VehicleSelect yearLabel="From year" />
+            <VehicleSelect yearLabel="From year" withType={false} />
             <SelectField label="To year (optional)" options={["Same year"]} />
             <button type="button" disabled className="btn bl sm mt-3 opacity-60">Add this vehicle</button>
             <SelectField label="Condition" options={["New", "Tokunbo (Used)"]} />
@@ -33,7 +36,7 @@ function NewProduct() {
             {[["fixed", "Normal product", "Fixed price. Buyers add it to the cart and pay the listed price."], ["offer", "Negotiation", "Buyers send their own price. You accept, reject or counter, and they can answer your counter."]].map(([v, t, d]) => (
               <label key={v} className="mb-2 flex gap-3 rounded-xl border-2 border-line p-3"><input type="radio" name="lm" checked={mode === v} onChange={() => setMode(v!)} className="mt-1" /><span><b>{t}</b><span className="block text-sm text-muted">{d}</span></span></label>
             ))}
-            <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Price (NGN)" type="number" placeholder="0" /><Field label="Stock" type="number" placeholder="1" /></div>
+            <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Price (NGN)" type="number" placeholder="0" required /><Field label="Stock" type="number" placeholder="1" required /></div>
             <SelectField label="Ships to" options={["My country only", "Selected countries", "All supported countries"]} />
           </Card>
           <PendingButton>Publish listing</PendingButton>

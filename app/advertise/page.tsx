@@ -21,7 +21,7 @@ export default function AdvertisePage() {
         </Panel>
         <Panel>
           <h2 className="font-display font-bold">1. Choose a placement</h2>
-          <p className="mt-3 rounded-xl bg-tint p-3 text-sm">No placements are open for booking yet. Placements, packages and prices are set by Tòrkárà and appear here.</p>
+          <p className="mt-3 rounded-xl bg-tint p-3 text-sm">No placements are open for booking.</p>
         </Panel>
         <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
           <Panel>
@@ -34,7 +34,6 @@ export default function AdvertisePage() {
           </Panel>
           <Panel className="lg:sticky lg:top-28">
             <h2 className="mb-3 font-display font-bold">Preview</h2>
-            <p className="text-sm text-muted">Your preview appears here once you choose what to promote.</p>
           </Panel>
         </div>
         <Panel>
@@ -43,7 +42,7 @@ export default function AdvertisePage() {
             {[["Placement", "—"], ["Package", "—"], ["Runs", "Choose a start date"]].map(([a, b]) => <div key={a} className="flex justify-between gap-3 py-0.5"><span className="text-muted">{a}</span><b className="text-right">{b}</b></div>)}
             <div className="mt-2 flex justify-between border-t border-line pt-2 font-display text-lg font-extrabold"><span>Total fee</span><span>{formatMoney(0)}</span></div>
           </div>
-          <div className="mt-4"><PendingButton title="Booking is available when the payments and advertising services are connected">Pay and schedule</PendingButton></div>
+          <div className="mt-4"><PendingButton>Pay and schedule</PendingButton></div>
           <p className="mt-2 text-xs text-muted">Ad payments are separate from your product sales. Fees are set by Tòrkárà and shown before you pay. Fees are stated before VAT. VAT on advertising is a government tax, added at the national rate and shown separately. It is not Tòrkárà revenue. If a payment fails the ad does not run, and a cancelled or refunded ad is credited back to your wallet.</p>
         </Panel>
       </div>

@@ -58,11 +58,11 @@ export function CategoryGrid() {
   );
 }
 
-export function ProductSection({ title, label, href, products, limits, emptyText }: { title: string; label?: string; href?: string; products: Product[]; limits: RailLimits; emptyText: string }) {
+export function ProductSection({ title, label, href, products, limits }: { title: string; label?: string; href?: string; products: Product[]; limits: RailLimits }) {
   return (
     <section aria-label={label ?? title}>
       <SectionHead title={title} right={href ? <SeeMore href={href} label={label === "Flash sales" ? "View all" : "See more"} /> : undefined} />
-      <ProductRail products={products} limits={limits} emptyText={emptyText} />
+      <ProductRail products={products} limits={limits} />
     </section>
   );
 }

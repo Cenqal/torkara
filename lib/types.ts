@@ -36,6 +36,8 @@ export interface Product {
   mode: ListingMode;
   price: number;
   wasPrice?: number;
+  /** Set while this fixed-price product is in Flash Sales. Each product picks its own end, at most seven days after it starts. */
+  flashEndsAt?: string;
   partNumber?: string;
   brand?: string;
   condition?: Condition;
@@ -62,9 +64,37 @@ export interface Paged<T> {
 }
 
 export interface ProductQuery {
+  /** Only products currently in Flash Sales. */
+  flash?: boolean;
   q?: string;
   category?: string;
   mode?: ListingMode;
   sellerId?: string;
   page?: number;
+}
+
+/** A paid, labelled banner (homepage promo row, wide banner). Style is one of three presets; there is no uploaded artwork. */
+export interface BannerAd {
+  id: string;
+  advertiser: string;
+  headline: string;
+  details: string;
+  style: 0 | 1 | 2;
+  href: string;
+}
+
+/** Sponsored placements for a page: parts promoted by sellers and stores that chose to be featured. */
+export interface SponsoredSet {
+  parts: Product[];
+  stores: Seller[];
+}
+
+/** A live or about-to-start platform campaign shown as a banner. */
+export interface CampaignBanner {
+  id: string;
+  name: string;
+  description: string;
+  style: 0 | 1 | 2;
+  live: boolean;
+  startsLabel?: string;
 }
