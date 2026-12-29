@@ -91,3 +91,20 @@ export function Banner({ index = 0, className = "h-24" }: { index?: number; clas
     </div>
   );
 }
+
+/** Merchant and distributor store banner: the same colours as the individual banner with the storefront-arches artwork. */
+export function StoreBanner({ index = 0, className = "h-24" }: { index?: number; className?: string }) {
+  const c = BANNERS[index % BANNERS.length]!;
+  const lt = "lt" in c && c.lt, dk = c.n === "Orange" || c.n === "Gold";
+  const ac = dk ? "#0B1B4D" : "#F17730", f = lt ? "11,27,77" : "255,255,255";
+  const S = (o: number) => `rgba(${f},${lt ? o * 0.8 : o})`;
+  const ar = (x: number, w: number, t: number, sw: number, fl: string) => <path d={`M${x} 250V${t + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${t + w / 2}V250`} fill={fl} stroke={S(sw)} strokeWidth="2.5" />;
+  return (
+    <div className={`relative overflow-hidden ${className}`} style={{ background: c.bg }}>
+      <svg className="absolute inset-0 h-full w-full translate-x-[36%] sm:translate-x-0" viewBox="0 0 1500 250" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        {ar(1000, 112, 104, 0.22, S(0.05))}{ar(1136, 152, 52, 0.26, S(0.07))}{ar(1160, 104, 92, 0.14, "none")}{ar(1324, 112, 104, 0.22, S(0.05))}
+        <rect x="984" y="244" width="468" height="6" fill={ac} />
+      </svg>
+    </div>
+  );
+}

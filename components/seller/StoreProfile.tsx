@@ -1,3 +1,4 @@
+import { StoreBanner } from "@/components/profile/Character";
 import type { Seller, Product, Review } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar, PendingButton, VerifiedTick } from "@/components/ui/primitives";
@@ -12,7 +13,7 @@ export function StoreProfile({ seller: s, products, reviews }: { seller: Seller 
   return (
     <div className="space-y-8">
       <section className="overflow-hidden rounded-[28px] border border-line bg-panel" style={{ boxShadow: "0 2px 4px rgba(11,27,77,.04),0 24px 60px rgba(11,27,77,.10)" }}>
-        <div className="relative h-36 overflow-hidden bg-tint sm:h-56" style={s?.bannerUrl ? { backgroundImage: `url(${s.bannerUrl})`, backgroundSize: "cover" } : undefined} aria-hidden="true" />
+        {s?.bannerUrl ? <div className="relative h-36 overflow-hidden bg-tint sm:h-56" style={{ backgroundImage: `url(${s.bannerUrl})`, backgroundSize: "cover" }} aria-hidden="true" /> : <StoreBanner index={s?.kind === "distributor" ? 2 : 0} className="h-36 sm:h-56" />}
         <div className="px-4 pb-6 sm:px-8 sm:pb-8">
           <div className="relative z-10 -mt-12 flex items-end justify-between gap-3 sm:-mt-16">
             <span className="inline-flex">

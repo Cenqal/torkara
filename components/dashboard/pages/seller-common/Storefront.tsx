@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Banner } from "@/components/profile/Character";
+import { StoreBanner } from "@/components/profile/Character";
 import { Icon } from "@/components/ui/Icon";
 import { dashHref, type DashRole } from "../../nav";
 import { DashTitle, PendingButton } from "../../ui";
@@ -28,7 +28,7 @@ function Look() {
   const [bc, setBc] = useState(0);
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-line"><Banner index={bc} className="aspect-[3/1] w-full" /></div>
+      <div className="overflow-hidden rounded-2xl border border-line"><StoreBanner index={bc} className="aspect-[3/1] w-full" /></div>
       <fieldset className="mt-4">
         <legend className="text-sm font-bold">Banner colour</legend>
         <div className="mt-2 grid grid-cols-6 gap-2 sm:max-w-md" role="group">
@@ -37,10 +37,12 @@ function Look() {
           ))}
         </div>
       </fieldset>
-      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-line p-3">
-        <span className="flex h-20 w-20 items-center justify-center rounded-[22%] bg-tint text-brand"><Icon name="store" size={28} /></span>
-        <div className="min-w-0 flex-1"><p className="text-sm font-bold">Store logo</p><p className="text-xs text-muted">Square, 512 × 512 px. Shown as a circle.</p></div>
-        <label className="btn bl sm cursor-pointer"><Icon name="camera" size={16} />Add store logo<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload store logo" /></label>
+      <div className="mt-4 rounded-2xl border border-line p-3">
+        <div className="flex items-center gap-4">
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[22%] bg-tint text-brand"><Icon name="store" size={28} /></span>
+          <div className="min-w-0 flex-1"><p className="text-sm font-bold">Store logo</p><p className="text-xs text-muted">Square, 512 × 512 px. Shown as a circle.</p></div>
+        </div>
+        <label className="btn bl sm mt-3 w-full cursor-pointer justify-center sm:w-auto"><Icon name="camera" size={16} />Add store logo<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload store logo" /></label>
       </div>
       <PendingButton className="mt-4">Save</PendingButton>
     </>
