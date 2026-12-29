@@ -20,7 +20,7 @@ export default function ResolutionPage() {
   return (
     <SiteShell>
       <PageHead eyebrow="DISPUTES" title="Tòrkárà Disputes" sub="Having a problem with an order? We’re here to help you find a resolution." icon="scale"
-        cta={<><LinkButton href="/dashboard/buyer/resolution">Go to Disputes</LinkButton><p className="w-full text-sm" style={{ color: "#C9D4F5" }}>After you sign in, we take you straight to Disputes.</p></>} />
+        cta={<><LinkButton href="/dashboard/buyer/resolution">Sign In to Access Disputes</LinkButton></>} />
       <div className="space-y-5">
         <p className="max-w-3xl text-[15px] text-muted">Report a problem with an order and we bring you and the merchant together in one private place, review the evidence fairly, and tell you the decision.</p>
         <div className="grid gap-5 lg:grid-cols-2">

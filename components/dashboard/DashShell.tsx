@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { Character } from "@/components/profile/Character";
+import { useProfileLook } from "@/components/profile/ProfileContext";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
@@ -20,8 +22,9 @@ function SbRow({ icon, label, href, on }: { icon: string; label: string; href: s
 }
 
 /** Dashboard frame: site header, sidebar (drawer on small screens), breadcrumb trail and content area. */
-export function DashShell({ role, children }: { role: DashRole; children: ReactNode }) {
+export function DashShell({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {
   const path = usePathname() ?? "";
+  const look = useProfileLook();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -57,7 +60,9 @@ export function DashShell({ role, children }: { role: DashRole; children: ReactN
             <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:bg-tint" onClick={() => setOpen(false)} aria-label="Close menu"><Icon name="close" size={18} /></button>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-tint p-3">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center ${role === "buyer" ? "rounded-full" : "rounded-[22%]"} bg-navy text-white`}><Icon name={role === "buyer" ? "user" : role === "admin" ? "shield" : "store"} size={20} /></span>
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden ${role === "buyer" ? "rounded-full" : "rounded-[22%]"} bg-navy text-white`}>
+              {role === "buyer" && look.character !== null ? <Character index={look.character} bg={look.background} /> : (role === "merchant" || role === "distributor") && logoUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : <Icon name={role === "buyer" ? "user" : role === "admin" ? "shield" : "store"} size={20} />}
+            </span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-sm">{roleName}</b>
               <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
@@ -75,7 +80,12 @@ export function DashShell({ role, children }: { role: DashRole; children: ReactN
         <div className="min-w-0">
           <main className="px-4 py-6 sm:px-8 lg:py-8">
             <div className="mx-auto max-w-[87.5rem]">
-              <button type="button" onClick={() => setOpen(true)} className="btn bl sm mb-4 lg:hidden" aria-label="Open dashboard menu"><Icon name="menu" size={16} /> Menu</button>
+              <nav aria-label="Dashboard sections" className="hrow -mx-4 mb-4 gap-2 px-4 sm:-mx-8 sm:px-8 lg:hidden">
+                {items.map((n) => {
+                  const on = n.slug === current.slug && (n.slug !== "" || rest === "");
+                  return <Link key={n.slug} href={dashHref(role, n.slug)} aria-current={on ? "page" : undefined} className={`rounded-full border px-4 py-2 text-sm font-bold ${on ? "border-brand bg-brand text-white" : "border-line bg-panel text-ink"}`}>{n.label}</Link>;
+                })}
+              </nav>
               {trail.length > 2 && (
                 <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm font-bold">
                   {trail.map(([l, h], idx) => {

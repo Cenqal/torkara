@@ -5,6 +5,8 @@
  * - Behaviour: checked on submit, the first problem is focused, the message clears as the person corrects it.
  * This is convenience only. Real validation happens on the server.
  */
+import { notify } from "@/components/ui/Toast";
+
 const ERR = "ferr";
 
 function labelOf(el: HTMLElement): string {
@@ -60,5 +62,6 @@ export function validateForm(form: HTMLFormElement): boolean {
     first ??= el;
   });
   (first as HTMLElement | null)?.focus();
+  if (first) notify("warning", "Check the highlighted fields.");
   return !first;
 }

@@ -3,14 +3,20 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/primitives";
 import { AreaField } from "../dashboard/ui";
+import { useToast } from "@/components/ui/Toast";
+import { useProfileLook } from "./ProfileContext";
 import { BANNERS, CHARS, Banner, Character } from "./Character";
 
 const ring = (on: boolean) => `mx-auto rounded-full p-0.5 transition ${on ? "ring-4 ring-brand" : "ring-1 ring-line hover:ring-2 hover:ring-brand"}`;
 
 /** Individual account public profile: link, live preview, character, character background, banner colour, username and bio. */
 export function ProfileEditor() {
-  const [ch, setCh] = useState(0);
-  const [cc, setCc] = useState<number | null>(null);
+  const look = useProfileLook();
+  const ch = look.character ?? 0;
+  const cc = look.background;
+  const toast = useToast();
+  const setCh = (i: number) => { look.setLook({ character: i }); toast.success("Profile picture updated."); };
+  const setCc = (i: number | null) => look.setLook({ background: i });
   const [bc, setBc] = useState(0);
   const [un, setUn] = useState("");
   const [bio, setBio] = useState("");

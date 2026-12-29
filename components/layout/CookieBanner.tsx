@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { notify } from "@/components/ui/Toast";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { COOKIE_TYPES } from "@/lib/content/site";
@@ -57,6 +58,7 @@ export function CookieBanner() {
   }, []);
 
   const save = useCallback((c: Choices) => {
+    notify("success", "Cookie preferences saved.");
     const v: Stored = { p: c.p ? 1 : 0, a: c.a ? 1 : 0, m: c.m ? 1 : 0, at: new Date().toISOString(), v: LEGAL_UPDATED };
     try {
       window.localStorage.setItem(KEY, JSON.stringify(v));

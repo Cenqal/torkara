@@ -95,7 +95,7 @@ export function FollowingHome({ products, suggested, limits }: { products: Produ
   const more = (href: string) => <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-extrabold text-brand">See more<Icon name="arrow-right" size={16} /></Link>;
   return (
     <section aria-label="From stores you follow">
-      <div className="mb-4 flex items-end justify-between gap-3"><h2 className="font-display text-xl font-extrabold sm:text-2xl">From stores you follow</h2>{more(products.length ? "/following" : "/sellers")}</div>
+      <div className="mb-4 flex items-end justify-between gap-3"><h2 className="font-display text-xl font-extrabold sm:text-2xl">From stores you follow</h2>{more("/following")}</div>
       {products.length ? (
         <ProductRail products={products} limits={limits} />
       ) : (

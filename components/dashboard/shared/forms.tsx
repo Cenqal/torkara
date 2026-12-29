@@ -1,4 +1,5 @@
 "use client";
+import { useToast } from "@/components/ui/Toast";
 import { Req } from "@/components/ui/Req";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -8,6 +9,7 @@ import { VEHICLE_TYPES } from "@/lib/content/categories";
 /** Five picture slots (main plus four extras). Files stay in the browser until an upload service exists. */
 export function ImageGrid() {
   const [names, setNames] = useState<(string | null)[]>([null, null, null, null, null]);
+  const toast = useToast();
   return (
     <div className="mt-3">
       <p className="text-sm text-muted">Product pictures · 4:3, 1200 × 900 px recommended. We fit every picture into the same shape so nothing is stretched or cut off.</p>
@@ -18,7 +20,7 @@ export function ImageGrid() {
               <div className="flex items-center justify-center bg-tint text-brand" style={{ aspectRatio: "4 / 3" }}>
                 {n ? <span className="truncate px-2 text-xs font-bold">{n}</span> : <Icon name="plus" size={22} />}
               </div>
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`${n ? "Change" : "Add"} picture ${i + 1}`} onChange={(e) => { const f = e.target.files?.[0]; setNames(names.map((x, j) => (j === i ? (f ? f.name : x) : x))); }} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`${n ? "Change" : "Add"} picture ${i + 1}`} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { toast.error("Use a JPG, PNG or WebP picture."); return; } if (f.size > 5 * 1024 * 1024) { toast.error("That picture is too large. Use one under 5 MB."); return; } setNames(names.map((x, j) => (j === i ? f.name : x))); toast.info("Picture selected."); }} />
             </label>
             <div className="flex items-center justify-between px-2 py-1.5 text-xs">
               <span className="font-bold">{i ? `Extra ${i}` : "Main"}</span>
