@@ -1,4 +1,4 @@
-# Tòrkárà — Next.js frontend (Phase 1)
+# Tòrkárà — Next.js frontend 
 
 React 19 + TypeScript + Next.js App Router. Frontend only: no backend, API, database or auth service.
 The marketplace is fully designed and **empty**. All data comes through `lib/data/index.ts`, whose functions
@@ -9,18 +9,28 @@ currently resolve to empty results. Replace those bodies with real requests when
     npm run dev      # http://localhost:3000
     npm run build && npm start
 
-## Phase 1 (this delivery)
-Home, search, category, categories, flash sales, offers, bulk quotes, product detail, sellers, store profile,
-About, Help Center (index, topics, articles, search), Contact, Fees, Legal (all policies), Seller Center,
-seller verification requirements, sign in, sign up, cart, not-found, cookie banner/preferences.
+## What is built
+**Public site:** home, search, categories, flash sales, offers, bulk quotes, product detail, compare, Spotlight (advertise),
+order tracking, sellers, store profiles, following, Disputes info, About, Help Center, Contact, Fees, Legal, Seller Center,
+verification requirements, checkout and order-confirmed screens, cart, cookie banner.
 
-## Phase 2+ (not yet built)
-compare, advertise/Spotlight, track, resolution, checkout, seller registration questionnaire, seller login, reset,
-promo, following, and every dashboard (buyer, individual seller, merchant, distributor, admin), open for review.
-Links to these currently 404.
+**Sign-in and registration:** sign in, sign up, Seller Center sign in, 10-step seller registration, password reset, staff sign in.
+
+**Dashboards** at `/dashboard/<buyer|merchant|distributor|admin>/...` (every page of each, empty states only).
+Index at `/dashboard` lets you open any of them.
+
+> **Dashboards are open for review.** They render without a session. Before connecting a backend, remove this by
+> adding server-side authentication and role checks in `app/dashboard/[role]/[[...tab]]/page.tsx`
+> (and hide `/dashboard` and `/staff` from the public). Never rely on client-side role checks.
+
+Detail pages that need a record (an order, a case, a seller, a user, a buyer profile) show their "not found" state
+because there are no records yet.
 
 ## Backend-only (UI present, action disabled via `PendingButton`)
-Sign in/up, add to cart, offers, follow, messaging, reviews, reporting, contact form submit, help feedback.
+Sign in/up and reset, staff sign in, cart, checkout and payment, offers and quotes, follow, messaging, reviews, reporting,
+contact and help feedback, wallet and PIN, seller verification (KYB/KYC) and document uploads, orders and returns,
+GIG Logistics quotes/bookings/tracking, payouts, promotions/ads booking, admin actions (suspend, approve, refund, release),
+roles and permissions, rate limits, and file/MIME checks. The frontend does not enforce any of these.
 
 ## Security
 No secrets in code. `.env*` is git-ignored; `.env.example` lists names only. Nothing is stored in localStorage
