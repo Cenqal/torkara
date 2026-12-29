@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Character } from "@/components/profile/Character";
@@ -37,6 +37,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
   const [q, setQ] = useState("");
   const drawerRef = useRef<HTMLElement>(null);
   const look = useProfileLook();
+  const onDash = (usePathname() ?? "").startsWith("/dashboard");
 
   useEffect(() => {
     if (!menu) return;
@@ -63,7 +64,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
       <header className="sticky top-0 z-40">
         <div className="border-b border-line bg-panel py-3">
           <div className="mx-auto flex max-w-[105rem] flex-wrap items-center gap-2.5 px-4 sm:gap-3 sm:px-8 lg:gap-4">
-            <button className={`${ICON_BTN} lg:hidden`} onClick={() => setMenu(true)} aria-controls="site-drawer" aria-expanded={menu} aria-label="Open menu" title="Menu">
+            <button className={`${ICON_BTN} lg:hidden`} onClick={() => (onDash ? window.dispatchEvent(new Event("tk:dash-menu")) : setMenu(true))} aria-controls={onDash ? "dash-drawer" : "site-drawer"} aria-expanded={onDash ? undefined : menu} aria-label={onDash ? "Open dashboard menu" : "Open menu"} title="Menu">
               <Icon name="menu" />
             </button>
             <Link href="/" className="mr-auto font-display text-2xl font-extrabold text-brand lg:mr-4 xl:mr-10" aria-label="Tòrkárà home">

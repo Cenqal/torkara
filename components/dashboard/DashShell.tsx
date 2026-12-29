@@ -28,6 +28,11 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
+    const o = () => setOpen(true);
+    window.addEventListener("tk:dash-menu", o);
+    return () => window.removeEventListener("tk:dash-menu", o);
+  }, []);
+  useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
@@ -52,7 +57,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
       <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
         <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className={`fixed inset-0 z-[54] lg:hidden ${open ? "" : "hidden"}`} style={{ background: "rgba(11,27,77,.45)", backdropFilter: "blur(3px)" }} />
         <aside
-          aria-label="Dashboard menu"
+          id="dash-drawer" aria-label="Dashboard menu"
           className={`fixed inset-y-0 left-0 z-[55] flex w-[320px] max-w-[88vw] flex-col overflow-y-auto bg-panel p-5 outline-none transition-transform duration-200 lg:sticky lg:top-[var(--hh,0px)] lg:z-auto lg:h-[calc(100vh-var(--hh,0px))] lg:w-auto lg:max-w-none lg:translate-x-0 lg:border-r lg:border-line shadow-[24px_0_60px_rgba(11,27,77,.25)] lg:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="mb-4 flex items-center justify-between lg:hidden">
@@ -80,12 +85,6 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
         <div className="min-w-0">
           <main className="px-4 py-6 sm:px-8 lg:py-8">
             <div className="mx-auto max-w-[87.5rem]">
-              <nav aria-label="Dashboard sections" className="hrow -mx-4 mb-4 gap-2 px-4 sm:-mx-8 sm:px-8 lg:hidden">
-                {items.map((n) => {
-                  const on = n.slug === current.slug && (n.slug !== "" || rest === "");
-                  return <Link key={n.slug} href={dashHref(role, n.slug)} aria-current={on ? "page" : undefined} className={`rounded-full border px-4 py-2 text-sm font-bold ${on ? "border-brand bg-brand text-white" : "border-line bg-panel text-ink"}`}>{n.label}</Link>;
-                })}
-              </nav>
               {trail.length > 2 && (
                 <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-sm font-bold">
                   {trail.map(([l, h], idx) => {
