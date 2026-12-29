@@ -1,3 +1,4 @@
+import { Accordion } from "@/components/ui/Accordion";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/SiteShell";
@@ -17,14 +18,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ topi
         </nav>
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{t[1]}</h1>
         <p className="text-muted">{t[2]}</p>
-        <div className="pn">
-          {HELP_ARTICLES.filter((a) => a[1] === topic).map((a) => (
-            <Link key={a[0]} className="block border-t border-line py-3 first:border-0" href={`/help/${a[1]}/${a[0]}`}>
-              <b>{a[2]}</b>
-              <span className="block text-sm text-muted">{a[3]}</span>
-            </Link>
-          ))}
-        </div>
+        <Accordion items={HELP_ARTICLES.filter((a) => a[1] === topic).map((a) => ({ id: a[0], q: a[2], a: <>{a[3]} <Link className="font-extrabold text-brand" href={`/help/${a[1]}/${a[0]}`}>Read the full article</Link></> }))} />
       </div>
     </SiteShell>
   );

@@ -3,6 +3,8 @@ import type { DashRegistry } from "../../registry";
 import { AdminOverview } from "./Overview";
 import { AdminLookup } from "./Lookup";
 import * as L from "./Lists";
+import { AdminAdvertising } from "./Advertising";
+import { AdminPromotions } from "./Promotions";
 
 export const adminPages: DashRegistry = {
   "": () => createElement(AdminOverview),
@@ -14,9 +16,9 @@ export const adminPages: DashRegistry = {
   orders: () => createElement(L.AdminOrders),
   delivery: () => createElement(L.AdminDelivery),
   disputes: () => createElement(L.AdminDisputes),
-  advertising: () => createElement(L.AdminAdvertising),
-  promotions: ({ rest }) => createElement(L.AdminPromotions, { rest }),
-  coupons: () => createElement(L.AdminPromotions, { rest: ["coupons"] }),
+  advertising: () => createElement(AdminAdvertising),
+  promotions: ({ rest }) => createElement(AdminPromotions, { rest }),
+  coupons: () => createElement(AdminPromotions, { rest: ["coupons"] }),
   taxes: () => createElement(L.AdminTaxes),
   revenue: () => createElement(L.AdminRevenue),
   transactions: () => createElement(L.AdminTransactions),

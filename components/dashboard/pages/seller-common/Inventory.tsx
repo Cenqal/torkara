@@ -60,6 +60,12 @@ export function MerchantInventory({ rest }: { rest: string[] }) {
           </Card>
         )}
       </FilterTabs>
+      <div className="mt-5">
+        <Card title="Selling options per product">
+          <p className="text-sm text-muted">Offers are negotiation-only, so they replace Buy now on the card.</p>
+          <DataTable columns={["Product", "Buy now", "Make offer", "Bulk chat"]} min={480} empty={{ title: "No products yet" }} />
+        </Card>
+      </div>
     </>
   );
 }

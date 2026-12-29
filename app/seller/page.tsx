@@ -1,3 +1,4 @@
+import { Accordion } from "@/components/ui/Accordion";
 import Link from "next/link";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { Icon } from "@/components/ui/Icon";
@@ -65,14 +66,7 @@ export default function SellerCenterPage() {
         </section>
         <section>
           <SectionHead title="Seller questions" />
-          <div className="space-y-3">
-            {HELP_ARTICLES.filter((a) => a[1] === "selling-on-torkara").map((a) => (
-              <details key={a[0]} className="pn">
-                <summary className="cursor-pointer font-bold">{a[2]}</summary>
-                <p className="mt-2 text-sm text-muted">{a[3]} <Link className="font-extrabold text-brand" href={`/help/${a[1]}/${a[0]}`}>Read the full article</Link></p>
-              </details>
-            ))}
-          </div>
+          <Accordion items={HELP_ARTICLES.filter((a) => a[1] === "selling-on-torkara").map((a) => ({ id: a[0], q: a[2], a: <>{a[3]} <Link className="font-extrabold text-brand" href={`/help/${a[1]}/${a[0]}`}>Read the full article</Link></> }))} />
         </section>
         <section>
           <div className="grid gap-5 md:grid-cols-2">

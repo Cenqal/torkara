@@ -15,6 +15,7 @@ export const AdminUsers = () => (
   <>
     <DashTitle sub="Every account on the platform">Users</DashTitle>
     <AdminList search="Search by name, email or phone" tabs={["All", "Buyers", "Sellers", "Staff"]} columns={["Account", "Name", "Type", "Status", ""]} empty={{ icon: "users", title: "No accounts yet", text: "Accounts appear here once people sign up." }} />
+    <div className="mt-5"><Card title="Account closure requests"><p className="text-sm text-muted">No open requests.</p></Card></div>
   </>
 );
 
@@ -76,79 +77,6 @@ export function AdminDisputes() {
       <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Buyer cases</h2><Card><EmptyBlock icon="scale" title="No cases yet" /></Card></div>
       <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Return requests</h2><Card><EmptyBlock icon="package" title="No return requests yet" /></Card></div>
     </>
-  );
-}
-
-const ADV_TABS = ["Campaigns", "Ad products", "Bundles", "Rules", "Performance"];
-export function AdminAdvertising() {
-  return (
-    <>
-      <DashTitle sub="Prices, placements, rules and campaigns. Revenue is under Platform revenue.">Advertising</DashTitle>
-      <FilterTabs label="Advertising sections" tabs={ADV_TABS.map((t) => [t, t] as const)}>
-        {(t) =>
-          t === "Performance" ? (
-            <div className="grid gap-5 lg:grid-cols-2"><ChartFrame title="Impressions" /><ChartFrame title="Clicks" /></div>
-          ) : t === "Campaigns" ? (
-            <Card><DataTable columns={["Advertiser", "Ad", "Placement", "Dates", "Price", "Status", ""]} min={760} empty={{ icon: "megaphone", title: "No ad campaigns yet", text: "Ads awaiting review appear here." }} /></Card>
-          ) : (
-            <Card><EmptyBlock icon="megaphone" title={`No ${t.toLowerCase()} set up yet`} text="Configure them here once the backend is connected." cta={<PendingButton small>Add</PendingButton>} /></Card>
-          )
-        }
-      </FilterTabs>
-    </>
-  );
-}
-
-const PROMO_SECTIONS = [["", "Analytics"], ["requests", "Requests"], ["campaigns", "Campaigns"], ["discounts", "Discounts"], ["flash", "Flash sales"], ["coupons", "Coupons"], ["influencers", "Influencers"]] as const;
-export function AdminPromotions({ rest }: { rest: string[] }) {
-  const sec = rest[0] ?? "";
-  const tabs = PROMO_SECTIONS.map(([k, l]) => [k === "coupons" ? A("coupons") : A(`promotions${k ? "/" + k : ""}`), l] as const);
-  const active = sec === "coupons" ? A("coupons") : A(`promotions${sec ? "/" + sec : ""}`);
-  return (
-    <>
-      <DashTitle sub="Platform promotions, who funds them, and what they cost">Promotions</DashTitle>
-      <SubTabs tabs={tabs} active={active} />
-      {sec === "" && (
-        <>
-          <div className="mb-5"><StatGrid><Stat label="Campaigns" value="0" /><Stat label="Active promotions" value="0" /><Stat label="Discounts applied" value={formatMoney(0)} /><Stat label="Tòrkárà-funded spend" value={formatMoney(0)} /><Stat label="Seller-funded discounts" value={formatMoney(0)} /><Stat label="Coupon uses" value="0" /><Stat label="Flash-sale orders" value="0" /><Stat label="Influencer unique buyers" value="0" /></StatGrid></div>
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            <Card title="Who funds the discounts"><div className="mt-1 h-4 overflow-hidden rounded-full bg-tint" /><p className="mt-2 flex justify-between text-sm"><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-spark" />Tòrkárà {formatMoney(0)}</span><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-brand" />Sellers {formatMoney(0)}</span></p>
-              <h2 className="mb-2 mt-5 font-display font-bold">By promotion type</h2><DataTable columns={["Type", "Live", "Orders", "Discount", "Tòrkárà cost"]} empty={{ title: "No promotions yet" }} /></Card>
-            <Card title="Influencers"><DataTable columns={["Influencer", "Unique buyers", "Sales"]} empty={{ title: "No influencers yet" }} /><p className="mt-3 text-sm text-muted">Attributed sales {formatMoney(0)}. Unique buyers count each person once.</p></Card>
-          </div>
-        </>
-      )}
-      {sec === "requests" && <Card><EmptyBlock icon="tag" title="No promotion requests" text="Seller promotions awaiting your approval appear here." /></Card>}
-      {["campaigns", "discounts", "flash", "influencers"].includes(sec) && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <Card title={PROMO_SECTIONS.find(([k]) => k === sec)![1]}><DataTable columns={["Promotion", "Owner", "Applies to", "Value", "Funding", "Dates", "Status", ""]} min={820} empty={{ icon: "tag", title: "Nothing here yet." }} /></Card>
-          <Card title="Create">
-            <Field label="Name" placeholder="e.g. Brake week" />
-            <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Value" type="number" placeholder="10" /><SelectField label="Funding" options={["Tòrkárà-funded", "Shared (default 50/50)", "Seller-funded"]} /><Field label="Starts" type="date" /><Field label="Ends" type="date" /></div>
-            <div className="mt-4"><PendingButton>Publish</PendingButton></div>
-          </Card>
-        </div>
-      )}
-      {sec === "coupons" && <AdminCoupons />}
-    </>
-  );
-}
-
-export function AdminCoupons() {
-  return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <Card title="Coupon codes"><DataTable columns={["Code", "Discount", "Minimum", "Used", "Expires", "Status", ""]} min={640} empty={{ icon: "tag", title: "No coupon codes yet", text: "Platform coupon codes appear here." }} /></Card>
-      <Card title="Create a coupon code">
-        <p className="text-sm text-muted">Tòrkárà funds platform coupons.</p>
-        <Field label="Coupon code" placeholder="e.g. WELCOME10" />
-        <SelectField label="Discount type" options={["Percentage off", "Fixed amount off"]} />
-        <Field label="Value (% or NGN)" type="number" placeholder="10" />
-        <Field label="Minimum order (optional)" type="number" placeholder="0" />
-        <Field label="Usage limit (optional)" type="number" placeholder="100" />
-        <Field label="Expiry date (optional)" type="date" />
-        <div className="mt-4"><PendingButton>Create code</PendingButton></div>
-      </Card>
-    </div>
   );
 }
 

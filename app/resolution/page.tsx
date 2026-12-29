@@ -1,3 +1,4 @@
+import { Accordion } from "@/components/ui/Accordion";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { PageHead, Panel, LinkButton } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
@@ -32,17 +33,7 @@ export default function ResolutionPage() {
             <ul className="mt-4 space-y-2.5">{REPORTS.map(([t, ic]) => <li key={t} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand"><Icon name={ic} size={18} /></span><span className="text-sm font-bold">{t}</span></li>)}</ul>
           </Panel>
         </div>
-        <Panel>
-          <h2 className="font-display font-bold">Good to know</h2>
-          <div className="mt-1">
-            {GOOD.map(([t, b]) => (
-              <details key={t} className="group border-t border-line first:border-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 font-display font-bold">{t}<span className="text-brand transition group-open:rotate-90"><Icon name="chevron-right" size={18} /></span></summary>
-                <div className="pb-4 text-[15px] leading-relaxed text-muted">{b}</div>
-              </details>
-            ))}
-          </div>
-        </Panel>
+        <Accordion title="Good to know" items={GOOD.map(([q, a]) => ({ q, a }))} />
       </div>
     </SiteShell>
   );
