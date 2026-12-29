@@ -67,23 +67,23 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
               Tòrkárà<span className="text-spark">.</span>
             </Link>
             <form onSubmit={submit} role="search" className="relative order-last w-full basis-full lg:order-none lg:mr-auto lg:w-auto lg:max-w-[820px] lg:basis-0 lg:flex-1">
-              <div className="flex overflow-hidden rounded-full border-[1.5px] border-line bg-panel">
+              <div className="flex overflow-hidden rounded-full border-[1.5px] border-line bg-panel focus-within:border-brand">
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   autoComplete="off"
                   aria-label="Search"
                   placeholder="Search parts, merchants, distributors or people"
-                  className="min-w-0 flex-1 bg-transparent px-5 py-3 text-sm"
+                  className="min-w-0 flex-1 bg-transparent px-5 py-3 text-sm outline-none focus-visible:!outline-none"
                 />
-                <button type="submit" className="m-1 flex h-9 w-11 items-center justify-center rounded-full bg-navy text-white" aria-label="Search" title="Search">
+                <button type="submit" className="m-1 flex h-9 w-11 items-center justify-center rounded-full bg-brand text-white hover:bg-[#1C46C4]" aria-label="Search" title="Search">
                   <Icon name="search" size={18} />
                 </button>
               </div>
             </form>
             <span className="hidden w-4 shrink-0 lg:block xl:w-10" aria-hidden="true" />
-            <Link href="/signup" className={`${ICON_BTN} !border-brand !bg-brand !text-white lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
-              <Icon name="account" />
+            <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
+              <Icon name="User" size={22} strokeWidth={2.2} />
               <span className="hidden text-sm font-bold lg:inline">Account</span>
             </Link>
             <Link href="/help" className={`${ICON_BTN} hidden !w-auto gap-2 !px-4 lg:flex`} aria-label="Help" title="Help">

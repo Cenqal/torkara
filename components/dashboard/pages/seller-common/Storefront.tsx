@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Banner } from "@/components/profile/Character";
 import { Icon } from "@/components/ui/Icon";
 import { dashHref, type DashRole } from "../../nav";
 import { DashTitle, PendingButton } from "../../ui";
@@ -27,7 +28,7 @@ function Look() {
   const [bc, setBc] = useState(0);
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-line"><div className="aspect-[3/1] w-full" style={{ background: BANNERS[bc]![1] }} /></div>
+      <div className="overflow-hidden rounded-2xl border border-line"><Banner index={bc} className="aspect-[3/1] w-full" /></div>
       <fieldset className="mt-4">
         <legend className="text-sm font-bold">Banner colour</legend>
         <div className="mt-2 grid grid-cols-6 gap-2 sm:max-w-md" role="group">

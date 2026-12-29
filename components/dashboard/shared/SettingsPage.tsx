@@ -1,4 +1,5 @@
 "use client";
+import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -34,15 +35,7 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
     case "addresses":
       return ["Addresses", "Where we deliver your orders and where your parts are collected from.", <Addresses key="a" seller={seller} />];
     case "profile":
-      return ["Public profile", "", (
-        <div key="p">
-          <label className="mt-4 block text-sm text-muted">Username
-            <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} placeholder="e.g. chidi.drives" /></span>
-          </label>
-          <AreaField label="Short bio" rows={2} placeholder="e.g. Corolla owner in Lagos. Looking for genuine parts." />
-          <PendingButton className="mt-4">Save profile</PendingButton>
-        </div>
-      )];
+      return ["Public profile", "", <ProfileEditor key="p" />];
     case "nin":
       return seller
         ? ["Verification", "Merchants and distributors are verified through business verification.", <Link key="n" className="btn bs" href={dashHref(role, "settings/business")}>Go to Verification</Link>]
