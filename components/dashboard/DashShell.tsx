@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Character } from "@/components/profile/Character";
-import { useProfileLook } from "@/components/profile/ProfileContext";
+import { DEFAULT_CHARACTER, useProfileLook } from "@/components/profile/ProfileContext";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
@@ -66,7 +66,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-tint p-3">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden ${role === "buyer" ? "rounded-full" : "rounded-[22%]"} bg-navy text-white`}>
-              {role === "buyer" && look.character !== null ? <Character index={look.character} bg={look.background} /> : (role === "merchant" || role === "distributor") && logoUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : <Icon name={role === "buyer" ? "user" : role === "admin" ? "shield" : "store"} size={20} />}
+              {role === "buyer" ? <Character index={look.character ?? DEFAULT_CHARACTER} bg={look.background} /> : (role === "merchant" || role === "distributor") && logoUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : <Icon name={role === "admin" ? "shield" : "store"} size={20} />}
             </span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-sm">{roleName}</b>

@@ -2,10 +2,10 @@
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
 import { Req } from "@/components/ui/Req";
 import Link from "next/link";
-import { useState } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { AuthFrame } from "@/components/auth/AuthFrame";
+import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
-import { COUNTRIES, flagOf } from "@/lib/content/countries";
+import { PhoneField } from "@/components/ui/PhoneField";
 
 function Google() {
   return (
@@ -28,39 +28,26 @@ function Field({ label, type = "text", placeholder, auto, id }: { label: string;
   );
 }
 
+function PwField({ label, id, placeholder, auto }: { label: string; id: string; placeholder?: string; auto?: string }) {
+  return (
+    <label htmlFor={id} className="mt-3 block text-sm text-muted">
+      {label}<Req />
+      <PasswordInput id={id} placeholder={placeholder} auto={auto} />
+    </label>
+  );
+}
+
 /** Sign-in / sign-up screen. Forms are laid out and validated by the browser only; submitting needs the authentication service. */
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
-  const [show, setShow] = useState(false);
-  const signup = mode === "signup";
+    const signup = mode === "signup";
   const eyebrow = signup ? "SIGN UP" : "WELCOME BACK";
   const title = signup ? "Join Tòrkárà" : "Sign in to Tòrkárà";
   const sub = "Parts from verified sellers, protected by Tòrkárà Shield.";
   return (
-    <div className="mx-auto min-h-screen max-w-[93rem] lg:grid lg:grid-cols-2 lg:gap-8 lg:p-6">
-      <aside className="phd relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-navy p-10 text-white lg:flex">
-        <Link href="/" className="font-display text-2xl font-extrabold text-white">Tòrkárà<span className="text-spark">.</span></Link>
-        <div>
-          <h1 className="font-display text-4xl font-extrabold leading-tight xl:text-5xl">Parts from verified sellers, across Africa.</h1>
-          <p className="mt-4 text-lg" style={{ color: "#C9D4F5" }}>Tell us where you are and we set your currency, language and delivery options.</p>
-        </div>
-        <div className="flex gap-2"><span className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Tòrkárà Shield</span><span className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Across Africa</span></div>
-      </aside>
-      <div className="flex min-w-0 flex-col lg:justify-center">
-        <header className="phd relative overflow-hidden bg-navy text-white lg:hidden">
-          <div className="mx-auto max-w-xl px-4 pt-5 sm:px-6">
-            <div className="flex items-center justify-between">
-              <Link href="/" className="font-display text-2xl font-extrabold text-white">Tòrkárà<span className="text-spark">.</span></Link>
-              <Link href="/" className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-bold text-white">Back to store</Link>
-            </div>
-          </div>
-          <div className="mx-auto max-w-xl px-4 pb-14 pt-6 sm:px-6">
-            <p className="font-display text-xs font-bold tracking-widest" style={{ color: "#FFB27A" }}>{eyebrow}</p>
-            <h2 className="mt-1 font-display text-3xl font-extrabold leading-tight">{title}</h2>
-            <p className="mt-2 text-sm" style={{ color: "#C9D4F5" }}>{sub}</p>
-          </div>
-        </header>
-        <main className="relative mx-auto -mt-8 w-full max-w-xl px-4 pb-10 sm:px-6 lg:mt-0 lg:max-w-md lg:px-0 lg:pb-0">
-          <NoSubmitForm className="pn !p-5 sm:!p-7 lg:!border-0 lg:!bg-transparent lg:!p-0 lg:!shadow-none">
+    <AuthFrame scrollRight eyebrow={eyebrow} title={title} sub={sub}
+      asideTitle="Parts from verified sellers, across Africa." asideText="Tell us where you are and we set your currency, language and delivery options." pills={["Tòrkárà Shield", "Across Africa"]}
+      back={{ href: "/", label: "Back to store" }}>
+          <NoSubmitForm>
             <div className="mb-4 grid grid-cols-2 gap-2">
               <Link href="/signup" className={`btn ${signup ? "bb" : "bl"}`}>Sign up</Link>
               <Link href="/login" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
@@ -75,15 +62,10 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                 <Field id="ae" label="Email" type="email" placeholder="you@example.com" auto="email" />
                 <div className="mt-3 text-sm text-muted">
                   <label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label>
-                  <div className="mt-1 flex gap-2">
-                    <select className="fld !mt-0 !w-auto max-w-[44%] shrink-0" aria-label="Country code" defaultValue="Nigeria">
-                      {COUNTRIES.map((c) => <option key={c[0]} value={c[0]}>{flagOf(c[4])} {c[3]}</option>)}
-                    </select>
-                    <input id="aph" className="fld !mt-0 min-w-0 flex-1" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="801 234 5678" />
-                  </div>
+                  <PhoneField id="aph" />
                 </div>
-                <Field id="apw" label="Password" type="password" placeholder="At least 8 characters" auto="new-password" />
-                <Field id="apw2" label="Confirm password" type="password" placeholder="Type it again" auto="new-password" />
+                <PwField id="apw" label="Password" placeholder="At least 8 characters" auto="new-password" />
+                <PwField id="apw2" label="Confirm password" placeholder="Type it again" auto="new-password" />
               </>
             ) : (
               <>
@@ -93,20 +75,13 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                     <label htmlFor="apw" className="text-muted">Password<Req /></label>
                     <Link href="/reset" className="-my-3 inline-flex min-h-[44px] items-center font-extrabold text-brand">Forgot password?</Link>
                   </div>
-                  <span className="relative block">
-                    <input id="apw" className="fld !pr-12" type={show ? "text" : "password"} required aria-required="true" autoComplete="current-password" />
-                    <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-brand" style={{ marginTop: 2 }} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}>
-                      <Icon name="eye" size={20} />
-                    </button>
-                  </span>
+                  <PasswordInput id="apw" auto="current-password" />
                 </div>
               </>
             )}
             <PendingButton className="mt-5 w-full">{signup ? "Sign up" : "Sign in"}</PendingButton>
             <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
           </NoSubmitForm>
-        </main>
-      </div>
-    </div>
+    </AuthFrame>
   );
 }

@@ -9,6 +9,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 interface Look { character: number | null; background: number | null }
 interface Ctx extends Look { setLook: (l: Partial<Look>) => void }
 const KEY = "tk.profile-look";
+/** Every new individual account starts with the first character. A backend stores it at registration; nobody is asked to pick one. */
+export const DEFAULT_CHARACTER = 0;
 const C = createContext<Ctx>({ character: null, background: null, setLook: () => {} });
 export const useProfileLook = () => useContext(C);
 

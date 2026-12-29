@@ -98,5 +98,5 @@ export const FOOTER_COLUMNS: Record<string, ReadonlyArray<readonly [label: strin
   ]
  ]
 };
-export const SOCIALS = [['Facebook','facebook','https://facebook.com/jointorkara'],['Instagram','instagram','https://instagram.com/jointorkara'],['X','x','https://x.com/torkara'],['LinkedIn','linkedin','https://www.linkedin.com/company/torkara/'],['YouTube','youtube','https://youtube.com/jointorkara']] as const;
+export const SOCIALS = [['Facebook','facebook','https://facebook.com/jointorkara'],['Instagram','instagram','https://instagram.com/jointorkara'],['X','x','https://x.com/torkara'],['LinkedIn','linkedin','https://www.linkedin.com/company/torkara/'],['YouTube','youtube','https://youtube.com/@jointorkara']] as const;
 export const FOOTER_LEGAL = [['Terms','terms'],['Privacy','privacy'],['Cookies','cookies'],['Wallet terms','wallet-terms']] as const;

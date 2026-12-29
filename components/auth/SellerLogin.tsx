@@ -1,5 +1,6 @@
 "use client";
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
+import { PasswordInput } from "@/components/ui/PasswordField";
 import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
@@ -19,7 +20,7 @@ export function SellerLogin() {
           <label className="block text-sm text-muted">Email address<Req /><input className="fld" type="email" placeholder="you@example.com" autoComplete="username" required /></label>
         ) : (
           <>
-            <label className="block text-sm text-muted">Password<Req /><input className="fld" type="password" autoComplete="current-password" required /></label>
+            <label className="block text-sm text-muted">Password<Req /><PasswordInput auto="current-password" /></label>
             <p className="mt-2 text-sm text-muted">Forgot it? <Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
           </>
         )}

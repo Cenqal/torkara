@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/primitives";
 import { AreaField } from "../dashboard/ui";
 import { useToast } from "@/components/ui/Toast";
-import { useProfileLook } from "./ProfileContext";
+import { DEFAULT_CHARACTER, useProfileLook } from "./ProfileContext";
 import { BANNERS, CHARS, Banner, Character } from "./Character";
 
 const ring = (on: boolean) => `mx-auto rounded-full p-0.5 transition ${on ? "ring-4 ring-brand" : "ring-1 ring-line hover:ring-2 hover:ring-brand"}`;
@@ -12,7 +12,7 @@ const ring = (on: boolean) => `mx-auto rounded-full p-0.5 transition ${on ? "rin
 /** Individual account public profile: link, live preview, character, character background, banner colour, username and bio. */
 export function ProfileEditor() {
   const look = useProfileLook();
-  const ch = look.character ?? 0;
+  const ch = look.character ?? DEFAULT_CHARACTER;
   const cc = look.background;
   const toast = useToast();
   const setCh = (i: number) => { look.setLook({ character: i }); toast.success("Profile picture updated."); };

@@ -47,3 +47,8 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 - The Tòrkárà loader from the original design is `app/loading.tsx` (`components/layout/Loader.tsx`), shown while a route is being prepared.
 - An individual's chosen character and background show on the header account button and the dashboard sidebar. Until accounts exist this is remembered in the browser only (`components/profile/ProfileContext.tsx`). Merchants and distributors show their uploaded store logo (`logoUrl` on `DashShell`) once a backend supplies it.
 - Review access: the footer "Dashboards" column links to the individual, merchant, distributor and master admin dashboards. Remove it when sign-in is connected.
+
+## Authentication layout
+- `components/auth/AuthFrame.tsx` is the one layout for every sign-in and sign-up page. On large screens the hero is fixed to the viewport at the same size on all pages. Buyer sign up and sign in (`scrollRight`) scroll only the right-hand column; Seller Center pages keep their normal page scroll and one-question-at-a-time flow.
+- Password fields use `components/ui/PasswordField.tsx` (eye / eye-off). Phone fields use `components/ui/PhoneField.tsx` (flag and dialling code only). Flags are emoji; some Windows browsers draw them as letters, which a native dropdown cannot avoid.
+- New individual accounts start with the first profile character (`DEFAULT_CHARACTER` in `components/profile/ProfileContext.tsx`). The backend must save character 0 at registration. The person can change it in Settings.

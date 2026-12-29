@@ -1,4 +1,6 @@
 "use client";
+import { PasswordInput } from "@/components/ui/PasswordField";
+import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
@@ -123,14 +125,14 @@ export function SellerRegister() {
     ),
     contact: (
       <>
-        <label className="mt-3 block text-sm text-muted">Phone number<Req /><input className="fld" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></label>
+        <div className="mt-3 text-sm text-muted"><label htmlFor="sph">Phone number<Req /></label><PhoneField key={f.country} id="sph" required defaultCountry={f.country || "Nigeria"} value={f.phone} onChange={(v) => set("phone", v)} /></div>
         <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></label>
       </>
     ),
     password: (
       <>
-        <label className="mt-3 block text-sm text-muted">Password<Req /><input className="fld" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(e) => set("pw", e.target.value)} /></label>
-        <label className="mt-3 block text-sm text-muted">Confirm password<Req /><input className="fld" type="password" autoComplete="new-password" placeholder="Type it again" value={f.pw2} onChange={(e) => set("pw2", e.target.value)} /></label>
+        <label className="mt-3 block text-sm text-muted">Password<Req /><PasswordInput auto="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(v) => set("pw", v)} /></label>
+        <label className="mt-3 block text-sm text-muted">Confirm password<Req /><PasswordInput auto="new-password" placeholder="Type it again" value={f.pw2} onChange={(v) => set("pw2", v)} /></label>
         {f.pw.length > 0 && f.pw.length < 8 ? <p className="ferr" role="alert">Your password must be at least 8 characters.</p> : f.pw2 && f.pw !== f.pw2 ? <p className="ferr" role="alert">The passwords do not match.</p> : null}
       </>
     ),

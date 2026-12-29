@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 export const metadata = { title: "Reset your password | Tòrkárà" };
 export default function ResetPage() {
   return (
-    <AuthFrame eyebrow="ACCOUNT RECOVERY" title="Reset your password" sub="Get back into your account in three quick steps." asideTitle="Locked out? We’ll get you back in." asideText="One secure reset for buyers and sellers. Use the email address on your account." pills={["Tòrkárà Shield", "Secure reset"]} back={{ href: "/login", label: "Back to sign in" }}>
+    <AuthFrame deskHeading={false} eyebrow="ACCOUNT RECOVERY" title="Reset your password" sub="Get back into your account in three quick steps." asideTitle="Locked out? We’ll get you back in." asideText="One secure reset for buyers and sellers. Use the email address on your account." pills={["Tòrkárà Shield", "Secure reset"]} back={{ href: "/login", label: "Back to sign in" }}>
       <NoSubmitForm>
         <div className="mb-5" role="img" aria-label="Step 1 of 3"><div className="flex gap-2"><span className="h-1.5 flex-1 rounded-full bg-brand" /><span className="h-1.5 flex-1 rounded-full bg-line" /><span className="h-1.5 flex-1 rounded-full bg-line" /></div><p className="mt-2 text-xs font-bold text-muted">Step 1 of 3 · Find your account</p></div>
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-brand"><Icon name="lock" size={26} /></div>

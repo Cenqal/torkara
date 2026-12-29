@@ -2,6 +2,7 @@
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { Req } from "@/components/ui/Req";
 import { Icon } from "@/components/ui/Icon";
 import { COUNTRIES, flagOf } from "@/lib/content/countries";
 import { LEGAL } from "@/lib/content/legal";
@@ -135,36 +136,73 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
   }
 }
 
-function Addresses(_: { seller: boolean }) {
+function Addresses({ seller }: { seller: boolean }) {
   const [country, setCountry] = useState("Nigeria");
+  const [st, setSt] = useState("");
+  const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
+  const [street, setStreet] = useState("");
   const [same, setSame] = useState(false);
+  const [p, setP] = useState({ st: "", city: "", area: "", street: "" });
   const ng = country === "Nigeria";
+  const setPk = (k: keyof typeof p) => (v: string) => setP((x) => ({ ...x, [k]: v }));
+  const text = (label: string, v: string, set: (v: string) => void, ph: string, o: { type?: string; req?: boolean; flush?: boolean } = {}) => (
+    <label className={`${o.flush ? "" : "mt-3 "}block text-sm text-muted`}>{label}{o.req && <Req />}
+      <input className="fld" type={o.type ?? "text"} value={v} onChange={(e) => set(e.target.value)} placeholder={ph} required={o.req} aria-label={label} />
+    </label>
+  );
+  const stateSelect = (v: string, set: (v: string) => void, o: { req?: boolean; flush?: boolean } = { req: true }) => (
+    <label className={`${o.flush ? "" : "mt-3 "}block text-sm text-muted`}>State{o.req && <Req />}
+      <select className="fld" value={v} onChange={(e) => set(e.target.value)} aria-label="State" required={o.req}>
+        <option value="">Choose your state</option>
+        {NG_STATES.map((x) => <option key={x}>{x}</option>)}
+      </select>
+    </label>
+  );
+  const summary = [area, city, st && st !== city ? st : "", country !== "Nigeria" ? country : ""].filter(Boolean).join(", ") || country;
   return (
     <div>
       <h3 className="font-display text-lg font-extrabold">Delivery address</h3>
       <p className="mt-1 text-sm text-muted">Where your orders are delivered. It fills in your details at checkout.</p>
-      <label className="mt-3 block text-sm text-muted">Country<select className="fld" value={country} onChange={(e) => setCountry(e.target.value)}>{["Nigeria", "Ghana", "Kenya", "United Kingdom", "United States"].map((c) => <option key={c}>{c}</option>)}</select></label>
-      <Field label="Recipient’s full name" placeholder="Full name" required />
-      <Field label="Phone number" type="tel" placeholder="+234 800 000 0000" />
-      {ng ? <SelectField label="State" options={["Choose your state", ...NG_STATES]} /> : <Field label="State / Province / Region" placeholder="State" />}
-      <Field label="City" placeholder="City" />
-      <Field label="Area" placeholder="e.g. Allen" />
-      <Field label="Street address" placeholder="House number and street" required />
-      <AreaField label="Additional address instructions (optional)" rows={2} placeholder="Landmark, gate colour, who to ask for" />
-      <h3 className="mt-6 font-display text-lg font-extrabold">Pickup address</h3>
-      <p className="mt-1 text-sm text-muted">Where GIG Logistics collects the parts you sell.</p>
-      <label className="mt-3 flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-1" checked={same} onChange={(e) => setSame(e.target.checked)} />
-        <span>My delivery address is also my pickup address</span>
+      <label className="mt-3 block text-sm text-muted">Country
+        <select className="fld" value={country} onChange={(e) => setCountry(e.target.value)}>{["Nigeria", "Ghana", "Kenya", "United Kingdom", "United States"].map((c) => <option key={c}>{c}</option>)}</select>
       </label>
-      {!same && (
-        <>
-          <Field label="Pickup state" placeholder="State" required />
-          <Field label="Pickup city" placeholder="City" required />
-          <Field label="Pickup street address" placeholder="House number and street" required />
-        </>
-      )}
-      <PendingButton className="mt-4">Save address</PendingButton>
+      <Field label="Recipient’s full name" placeholder="Full name" required />
+      <Field label="Phone number" type="tel" placeholder="+234 800 000 0000" required />
+      {ng ? stateSelect(st, setSt) : text("State / Province / Region", st, setSt, "State", { req: true })}
+      {text("City", city, setCity, "City", { req: true })}
+      {text("Area", area, setArea, "e.g. Allen")}
+      {text("Street address", street, setStreet, "House number and street", { req: true })}
+      <label className="mt-3 block text-sm text-muted">Additional address instructions <span className="text-xs">(optional)</span>
+        <textarea className="fld" rows={2} maxLength={200} placeholder="Landmark, gate colour, who to ask for" />
+      </label>
+      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#275EED]" checked={same} onChange={(e) => setSame(e.target.checked)} />
+        <span><b className="block">Also use this as my pickup address</b><span className="text-muted">Tags this address as your pickup address too. Untick it to set a different pickup address.</span></span>
+      </label>
+      <PendingButton className="mt-4">Save delivery address</PendingButton>
+      <div className="my-6 border-t border-line" />
+      <h3 className="font-display text-lg font-extrabold">Pickup address</h3>
+      <div className="mt-3">
+        {same ? (
+          <div className="space-y-3">
+            <p className="rounded-xl bg-tint p-3 text-sm">This is the same as your delivery address. To use a different pickup address, untick “Also use this as my pickup address” under Delivery address and save.</p>
+            <p className="rounded-xl border border-line p-3 text-sm"><b className="block">{summary}</b>{street}</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="rounded-xl bg-tint p-3 text-sm">{!seller ? "This is where your parts are collected from when you sell as an individual. It pre-fills the location on your listings." : "You do not set delivery prices, zones or timelines. GIG Logistics collects each order from this address and prices delivery from it. Keep it accurate."}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="text-sm"><span className="text-xs text-muted">Country</span><b className="mt-1 block rounded-xl bg-tint p-3">Nigeria</b></div>
+              {stateSelect(p.st, setPk("st"), { flush: true })}
+              {text("City", p.city, setPk("city"), "City", { flush: true })}
+              {text("Area", p.area, setPk("area"), "Area", { flush: true })}
+            </div>
+            {text("Street address", p.street, setPk("street"), "Street address", { flush: true })}
+            <p className="text-xs text-muted">Changes apply to new orders. Existing shipments keep the address they were booked with.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
