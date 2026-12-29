@@ -1,4 +1,5 @@
 "use client";
+import { StorefrontSettings } from "../pages/seller-common/Storefront";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -18,7 +19,7 @@ function sections(role: DashRole): Sec[] {
   return [
     s("account", "Account", "user", "Your name, email and phone"),
     s("addresses", "Addresses", "map-pin", "Delivery and pickup addresses"),
-    ...(seller ? [] : [s("profile", "Public profile", "users", "Character, banner and link"), s("nin", "Identity (NIN)", "badge-check", "Enter your NIN to verify your identity")]),
+    ...(seller ? [s("storefront", "Storefront", "store", "Logo, banner, link and bio")] : [s("profile", "Public profile", "users", "Character, banner and link"), s("nin", "Identity (NIN)", "badge-check", "Enter your NIN to verify your identity")]),
     s("prefs", "Preferences", "globe", "Language, country and currency"),
     ...(seller ? [s("business", "Verification", "badge-check", "Business verification status")] : []),
     s("privacy", "Your data and account", "shield", "Download or close"),
@@ -35,6 +36,8 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
   switch (k) {
     case "addresses":
       return ["Addresses", "Where we deliver your orders and where your parts are collected from.", <Addresses key="a" seller={seller} />];
+    case "storefront":
+      return ["Storefront", "Manage how your store looks to buyers on Tòrkárà.", <StorefrontSettings key="sf" />];
     case "profile":
       return ["Public profile", "", <ProfileEditor key="p" />];
     case "nin":

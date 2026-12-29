@@ -13,7 +13,6 @@ import { SellerReviews } from "../seller-common/Reviews";
 import { SellerReports } from "../seller-common/Reports";
 import { SellerPromotions } from "../seller-common/Promotions";
 import { SellerAdvertising } from "../seller-common/Advertising";
-import { Storefront } from "../seller-common/Storefront";
 import { DistributorCatalogue } from "../seller-common/Catalogue";
 import { DistributorDealers } from "../seller-common/Dealers";
 
@@ -31,7 +30,6 @@ export const distributorPages: DashRegistry = {
   reports: () => createElement(SellerReports, { role }),
   promotions: () => createElement(SellerPromotions),
   advertising: () => createElement(SellerAdvertising, { role }),
-  storefront: ({ rest }) => createElement(Storefront, { role, rest }),
   notifications: () => createElement(NotificationsPage, { role }),
   settings: ({ rest }) => createElement(SettingsPage, { role, rest }),
 };

@@ -15,7 +15,7 @@ export function ProfileEditor() {
   const ch = look.character ?? DEFAULT_CHARACTER;
   const cc = look.background;
   const toast = useToast();
-  const setCh = (i: number) => { look.setLook({ character: i }); toast.success("Profile picture updated."); };
+  const setCh = (i: number) => { look.setLook({ character: i }); toast.success("Character updated."); };
   const setCc = (i: number | null) => look.setLook({ background: i });
   const [bc, setBc] = useState(0);
   const [un, setUn] = useState("");
@@ -85,8 +85,8 @@ export function ProfileEditor() {
       </fieldset>
 
       <label className="mt-4 block text-sm text-muted">Username
-        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel"><span className="pl-3 font-bold text-muted">@</span>
-          <input className="min-w-0 flex-1 bg-transparent p-3 text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} placeholder="e.g. chidi.drives" value={un} onChange={(e) => setUn(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))} />
+        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span>
+          <input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none focus-visible:!outline-none text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} placeholder="e.g. chidi.drives" value={un} onChange={(e) => setUn(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))} />
         </span>
       </label>
       <label className="mt-3 block text-sm text-muted">Short bio<textarea className="fld" rows={2} maxLength={160} placeholder="e.g. Corolla owner in Lagos. Looking for genuine parts." value={bio} onChange={(e) => setBio(e.target.value)} /></label>

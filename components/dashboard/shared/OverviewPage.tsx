@@ -53,7 +53,7 @@ export function OverviewPage({ role }: { role: DashRole }) {
     ? [["search", "Browse parts", "/search"], ["tag", "Negotiable parts", "/offers"], ["scale", "Compare sellers", "/compare"], ["package", "Bulk quotes", "/bulk"]]
     : [
         ["plus", role === "merchant" ? "Add a product" : "Add to catalogue", role === "merchant" ? dashHref(role, "inventory/new") : dashHref(role, "catalogue")],
-        ["store", "Manage storefront", dashHref(role, "storefront")],
+        ["store", "Manage storefront", `${dashHref(role, "settings")}/storefront`],
         ["megaphone", "Spotlight", "/advertise"],
         ["wallet", "Withdraw", dashHref(role, "wallet")],
       ];
@@ -61,7 +61,7 @@ export function OverviewPage({ role }: { role: DashRole }) {
     <>
       <DashTitle
         sub={ROLE_LABEL[role]}
-        actions={buyer ? <Link href="/search" className="btn bs sm">Browse parts</Link> : <><Link href={dashHref(role, "storefront")} className="btn bl sm">Storefront</Link><PendingButton small>View my store</PendingButton></>}
+        actions={buyer ? <Link href="/search" className="btn bs sm">Browse parts</Link> : <><Link href={`${dashHref(role, "settings")}/storefront`} className="btn bl sm">Storefront</Link><PendingButton small>View my store</PendingButton></>}
       >
         Welcome back
       </DashTitle>

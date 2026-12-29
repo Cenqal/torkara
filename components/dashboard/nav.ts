@@ -35,12 +35,12 @@ export const NAV: Record<DashRole, readonly NavItem[]> = {
   merchant: [
     i("Overview", "", "dash"), i("Orders", "orders", "package"), i("Cases", "cases", "scale"), i("Offers", "offers", "tag"), i("Messages", "messages", "inbox"),
     i("Inventory", "inventory", "layers"), i("Wallet", "wallet", "wallet"), i("Reviews", "reviews", "star"), i("Reports", "reports", "flag"), i("Promotions", "promotions", "tag"),
-    i("Advertising", "advertising", "megaphone"), i("Storefront", "storefront", "store"), i("Notifications", "notifications", "bell"), i("Settings", "settings", "settings"),
+    i("Advertising", "advertising", "megaphone"), i("Notifications", "notifications", "bell"), i("Settings", "settings", "settings"),
   ],
   distributor: [
     i("Overview", "", "dash"), i("Bulk orders", "orders", "package"), i("Cases", "cases", "scale"), i("Quotes & offers", "offers", "tag"), i("Messages", "messages", "inbox"),
     i("Catalogue", "catalogue", "book"), i("Dealer accounts", "dealers", "users"), i("Wallet", "wallet", "wallet"), i("Reviews", "reviews", "star"), i("Reports", "reports", "flag"),
-    i("Promotions", "promotions", "tag"), i("Advertising", "advertising", "megaphone"), i("Storefront", "storefront", "store"), i("Notifications", "notifications", "bell"), i("Settings", "settings", "settings"),
+    i("Promotions", "promotions", "tag"), i("Advertising", "advertising", "megaphone"), i("Notifications", "notifications", "bell"), i("Settings", "settings", "settings"),
   ],
 };
 

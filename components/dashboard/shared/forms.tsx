@@ -20,7 +20,7 @@ export function ImageGrid() {
               <div className="flex items-center justify-center bg-tint text-brand" style={{ aspectRatio: "4 / 3" }}>
                 {n ? <span className="truncate px-2 text-xs font-bold">{n}</span> : <Icon name="plus" size={22} />}
               </div>
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`${n ? "Change" : "Add"} picture ${i + 1}`} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { toast.error("Use a JPG, PNG or WebP picture."); return; } if (f.size > 5 * 1024 * 1024) { toast.error("That picture is too large. Use one under 5 MB."); return; } setNames(names.map((x, j) => (j === i ? f.name : x))); toast.info("Picture selected."); }} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`${n ? "Change" : "Add"} picture ${i + 1}`} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { toast.error("Use a JPG, PNG or WebP."); return; } if (f.size > 5 * 1024 * 1024) { toast.error("Picture is over 5 MB."); return; } setNames(names.map((x, j) => (j === i ? f.name : x))); toast.info("Picture selected."); }} />
             </label>
             <div className="flex items-center justify-between px-2 py-1.5 text-xs">
               <span className="font-bold">{i ? `Extra ${i}` : "Main"}</span>

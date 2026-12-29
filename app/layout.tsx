@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ProfileProvider } from "@/components/profile/ProfileContext";
+import { SplashLoader } from "@/components/layout/SplashLoader";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ToastProvider><ProfileProvider>
+          <SplashLoader />
           {children}
           <CookieBanner />
         </ProfileProvider></ToastProvider>

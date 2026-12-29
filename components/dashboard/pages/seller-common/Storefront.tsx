@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StoreBanner } from "@/components/profile/Character";
 import { Icon } from "@/components/ui/Icon";
 import { dashHref, type DashRole } from "../../nav";
@@ -59,7 +59,7 @@ function LinkSec() {
         </div>
       </div>
       <label className="mt-5 block text-sm text-muted">Username
-        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} /></span>
+        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none focus-visible:!outline-none text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} /></span>
       </label>
       <PendingButton className="mt-3">Save username</PendingButton>
     </>
@@ -104,6 +104,28 @@ function People() {
       <h3 className="mt-5 text-sm font-bold">Following</h3>
       <p className="py-3 text-sm text-muted">You are not following any stores yet. Open a store page and tap Follow.</p>
     </>
+  );
+}
+
+/** Merchant and distributor public store settings, shown inside Settings like the individual public profile. */
+export function StorefrontSettings() {
+  const parts: [string, string, ReactNode][] = [
+    ["Logo and banner colour", "Your logo shows on your store page, in search, in messages and next to your products. Every store uses the same banner design, so you only choose its colour.", <Look key="l" />],
+    ["Store link and username", "Your public link is built from your username.", <LinkSec key="k" />],
+    ["Bio and About", "Your bio is the short line at the top of your store page. About is the longer story of your business, shown further down.", <About key="a" />],
+    ["Who can see your profile", "Choose who can open your public store page.", <Privacy key="p" />],
+    ["Followers and following", "Who follows your store, and the stores you follow.", <People key="f" />],
+  ];
+  return (
+    <div className="space-y-8">
+      {parts.map(([t, d, b], n) => (
+        <section key={t} className={n ? "border-t border-line pt-6" : ""} aria-label={t}>
+          <h3 className="font-display text-lg font-extrabold">{t}</h3>
+          <p className="mb-4 mt-1 text-sm text-muted">{d}</p>
+          {b}
+        </section>
+      ))}
+    </div>
   );
 }
 

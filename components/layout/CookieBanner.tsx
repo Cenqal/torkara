@@ -58,7 +58,7 @@ export function CookieBanner() {
   }, []);
 
   const save = useCallback((c: Choices) => {
-    notify("success", "Cookie preferences saved.");
+    notify("success", "Cookie choices saved.");
     const v: Stored = { p: c.p ? 1 : 0, a: c.a ? 1 : 0, m: c.m ? 1 : 0, at: new Date().toISOString(), v: LEGAL_UPDATED };
     try {
       window.localStorage.setItem(KEY, JSON.stringify(v));

@@ -43,7 +43,9 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 - Flash Sales are per fixed-price product, 1 to 7 days, chosen by the seller.
 
 ## Notifications, loader and profile look
-- One toast component (`components/ui/Toast.tsx`): `useToast().success/error/warning/info(text)` or `notify(kind, text)` outside React. Top centre on phones, top right on larger screens; 4 seconds (6 for errors); max 3; short sentence-case wording ending with a full stop.
+- One toast component (`components/ui/Toast.tsx`), styled like the original design: navy pill for success and info, orange pill for errors and warnings, one short line, tap to dismiss, 2.8 seconds (4 for errors). `useToast().success/error/warning/info(text)` or `notify(kind, text)` outside React.
+- The loader shows on the first load of each visit (`components/layout/SplashLoader.tsx`) and for slow routes (`app/loading.tsx`).
+- Merchant and distributor store profile settings are in Settings → Storefront (no longer a sidebar item).
 - The Tòrkárà loader from the original design is `app/loading.tsx` (`components/layout/Loader.tsx`), shown while a route is being prepared.
 - An individual's chosen character and background show on the header account button and the dashboard sidebar. Until accounts exist this is remembered in the browser only (`components/profile/ProfileContext.tsx`). Merchants and distributors show their uploaded store logo (`logoUrl` on `DashShell`) once a backend supplies it.
 - Review access: the footer "Dashboards" column links to the individual, merchant, distributor and master admin dashboards. Remove it when sign-in is connected.

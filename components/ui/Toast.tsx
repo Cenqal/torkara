@@ -1,27 +1,19 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
 
 /**
  * The one notification component for the whole platform.
- * - Look: white card, coloured left edge and icon, one line of text, close button.
- * - Place: top centre on phones, top right on larger screens, below the header.
- * - Time: 4 seconds (6 for errors). Pausing on hover or focus. At most 3 shown at once.
+ * - Look (as in the original design): navy pill with white text; orange pill for errors and warnings. One short line, tap to dismiss.
+ * - Place: top centre on phones, top right on larger screens.
+ * - Time: 2.8 seconds (4 for errors and warnings). At most 3 shown at once.
  * - Wording: short, plain, sentence case, ends with a full stop. Say what happened, not what the system did.
- *   success "Cookie preferences saved." · error "That file is too large. Use a picture under 5 MB." ·
- *   warning "Check the highlighted fields." · info "Copied to your clipboard."
+ *   success "Saved." · error "Picture is over 5 MB." · warning "Check the highlighted fields." · info "Copied."
  */
 export type ToastKind = "success" | "error" | "warning" | "info";
 interface Item { id: number; kind: ToastKind; text: string }
 interface Api { success: (t: string) => void; error: (t: string) => void; warning: (t: string) => void; info: (t: string) => void }
 
-const STYLE: Record<ToastKind, { icon: string; color: string; label: string }> = {
-  success: { icon: "Check", color: "#12805C", label: "Success" },
-  error: { icon: "X", color: "#D92D20", label: "Error" },
-  warning: { icon: "Flag", color: "#E0A100", label: "Warning" },
-  info: { icon: "Bell", color: "#275EED", label: "Notice" },
-};
-const MS: Record<ToastKind, number> = { success: 4000, info: 4000, warning: 4000, error: 6000 };
+const MS: Record<ToastKind, number> = { success: 2800, info: 2800, warning: 4000, error: 4000 };
 const MAX = 3;
 
 const Ctx = createContext<Api | null>(null);
@@ -59,23 +51,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastCard({ item, onDone }: { item: Item; onDone: (id: number) => void }) {
-  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (paused) return;
     const h = setTimeout(() => onDone(item.id), MS[item.kind]);
     return () => clearTimeout(h);
-  }, [paused, item, onDone]);
-  const s = STYLE[item.kind];
+  }, [item, onDone]);
+  const bad = item.kind === "error" || item.kind === "warning";
   return (
-    <div
-      role={item.kind === "error" || item.kind === "warning" ? "alert" : "status"}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-      className="tk-toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-line bg-panel p-3 pr-2 shadow-xl"
-      style={{ borderLeft: `5px solid ${s.color}` }}
-    >
-      <span className="mt-0.5 shrink-0" style={{ color: s.color }}><Icon name={s.icon} size={20} /></span>
-      <p className="min-w-0 flex-1 text-sm font-bold text-ink"><span className="sr-only">{s.label}: </span>{item.text}</p>
-      <button type="button" aria-label="Dismiss notification" onClick={() => onDone(item.id)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-tint"><Icon name="close" size={16} /></button>
+    <div role={bad ? "alert" : "status"} onClick={() => onDone(item.id)}
+      className={`tk-toast pointer-events-auto max-w-sm cursor-pointer rounded-xl px-5 py-3 text-sm font-bold shadow-xl ${bad ? "bg-spark text-[#1A1208]" : "bg-navy text-white"}`}>
+      {item.text}
     </div>
   );
 }
