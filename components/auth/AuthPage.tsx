@@ -44,7 +44,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const title = signup ? "Join Tòrkárà" : "Sign in to Tòrkárà";
   const sub = "Parts from verified sellers, protected by Tòrkárà Shield.";
   return (
-    <AuthFrame scrollRight eyebrow={eyebrow} title={title} sub={sub}
+    <AuthFrame eyebrow={eyebrow} title={title} sub={sub}
       asideTitle="Parts from verified sellers, across Africa." asideText="Tell us where you are and we set your currency, language and delivery options." pills={["Tòrkárà Shield", "Across Africa"]}
       back={{ href: "/", label: "Back to store" }}>
           <NoSubmitForm>

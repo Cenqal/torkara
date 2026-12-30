@@ -3,18 +3,18 @@ import type { ReactNode } from "react";
 
 /**
  * Two-column auth layout shared by every sign-in and sign-up page.
- * On large screens the hero is fixed to the viewport and always the same size.
- * `scrollRight` (buyer sign up and sign in) makes only the right-hand column scroll; other pages scroll normally.
+ * On large screens the hero stretches to the height of the row, never shorter than the window (same as the live demo),
+ * so every auth page, including Seller Center, uses the same hero height behaviour.
  */
 export function AuthFrame({
-  asideTitle, asideText, pills, eyebrow, title, sub, back, children, mobileOnlyHeader = true, asideExtra, headerExtra, footLink, wide, scrollRight, deskHeading = true,
+  asideTitle, asideText, pills, eyebrow, title, sub, back, children, mobileOnlyHeader = true, asideExtra, headerExtra, footLink, wide, deskHeading = true,
 }: {
   asideTitle: string; asideText: string; pills: string[]; eyebrow: string; title: string; sub: string;
-  back: { href: string; label: string }; children: ReactNode; mobileOnlyHeader?: boolean; asideExtra?: ReactNode; headerExtra?: ReactNode; footLink?: ReactNode; wide?: boolean; scrollRight?: boolean; deskHeading?: boolean;
+  back: { href: string; label: string }; children: ReactNode; mobileOnlyHeader?: boolean; asideExtra?: ReactNode; headerExtra?: ReactNode; footLink?: ReactNode; wide?: boolean; deskHeading?: boolean;
 }) {
   return (
-    <div className={`mx-auto min-h-screen max-w-[93rem] lg:grid lg:grid-cols-2 lg:gap-8 lg:p-6 ${scrollRight ? "lg:h-screen lg:min-h-0 lg:overflow-hidden" : ""}`}>
-      <aside className="phd relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-navy p-10 text-white lg:sticky lg:top-6 lg:flex lg:h-[calc(100vh-3rem)] lg:self-start">
+    <div className={`mx-auto min-h-screen max-w-[93rem] lg:grid lg:grid-cols-2 lg:gap-8 lg:p-6`}>
+      <aside className="phd relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-navy p-10 text-white lg:flex">
         <Link href="/" className="font-display text-2xl font-extrabold text-white">Tòrkárà<span className="text-spark">.</span></Link>
         <div>
           <p className="font-display text-xs font-bold tracking-widest" style={{ color: "#FFB27A" }}>{eyebrow}</p>
@@ -24,7 +24,7 @@ export function AuthFrame({
         </div>
         <div className="flex flex-wrap items-center gap-2">{pills.map((p) => <span key={p} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">{p}</span>)}{footLink}</div>
       </aside>
-      <div className={`flex min-w-0 flex-col ${scrollRight ? "lg:h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-2" : "lg:justify-center"}`}>
+      <div className={`flex min-w-0 flex-col lg:justify-center`}>
         <header className={`phd relative overflow-hidden bg-navy text-white ${mobileOnlyHeader ? "lg:hidden" : ""}`}>
           <div className="mx-auto max-w-xl px-4 pt-5 sm:px-6">
             <div className="flex items-center justify-between">
@@ -39,7 +39,7 @@ export function AuthFrame({
             {headerExtra}
           </div>
         </header>
-        <main className={`relative mx-auto -mt-8 w-full max-w-xl px-4 pb-10 sm:px-6 lg:mt-0 ${wide ? "lg:max-w-xl" : "lg:max-w-md"} lg:px-0 lg:pb-0 ${scrollRight ? "lg:my-auto lg:py-6" : ""}`}>
+        <main className={`relative mx-auto -mt-8 w-full max-w-xl px-4 pb-10 sm:px-6 lg:mt-0 ${wide ? "lg:max-w-xl" : "lg:max-w-md"} lg:px-0 lg:pb-0`}>
           {mobileOnlyHeader && deskHeading && (
             <div className="mb-6 hidden lg:block">
               <p className="font-display text-xs font-bold tracking-widest text-spark">{eyebrow}</p>
