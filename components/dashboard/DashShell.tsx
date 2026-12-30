@@ -76,6 +76,11 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
           </nav>
           <div className="mt-auto space-y-1 border-t border-line pt-3 lg:mt-6">
             <SbRow icon="help" label="Help Center" href="/help" />
+            {/* Needs sign-in to work: the button is in place and ends the session once accounts exist. */}
+            <button type="button" className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm font-bold transition hover:bg-tint">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand"><Icon name="logout" size={18} /></span>
+              <span className="min-w-0 flex-1 truncate">Sign out</span>
+            </button>
           </div>
         </aside>
         <div className="min-w-0">
