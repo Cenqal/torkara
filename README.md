@@ -68,3 +68,5 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 
 ## Notification receipts
 `components/dashboard/shared/Receipts.tsx`: a wallet notification (`AppNotification` kind `wallet`) opens as a transaction receipt (reference, date, type, method, status, balance after). An order notification (kind `order`) opens as an itemised receipt of every product bought. `listNotifications()` in `lib/data` feeds `NotificationsPage`; it returns nothing until the notification service exists.
+
+Transaction references on wallet receipts come from the payment processor (via the backend). The frontend never generates or invents one; the row is hidden until a reference exists.

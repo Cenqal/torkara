@@ -42,7 +42,7 @@ export function WalletReceipt({ e }: { e: WalletEntry }) {
   const t = TYPE[e.type];
   return (
     <Frame title={t.label} amount={`${t.sign} ${formatMoney(e.amount)}`} badge={<span className={`inline-flex rounded-full px-3 py-1 text-xs font-extrabold capitalize ${STATUS[e.status]}`}>{e.status}</span>}>
-      <Row k="Reference" v={<span className="font-mono">{e.ref}</span>} />
+      {e.ref && <Row k="Transaction reference" v={<span className="font-mono">{e.ref}</span>} />}
       <Row k="Date and time" v={when(e.at)} />
       <Row k="Type" v={t.label} />
       {e.method && <Row k="Method" v={e.method} />}

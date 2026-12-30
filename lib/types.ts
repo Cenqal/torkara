@@ -101,7 +101,8 @@ export interface CampaignBanner {
 
 /** One line on a wallet receipt or an order receipt. Amounts are in naira. */
 export interface WalletEntry {
-  ref: string;
+  /** Transaction reference issued by the payment processor and stored by the backend. The frontend never creates one; it is absent until the processor returns it. */
+  ref?: string;
   type: "deposit" | "withdrawal" | "refund" | "release" | "payment";
   amount: number;
   method?: string;
