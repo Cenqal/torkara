@@ -197,7 +197,6 @@ function Addresses({ seller }: { seller: boolean }) {
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="rounded-xl bg-tint p-3 text-sm">{!seller ? "This is where your parts are collected from when you sell as an individual. It pre-fills the location on your listings." : "You do not set delivery prices, zones or timelines. GIG Logistics collects each order from this address and prices delivery from it. Keep it accurate."}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="text-sm"><span className="text-xs text-muted">Country</span><b className="mt-1 block rounded-xl bg-tint p-3">Nigeria</b></div>
               {stateSelect(p.st, setPk("st"), { flush: true })}
