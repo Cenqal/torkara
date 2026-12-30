@@ -65,3 +65,6 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 - Overview heading is "Welcome back, <name>" (`components/dashboard/WelcomeHeading.tsx`). `useViewer().displayName` must supply the first name (individual) or business name (merchant, distributor); Admin always shows "Admin". With no name available it shows "Welcome back" only, never a placeholder.
 - The date under it updates itself at midnight and when the tab returns to view.
 - When logged in, the header shows a notifications button right beside the profile picture.
+
+## Notification receipts
+`components/dashboard/shared/Receipts.tsx`: a wallet notification (`AppNotification` kind `wallet`) opens as a transaction receipt (reference, date, type, method, status, balance after). An order notification (kind `order`) opens as an itemised receipt of every product bought. `listNotifications()` in `lib/data` feeds `NotificationsPage`; it returns nothing until the notification service exists.

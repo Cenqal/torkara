@@ -45,3 +45,8 @@ export async function getHomeSponsored(): Promise<SponsoredSet> {
 export async function listCampaignBanners(): Promise<CampaignBanner[]> {
   return [];
 }
+
+/** Notifications for the signed-in account. Empty until the notification service is connected. */
+export async function listNotifications(): Promise<import("@/lib/types").AppNotification[]> {
+  return [];
+}

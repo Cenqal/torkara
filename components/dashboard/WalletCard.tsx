@@ -15,10 +15,10 @@ export function WalletCard({ role, available = 0, size = "lg", actions }: { role
   useEffect(() => { try { setHidden(localStorage.getItem(KEY) === "1"); } catch { /* ignore */ } }, []);
   const toggle = () => setHidden((h) => { const n = !h; try { localStorage.setItem(KEY, n ? "1" : "0"); } catch { /* ignore */ } return n; });
   return (
-    <div className={`flex flex-col justify-between gap-6 rounded-[28px] p-5 text-white ${size === "lg" ? "sm:p-7" : "sm:p-6"} ${role === "distributor" ? "bg-navy" : "bg-brand"}`}>
+    <div className={`phd relative flex flex-col justify-between gap-6 overflow-hidden rounded-[28px] p-5 text-white ${size === "lg" ? "sm:p-7" : "sm:p-6"} ${role === "distributor" ? "bg-navy" : "bg-brand"}`}>
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm" style={{ opacity: 0.9 }}>
-          Tòrkárà Wallet · Available
+          Tòrkárà Wallet
           <button type="button" onClick={toggle} aria-pressed={hidden} aria-label={hidden ? "Show balance" : "Hide balance"} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15">
             <Icon name={hidden ? "eye-off" : "eye"} size={18} />
           </button>

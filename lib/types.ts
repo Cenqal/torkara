@@ -98,3 +98,28 @@ export interface CampaignBanner {
   live: boolean;
   startsLabel?: string;
 }
+
+/** One line on a wallet receipt or an order receipt. Amounts are in naira. */
+export interface WalletEntry {
+  ref: string;
+  type: "deposit" | "withdrawal" | "refund" | "release" | "payment";
+  amount: number;
+  method?: string;
+  status: "successful" | "pending" | "failed";
+  at: string;
+  balanceAfter?: number;
+  note?: string;
+}
+export interface OrderReceiptData {
+  ref: string;
+  at: string;
+  seller: string;
+  items: { name: string; partNumber?: string; qty: number; unitPrice: number }[];
+  delivery: number;
+  total: number;
+  paidWith: string;
+}
+export type AppNotification =
+  | { id: string; kind: "wallet"; title: string; read: boolean; at: string; wallet: WalletEntry }
+  | { id: string; kind: "order"; title: string; read: boolean; at: string; order: OrderReceiptData; orderHref?: string }
+  | { id: string; kind: "update"; title: string; read: boolean; at: string; text?: string };
