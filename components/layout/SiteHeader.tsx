@@ -93,7 +93,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
                 <Icon name="bell" />
               </Link>
             )}
-            <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
+            <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 ${viewer.kind === "guest" ? "lg:!px-4" : "lg:!pl-[2px] lg:!pr-4"}`} aria-label="Sign in or sign up" title="Sign in or sign up">
               <ProfileBadge round size={38} />
               <span className="hidden text-sm font-bold lg:inline">Account</span>
             </Link>
