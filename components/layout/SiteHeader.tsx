@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useViewer } from "@/lib/session";
 import { dashHref } from "@/components/dashboard/nav";
+import { AccountMenu } from "./AccountMenu";
 import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { HEADER_SYSTEMS, SYSTEM_ICONS } from "@/lib/content/categories";
 
@@ -93,10 +94,12 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
                 <Icon name="bell" />
               </Link>
             )}
-            <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 ${viewer.kind === "guest" ? "lg:!px-4" : "lg:!pl-[2px] lg:!pr-4"}`} aria-label="Sign in or sign up" title="Sign in or sign up">
+            {viewer.kind === "guest" ? (
+              <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
               <ProfileBadge round size={38} />
               <span className="hidden text-sm font-bold lg:inline">Account</span>
             </Link>
+            ) : <AccountMenu viewer={viewer} />}
             <Link href="/help" className={`${ICON_BTN} hidden !w-auto gap-2 !px-4 lg:flex`} aria-label="Help" title="Help">
               <Icon name="help" />
               <span className="hidden text-sm font-bold lg:inline">Help</span>
@@ -178,7 +181,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
             ))}
             <p className="mb-1 mt-4 px-2 text-[11px] font-extrabold uppercase tracking-wider text-muted">More</p>
             <DrawerRow icon="badge-check" label="Verified sellers" href="/sellers" onNavigate={close} />
-            <DrawerRow icon="chat" label="Help centre" href="/help" onNavigate={close} />
+            <DrawerRow icon="chat" label="Help Center" href="/help" onNavigate={close} />
             <DrawerRow icon="megaphone" label="Spotlight" href="/advertise" onNavigate={close} />
             <div className="mt-auto pt-5">
               <Link href="/seller" onClick={close} className="btn bs go w-full">Sell on Tòrkárà</Link>

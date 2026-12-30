@@ -13,7 +13,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ topi
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-6">
         <nav className="text-sm text-muted">
-          <Link href="/help" className="font-bold text-brand">Help centre</Link>{" "}
+          <Link href="/help" className="font-bold text-brand">Help Center</Link>{" "}
           <span className="mx-0.5 inline-block align-middle"><Icon name="chevron-right" size={14} /></span> {t[1]}
         </nav>
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{t[1]}</h1>

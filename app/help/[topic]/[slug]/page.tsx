@@ -17,7 +17,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ to
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_280px]">
         <article className="min-w-0 space-y-5">
           <nav className="text-sm text-muted">
-            <Link href="/help" className="font-bold text-brand">Help centre</Link>{" "}
+            <Link href="/help" className="font-bold text-brand">Help Center</Link>{" "}
             <span className="mx-0.5 inline-block align-middle"><Icon name="chevron-right" size={14} /></span>{" "}
             <Link href={`/help/${topic}`} className="font-bold text-brand">{t[1]}</Link>
           </nav>

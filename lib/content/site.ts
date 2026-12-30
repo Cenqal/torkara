@@ -69,11 +69,12 @@ export const FOOTER_COLUMNS: Record<string, ReadonlyArray<readonly [label: strin
   ["Individual dashboard", "/dashboard/buyer"],
   ["Merchant dashboard", "/dashboard/merchant"],
   ["Distributor dashboard", "/dashboard/distributor"],
-  ["Master admin dashboard", "/dashboard/admin"]
+  ["Master admin dashboard", "/dashboard/admin"],
+  ["Terms review step", "/terms-review"]
  ],
  "Support": [
   [
-   "Help centre",
+   "Help Center",
    "/help"
   ],
   [
