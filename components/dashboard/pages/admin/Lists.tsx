@@ -186,12 +186,7 @@ export function AdminSettings() {
   return (
     <>
       <DashTitle sub="Applies across the whole site">Platform settings</DashTitle>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Card title="Top advert line">
-          <p className="text-sm text-muted">The line above the header on every page and device. Use it for news such as a flash sale. Leave empty to show the default message.</p>
-          <AreaField label="Message" rows={3} placeholder="Scheduled maintenance tonight at 11 PM" />
-          <div className="mt-3"><PendingButton>Save advert line</PendingButton></div>
-        </Card>
+      <div className="grid items-start gap-5 lg:max-w-xl">
         <Card title="Sales commission">
           <p className="text-sm text-muted">Taken automatically from the item price of each sale when the order is released to the seller. Not taken on refunded orders or on Tòrkárà’s own store. Orders already placed keep the rate they were placed at.</p>
           <label className="mt-2 block text-sm text-muted">Commission rate (%)<input className="fld" inputMode="decimal" defaultValue={COMMISSION_RATE} /></label>

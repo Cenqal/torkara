@@ -177,7 +177,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "2. You have 5 days after delivery to confirm the part fits, or to request a return or refund.",
    "3. If you confirm fitment, the money is released to the seller immediately. If you do nothing, it is released when the 5 days end.",
    "4. If you request a return or refund, the payment stays protected until the request is resolved.",
-   "Sellers see the amount as a pending balance until it is released."
+   "For sellers, the order amount is added to the wallet balance only when it is released."
   ]
  ],
  [
@@ -202,7 +202,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "1. Add an account first in Settings under Withdrawal accounts. You can save up to 2 accounts, and each must be in your own or your business’s name.",
    "2. Open Wallet, choose the account, enter the amount and your 4-digit PIN.",
    "3. Confirm. Processing time and any fee are shown before you confirm.",
-   "Pending balance (proceeds still protected by Tòrkárà Shield) cannot be withdrawn until it is released."
+   "Proceeds still protected by Tòrkárà Shield cannot be withdrawn until they are released to your wallet."
   ]
  ],
  [
@@ -221,13 +221,13 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
   ]
  ],
  [
-  "pending-balance",
+  "released-proceeds",
   "wallet-and-pin",
-  "What is a pending balance? (sellers)",
-  "Why sales do not appear as available straight away.",
+  "When do sales reach my wallet? (sellers)",
+  "Why sales are not in your wallet straight away.",
   [
-   "Merchants and distributors see a pending balance for orders that are paid but not yet released. It is split into three stages: awaiting shipment, shipped and awaiting delivery confirmation, and delivered with days left in the 5-day window.",
-   "Money moves to your available balance when the buyer confirms fitment, or when the 5 days end with no return request. Tòrkárà’s commission is deducted automatically at that point, and the amounts shown as pending are already after commission (see the Seller fees page). Buyers do not have a pending balance; their money for an order is protected by Tòrkárà Shield until it is released."
+   "For orders that are paid but not yet released, the money stays protected by Tòrkárà Shield. You can follow each order’s progress (awaiting shipment, shipped, delivered) in Orders.",
+   "Money is added to your wallet when the buyer confirms fitment, or when the 5 days end with no return request. Tòrkárà’s commission is deducted automatically at that point (see the Seller fees page). For buyers, the money for an order stays protected by Tòrkárà Shield until it is released."
   ]
  ],
  [
@@ -410,7 +410,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "## Advertising and taxes",
    "Advertising is optional. You apply, Tòrkárà reviews it, and the fee is taken from your wallet only after approval. Where VAT legally applies it is shown separately, and it is a government tax, not a Tòrkárà platform fee.",
    "## Payouts",
-   "Order proceeds show as pending balance until released. You can then withdraw to up to 2 saved accounts using your PIN. You are responsible for your own taxes."
+   "Order proceeds are added to your wallet when released. You can then withdraw to up to 2 saved accounts using your PIN. You are responsible for your own taxes."
   ]
  ],
  [

@@ -438,10 +438,10 @@ export const LEGAL: Record<string, LegalDoc> = {
     ]
    ],
    [
-    "Pending balance and payouts",
+    "Order proceeds and payouts",
     "Funds are protected until the buyer confirms or 5 days pass.",
     [
-     "The proceeds of an order appear as pending balance in your wallet. They become available when the buyer confirms fitment, or when 5 days have passed after confirmed delivery with no open return request. Tòrkárà’s sales commission is deducted automatically at that point, so the amount that reaches your available balance is the proceeds less commission. Pending balance is shown after commission.",
+     "The proceeds of an order stay protected by Tòrkárà Shield. They are added to your wallet when the buyer confirms fitment, or when 5 days have passed after confirmed delivery with no open return request. Tòrkárà’s sales commission is deducted automatically at that point, so the amount that reaches your wallet is the proceeds less commission.",
      "You can withdraw available funds to up to 2 saved withdrawal accounts in your own or your business’s name, using your wallet PIN. Further terms are in the Wallet and Shield Terms.",
      "We may pause, reverse or deduct funds where there is a refund, chargeback, suspected fraud, breach of this agreement or where required by law."
     ]
@@ -589,7 +589,7 @@ export const LEGAL: Record<string, LegalDoc> = {
     "Money for an order is protected, then released.",
     [
      "When you pay for an order, the amount is protected by Tòrkárà Shield until delivery is confirmed and the five-day period ends. It is not available to you or the Seller while it is protected.",
-     "For the Seller, the amount shows as pending balance. It is released to the Seller’s available balance when the buyer confirms fitment, or when 5 days have passed after confirmed delivery without an open return or refund request.",
+     "For the Seller, the amount stays protected by Tòrkárà Shield. It is added to the Seller’s wallet when the buyer confirms fitment, or when 5 days have passed after confirmed delivery without an open return or refund request.",
      "If a return or refund request is open, the amount stays protected until it is resolved. Funds are then released to the Seller or refunded to the buyer’s wallet according to the outcome."
     ]
    ],
@@ -607,7 +607,7 @@ export const LEGAL: Record<string, LegalDoc> = {
     "You see fees and rates before you confirm.",
     [
      "We show any fee and any currency conversion before you confirm a deposit, payment or withdrawal. Seller fees are set out in the Seller Agreement and on the Seller Fees page.",
-     "Sales commission: when an order is released to a seller, Tòrkárà deducts its commission automatically before the proceeds reach the seller’s available balance. The wallet shows the sale and the commission as separate lines. No commission is taken on refunded or cancelled orders."
+     "Sales commission: when an order is released to a seller, Tòrkárà deducts its commission automatically before the proceeds reach the seller’s wallet. The wallet shows the sale and the commission as separate lines. No commission is taken on refunded or cancelled orders."
     ]
    ],
    [
@@ -635,7 +635,7 @@ export const LEGAL: Record<string, LegalDoc> = {
     "Closing your wallet and inactive wallets",
     "Withdraw your money before you close.",
     [
-     "You can ask to close your wallet once there are no open orders or disputes. We will pay your remaining available balance to a saved withdrawal account. If a wallet is inactive for a long period we may contact you and, where the law requires, handle unclaimed balances as the law directs."
+     "You can ask to close your wallet once there are no open orders or disputes. We will pay your remaining wallet balance to a saved withdrawal account. If a wallet is inactive for a long period we may contact you and, where the law requires, handle unclaimed balances as the law directs."
     ]
    ],
    [

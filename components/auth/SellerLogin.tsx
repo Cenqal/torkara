@@ -10,12 +10,13 @@ import { PendingButton } from "@/components/ui/primitives";
 export function SellerLogin() {
   const [step, setStep] = useState(0);
   return (
-    <AuthFrame deskHeading={false} eyebrow="SELLER CENTER" title={step ? "Enter your password" : "Welcome back. How do you sign in?"} sub={step ? "Forgot it? Reset your password below." : "Use the email address on your seller account."}
+    <AuthFrame deskHeading={false} eyebrow="SELLER CENTER" title="Sign in to your store" sub={step ? "Enter the password for your seller account." : "Use the email address on your seller account."}
       asideTitle="Sell spare parts to buyers across Africa." asideText="List your parts, reach verified buyers and get paid safely." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "About Seller Center" }}
       asideExtra={<Link href="/seller/register" className="mt-6 inline-block text-sm font-bold text-white underline">New here? Open a store</Link>}>
       <NoSubmitForm onValid={() => { if (!step) setStep(1); }}>
-        <p className="mb-2 text-xs font-bold text-muted">Step {step + 1} of 2</p>
+        <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{step ? "What is your password?" : "Welcome back. How do you sign in?"}</h2>
+        <p className="mb-5 mt-2 text-muted">{step ? "Enter the password for your seller account." : "Use the email address on your seller account."}</p>
         {step === 0 ? (
           <label className="block text-sm text-muted">Email address<Req /><input className="fld" type="email" placeholder="you@example.com" autoComplete="username" required /></label>
         ) : (
