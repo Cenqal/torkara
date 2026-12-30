@@ -17,6 +17,7 @@ const STEPS = [
   ["storeuser", "Choose your store username", "Buyers find your store by this name. Use letters, numbers, dots or underscores."],
   ["country", "Where is your business based?", "We set your currency and language from this."],
   ["owner", "Who is the business owner?", "The person who owns or legally represents the business."],
+  ["gender", "What is the owner’s gender?", "Asked once for the owner’s account. You can change it later in Settings."],
   ["contact", "How can buyers reach you?", "Shown on your profile after verification."],
   ["password", "Create your password", "You will sign in to Seller Center with your business email address and this password."],
   ["cats", "Which parts do you sell?", "Pick the vehicle systems your parts belong to. You can change this later."],
@@ -33,8 +34,8 @@ const clean = (v: string) => v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0
 const DIST = "Import or wholesale licence, or authorised-dealer or supplier agreements";
 const CURRENCIES = Array.from(new Map(COUNTRIES.map((c) => [c[1], c[2]])).entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; storeUser: string; ownerFirst: string; ownerLast: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
-const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", storeUser: "", ownerFirst: "", ownerLast: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
+interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; storeUser: string; ownerFirst: string; ownerLast: string; ownerGender: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
+const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", storeUser: "", ownerFirst: "", ownerLast: "", ownerGender: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-full border-2 px-3 py-1.5 text-sm font-bold ${on ? "border-brand bg-tint" : "border-line"}`}>{children}</button>;
@@ -58,6 +59,7 @@ export function SellerRegister() {
     country: !!f.country && !!f.currency,
     storeuser: USERNAME.test(f.storeUser),
     owner: f.ownerFirst.trim().length > 0 && f.ownerLast.trim().length > 0,
+    gender: !!f.ownerGender,
     contact: !!f.phone && /\S+@\S+\.\S+/.test(f.email),
     password: f.pw.length >= 8 && f.pw === f.pw2,
     ship: !!f.ship,
@@ -133,6 +135,11 @@ export function SellerRegister() {
         </div>
       </>
     ),
+    gender: (
+      <div role="radiogroup" aria-label="Owner’s gender" className="mt-4 flex flex-wrap gap-2">
+        {["Male", "Female", "Prefer not to say"].map((g) => <button key={g} type="button" role="radio" aria-checked={f.ownerGender === g} onClick={() => set("ownerGender", g)} className={`rounded-full border-2 px-4 py-2 text-sm font-bold ${f.ownerGender === g ? "border-brand bg-tint" : "border-line"}`}>{g}</button>)}
+      </div>
+    ),
     contact: (
       <>
         <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></label>
@@ -186,7 +193,7 @@ export function SellerRegister() {
     review: (
       <>
         <div className="pn">
-          {([["Type", f.type], ["Business", f.business], ["Country", f.country], ["Currency", f.currency], ["Store username", f.storeUser ? "@" + f.storeUser : ""], ["Owner", `${f.ownerFirst} ${f.ownerLast}`.trim()], ["Ships to", f.ship === "Selected countries" ? `${f.shipTo.length} countries` : f.ship]] as const).map(([x, y]) => (
+          {([["Type", f.type], ["Business", f.business], ["Country", f.country], ["Currency", f.currency], ["Store username", f.storeUser ? "@" + f.storeUser : ""], ["Owner", `${f.ownerFirst} ${f.ownerLast}`.trim()], ["Owner’s gender", f.ownerGender], ["Ships to", f.ship === "Selected countries" ? `${f.shipTo.length} countries` : f.ship]] as const).map(([x, y]) => (
             <p key={x} className="flex justify-between border-t border-line py-2 first:border-0"><span className="text-muted">{x}</span><b>{y || "Missing"}</b></p>
           ))}
         </div>

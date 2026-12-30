@@ -65,13 +65,6 @@ export const FOOTER_COLUMNS: Record<string, ReadonlyArray<readonly [label: strin
    "/advertise"
   ]
  ],
- "Dashboards": [
-  ["Individual dashboard", "/dashboard/buyer"],
-  ["Merchant dashboard", "/dashboard/merchant"],
-  ["Distributor dashboard", "/dashboard/distributor"],
-  ["Master admin dashboard", "/dashboard/admin"],
-  ["Terms review step", "/terms-review"]
- ],
  "Support": [
   [
    "Help Center",

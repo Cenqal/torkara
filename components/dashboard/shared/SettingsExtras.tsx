@@ -30,6 +30,9 @@ export function SellerAccount({ role }: { role: "merchant" | "distributor" }) {
       <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} aria-label="Business name" /></label>
       <p className="mt-1 text-xs text-muted">Up to 30 characters. Shown on your store page.</p>
       <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Owner’s first name" placeholder="First name" /><Field label="Owner’s last name" placeholder="Last name" /></div>
+      <label className="mt-3 block text-sm text-muted">Owner’s gender
+        <select className="fld" defaultValue=""><option value="">Select gender</option>{GENDERS.map((g) => <option key={g}>{g}</option>)}</select>
+      </label>
       <Field label="Business email" type="email" placeholder="name@business.com" />
       <Field label="Phone" type="tel" placeholder="+234 800 000 0000" />
       <PendingButton className="mt-4">Save changes</PendingButton>

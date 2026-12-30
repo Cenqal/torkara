@@ -48,7 +48,7 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 - Merchant and distributor store profile settings are in Settings → Storefront (no longer a sidebar item).
 - The Tòrkárà loader from the original design is `app/loading.tsx` (`components/layout/Loader.tsx`), shown while a route is being prepared.
 - An individual's chosen character and background show on the header account button and the dashboard sidebar. Until accounts exist this is remembered in the browser only (`components/profile/ProfileContext.tsx`). Merchants and distributors show their uploaded store logo (`logoUrl` on `DashShell`) once a backend supplies it.
-- Review access: the footer "Dashboards" column links to the individual, merchant, distributor and master admin dashboards. Remove it when sign-in is connected.
+- Review access: the footer no longer links to dashboards. Open them by URL: `/dashboard/buyer`, `/dashboard/merchant`, `/dashboard/distributor`, `/dashboard/admin`, and the sign-in step at `/terms-review`. These open without a session only for review; the backend must require sign-in.
 
 ## Authentication layout
 - `components/auth/AuthFrame.tsx` is the one layout for every sign-in and sign-up page. On large screens the hero is fixed to the viewport at the same size on all pages. Buyer sign up and sign in (`scrollRight`) scroll only the right-hand column; Seller Center pages keep their normal page scroll and one-question-at-a-time flow.

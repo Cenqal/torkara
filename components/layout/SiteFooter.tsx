@@ -7,7 +7,7 @@ export function SiteFooter() {
   const cols = Object.entries(FOOTER_COLUMNS);
   return (
     <footer className="mt-12 bg-navy pb-10 pt-[4.5rem] text-sm text-[#C9D4F5]">
-      <div className="mx-auto grid max-w-[105rem] grid-cols-2 gap-x-6 gap-y-10 px-4 sm:px-8 md:grid-cols-3 md:gap-x-10 lg:grid-cols-[1fr_auto_auto_auto_auto] lg:gap-x-14 xl:gap-x-20">
+      <div className="mx-auto grid max-w-[105rem] grid-cols-2 gap-x-6 gap-y-10 px-4 sm:px-8 md:grid-cols-3 md:gap-x-10 lg:grid-cols-[1fr_auto_auto_auto] lg:gap-x-14 xl:gap-x-20">
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <p className="font-display text-2xl font-extrabold text-white">
             Tòrkárà<span className="text-spark">.</span>
