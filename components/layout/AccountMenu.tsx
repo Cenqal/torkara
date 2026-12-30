@@ -42,12 +42,16 @@ export function AccountMenu({ viewer }: { viewer: Exclude<Viewer, { kind: "guest
 
   return (
     <div ref={box} className="relative">
-      <button type="button" className={`${BTN} ${open ? "!border-brand !bg-brand !text-white" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-label="Account menu" title="Account">
+      {/* Phones: a plain link to the dashboard (the menu drawer already has the rest). Tablets and larger: opens the Account menu. */}
+      <Link href={dashHref(role)} className={`${BTN} sm:hidden`} aria-label="Open my dashboard" title="My dashboard">
+        <ProfileBadge round size={38} />
+      </Link>
+      <button type="button" className={`${BTN} hidden sm:flex ${open ? "!border-brand !bg-brand !text-white" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-label="Account menu" title="Account">
         <ProfileBadge round size={38} />
         <span className="hidden text-sm font-bold lg:inline">Account</span>
       </button>
       {open && (
-        <div role="menu" aria-label="Account" className="absolute right-0 top-[calc(100%+10px)] z-[60] w-[320px] max-w-[calc(100vw-24px)] rounded-3xl border border-line bg-panel p-3 shadow-2xl">
+        <div role="menu" aria-label="Account" className="absolute right-0 top-[calc(100%+10px)] hidden sm:block z-[60] w-[320px] max-w-[calc(100vw-24px)] rounded-3xl border border-line bg-panel p-3 shadow-2xl">
           <div className="flex items-center gap-3 rounded-2xl bg-tint p-3">
             <ProfileBadge size={44} logoUrl={viewer.logoUrl} />
             <span className="min-w-0 flex-1"><b className="block truncate text-sm">{viewer.displayName || (admin ? "Admin" : "Your account")}</b><span className="text-xs text-muted">{label}</span></span>
