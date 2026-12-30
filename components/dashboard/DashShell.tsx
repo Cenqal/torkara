@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { StaffAccessProvider, RolePreview, useStaff } from "./StaffAccess";
+import { StaffAccessProvider, useStaff } from "./StaffAccess";
 import { EmptyState } from "@/components/ui/primitives";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
@@ -77,7 +77,6 @@ function DashFrame({ role, children, logoUrl }: { role: DashRole; children: Reac
               <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
             </span>
           </div>
-          {role === "admin" && <RolePreview />}
           <nav className="mt-4 flex flex-col gap-1" aria-label="Dashboard">
             {items.map((n) => (
               <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} />

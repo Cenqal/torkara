@@ -74,4 +74,4 @@ Transaction references on wallet receipts come from the payment processor (via t
 ## Staff roles (Master Dashboard) — UI only
 
 `lib/staff-roles.ts` holds a fixed matrix for four predefined roles (Full admin, Support agent, Finance, Moderator): which sidebar sections open, which actions show, and whether sensitive details are masked (`seesSensitive`). The sidebar hides unauthorised sections, restricted routes render a "Not available for your role" state, and unauthorised buttons are hidden through `<Gate action=…>`. There is no per-person permission editing.
-The "Viewing as (review only)" switch in the admin sidebar exists so the Master can review each role; remove it when accounts exist. **This is not security.** The backend must read the role from the staff account and enforce this same matrix on every request (sections, actions, and masking of sensitive data).
+Until accounts exist the Master Dashboard opens as Full admin; pass the signed-in role to `StaffAccessProvider`. **This is not security.** The backend must read the role from the staff account and enforce this same matrix on every request (sections, actions, and masking of sensitive data).

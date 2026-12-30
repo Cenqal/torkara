@@ -578,7 +578,7 @@ export const LEGAL: Record<string, LegalDoc> = {
    ],
    [
     "Depositing money",
-    "Add money by card, bank transfer or local methods.",
+    "Add money using the methods shown for your country.",
     [
      "You can deposit money using the methods shown for your country. Funds appear in your wallet once the payment is confirmed. Fees, if any, are shown before you confirm.",
      "Others can send money to your wallet using your wallet ID. You are responsible for sharing your wallet ID only with people you trust."

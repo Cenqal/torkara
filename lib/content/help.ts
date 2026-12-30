@@ -184,7 +184,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
   "deposit-money",
   "wallet-and-pin",
   "How to deposit money into your wallet",
-  "Add funds by card, bank transfer or local methods.",
+  "Add funds using the methods shown for your country.",
   [
    "1. Open Wallet in your dashboard.",
    "2. In Deposit money, choose a method and enter the amount.",
