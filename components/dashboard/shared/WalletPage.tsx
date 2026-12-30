@@ -10,21 +10,14 @@ export function WalletPage({ role }: { role: DashRole }) {
   return (
     <>
       <DashTitle>Wallet</DashTitle>
-      <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
+      <div className={`grid gap-5 ${buyer ? "md:grid-cols-[1.3fr_1fr]" : "lg:max-w-3xl"}`}>
         <WalletCard role={role} actions={
           <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
             <PendingButton className="w-full justify-center">Deposit</PendingButton>
             <button type="button" disabled className="btn bl w-full justify-center opacity-60">Withdraw</button>
           </div>
         } />
-        {buyer ? (
-          <Card title="Recent wallet activity"><p className="border-t border-line py-2 text-sm text-muted">No activity yet.</p></Card>
-        ) : (
-          <Card title="Pending balance">
-            <p className="text-sm text-muted">Released after the buyer confirms fitment, or 5 days after delivery.</p>
-            <p className="mt-2 text-sm text-muted">Nothing pending.</p>
-          </Card>
-        )}
+        {buyer && <Card title="Recent wallet activity"><p className="border-t border-line py-2 text-sm text-muted">No activity yet.</p></Card>}
       </div>
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card title="Transactions">
