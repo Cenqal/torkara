@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { dashHref, type DashRole } from "../nav";
+import { WalletCard } from "../WalletCard";
 import { Card, DashTitle, DataTable, Field, SelectField, PendingButton } from "../ui";
 import { formatMoney } from "@/lib/format";
 
@@ -10,17 +11,12 @@ export function WalletPage({ role }: { role: DashRole }) {
     <>
       <DashTitle>Wallet</DashTitle>
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
-        <div className={`flex flex-col justify-between gap-6 rounded-[28px] p-5 text-white sm:p-7 ${role === "distributor" ? "bg-navy" : "bg-brand"}`}>
-          <div className="min-w-0">
-            <p className="text-white/90">Tòrkárà Wallet · Available</p>
-            <p className="mt-1 break-words font-display text-[2.25rem] font-extrabold leading-tight sm:text-5xl">{formatMoney(0)}</p>
-            {!buyer && <p className="mt-1 font-bold">+ {formatMoney(0)} pending</p>}
-          </div>
+        <WalletCard role={role} actions={
           <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
             <PendingButton className="w-full justify-center">Deposit</PendingButton>
             <button type="button" disabled className="btn bl w-full justify-center opacity-60">Withdraw</button>
           </div>
-        </div>
+        } />
         {buyer ? (
           <Card title="Recent wallet activity"><p className="border-t border-line py-2 text-sm text-muted">No activity yet.</p></Card>
         ) : (

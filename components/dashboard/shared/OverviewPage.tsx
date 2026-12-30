@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { formatMoney } from "@/lib/format";
 import { TodayDate, WelcomeHeading } from "../WelcomeHeading";
+import { WalletCard } from "../WalletCard";
 import { Card, DashTitle, EmptyBlock, PendingButton } from "../ui";
 import { dashHref, ROLE_LABEL, type DashRole } from "../nav";
 
@@ -120,17 +121,12 @@ export function OverviewPage({ role }: { role: DashRole }) {
           </section>
         </div>
         <aside className="space-y-5" aria-label="Summary">
-          <div className={`flex flex-col justify-between gap-5 rounded-[28px] p-5 text-white sm:p-6 ${role === "distributor" ? "bg-navy" : "bg-brand"}`}>
-            <div className="min-w-0">
-              <p className="text-sm" style={{ opacity: 0.9 }}>Tòrkárà Wallet</p>
-              <p className="mt-1 break-words font-display text-[2rem] font-extrabold leading-tight sm:text-4xl">{formatMoney(0)}</p>
-              <p className="mt-1 text-sm font-bold" style={{ opacity: 0.95 }}>{buyer ? "Available" : `Available · + ${formatMoney(0)} pending`}</p>
-            </div>
+          <WalletCard role={role} size="sm" actions={
             <div className="grid grid-cols-2 gap-2.5">
               <Link href={dashHref(role, "wallet")} className="btn bs sm w-full justify-center">Deposit</Link>
               <Link href={dashHref(role, "wallet")} className="btn bl sm w-full justify-center">Withdraw</Link>
             </div>
-          </div>
+          } />
           <Card title="Needs your attention">
             {attention.map(([l, h, ic]) => (
               <Link key={l} href={h} className="flex items-center gap-3 border-t border-line py-2.5 text-sm first:border-0">
