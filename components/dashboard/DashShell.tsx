@@ -5,6 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { StaffAccessProvider, RolePreview, useStaff } from "./StaffAccess";
+import { EmptyState } from "@/components/ui/primitives";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
 const titleCase = (s: string) => decodeURIComponent(s).replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -21,7 +23,12 @@ function SbRow({ icon, label, href, on }: { icon: string; label: string; href: s
 }
 
 /** Dashboard frame: site header, sidebar (drawer on small screens), breadcrumb trail and content area. */
-export function DashShell({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {
+export function DashShell(p: { role: DashRole; children: ReactNode; logoUrl?: string }) {
+  return <StaffAccessProvider><DashFrame {...p} /></StaffAccessProvider>;
+}
+
+function DashFrame({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {
+  const staff = useStaff();
   const path = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -38,8 +45,9 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
   const base = dashHref(role);
   const rest = path.startsWith(base) ? path.slice(base.length).replace(/^\//, "") : "";
   const first = rest.split("/")[0] ?? "";
-  const items = NAV[role];
-  const current = items.find((n) => n.slug === first) ?? items[0]!;
+  const items = role === "admin" ? NAV.admin.filter((n) => staff.canSee(n.slug)) : NAV[role];
+  const blocked = role === "admin" && !staff.canSee(first);
+  const current = NAV[role].find((n) => n.slug === first) ?? items[0]!;
   const segs = rest.split("/").filter(Boolean).slice(1).filter((x) => x !== "dispute");
   const trail: [string, string | null][] = [["Home", "/"], [ROLE_ROOT[role], base]];
   if (current.slug) {
@@ -69,6 +77,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
               <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
             </span>
           </div>
+          {role === "admin" && <RolePreview />}
           <nav className="mt-4 flex flex-col gap-1" aria-label="Dashboard">
             {items.map((n) => (
               <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} />
@@ -99,7 +108,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
                   })}
                 </nav>
               )}
-              {children}
+              {blocked ? <EmptyState icon="shield" title="Not available for your role" text="This section is outside the access your role has. Ask the Master Admin if you need it." /> : children}
             </div>
           </main>
         </div>

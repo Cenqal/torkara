@@ -9,13 +9,36 @@ import { Card, DashTitle, DataTable, EmptyBlock, Field, PendingButton, SelectFie
 import { FilterTabs } from "../../shared/FilterTabs";
 import { dashHref } from "../../nav";
 import { AdminList, SearchBox } from "./common";
+import { Gate } from "../../StaffAccess";
+import { STAFF_ROLES, STAFF_ROLE_INFO, isStaffRole, type StaffRole } from "@/lib/staff-roles";
 
 const A = (s: string) => dashHref("admin", s);
+
+/** Assign one predefined role to a staff member. Roles are fixed; there are no individual permission switches. */
+function StaffRoles() {
+  const [role, setRole] = useState<StaffRole>("support");
+  return (
+    <Card title="Assign a staff role">
+      <p className="text-sm text-muted">Choose a role and the dashboard limits itself to what that role needs. Access cannot be customised per person.</p>
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        <Field label="Staff email" placeholder="name@torkara.com" />
+        <label className="mt-3 block text-sm text-muted">Role
+          <select className="fld" value={role} onChange={(e) => isStaffRole(e.target.value) && setRole(e.target.value)}>
+            {STAFF_ROLES.map((r) => <option key={r} value={r}>{STAFF_ROLE_INFO[r].label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="mt-2 text-sm"><b>{STAFF_ROLE_INFO[role].label}:</b> <span className="text-muted">{STAFF_ROLE_INFO[role].about}</span></p>
+      <div className="mt-3"><PendingButton>Assign role</PendingButton></div>
+    </Card>
+  );
+}
 
 export const AdminUsers = () => (
   <>
     <DashTitle sub="Every account on the platform">Users</DashTitle>
     <AdminList search="Search by name, email or phone" tabs={["All", "Buyers", "Sellers", "Staff"]} columns={["Account", "Name", "Type", "Status", ""]} empty={{ icon: "users", title: "No accounts yet", }} />
+    <Gate action="staff.assign"><div className="mt-5"><StaffRoles /></div></Gate>
     <div className="mt-5"><Card title="Account closure requests"><p className="text-sm text-muted">No open requests.</p></Card></div>
   </>
 );
@@ -31,9 +54,9 @@ export function AdminListings() {
   return (
     <>
       <DashTitle sub="Review individual listings. Remove and restore any product.">Listings</DashTitle>
-      <Card className="mb-4">
+      <Gate action="listing.decide"><Card className="mb-4">
         <Field label="Reason (required to reject or remove; sent to the seller)" placeholder="e.g. Photos do not show the part clearly" />
-      </Card>
+      </Card></Gate>
       <SearchBox placeholder="Search listings" />
       <FilterTabs label="Status" tabs={[["All", "All"], ["Pending review", "Individual listings to review"], ["Live", "Live"], ["Removed", "Removed"]]}>
         {(st) => (
@@ -94,7 +117,7 @@ export function AdminTaxes() {
             <label key={c} className="mt-3 block text-sm text-muted">{c}<input className="fld" type="number" inputMode="decimal" placeholder="0" value={v[c] ?? ""} onChange={(e) => setV({ ...v, [c]: e.target.value })} /></label>
           ))}
         </div>
-        <div className="mt-4"><PendingButton>Save VAT rates</PendingButton></div>
+        <Gate action="vat.save"><div className="mt-4"><PendingButton>Save VAT rates</PendingButton></div></Gate>
       </Card>
       <div className="mt-4"><Card title="VAT on Tòrkárà’s own services">
         <p className="mt-1 text-sm text-muted">Tòrkárà’s commission and advertising fees are stated before VAT. VAT is added at the Nigeria rate above (<b className="text-ink">{SERVICE_VAT_RATE}%</b>) for Nigerian sellers and shown as its own line. It is collected for the government, reported under Platform revenue as VAT to remit, and never counted as revenue. The VAT rate for products is separate and applies only to VAT-registered sellers.</p>
@@ -116,7 +139,7 @@ export function AdminRevenue() {
 export function AdminTransactions() {
   return (
     <>
-      <DashTitle sub="Tòrkárà Shield movements across all orders" actions={<PendingButton tone="outline" small>Export CSV</PendingButton>}>Transactions</DashTitle>
+      <DashTitle sub="Tòrkárà Shield movements across all orders" actions={<Gate action="export.csv"><PendingButton tone="outline" small>Export CSV</PendingButton></Gate>}>Transactions</DashTitle>
       <AdminList tabs={["All", "Shield in", "Released", "Refunds"]} columns={["Order", "Movement", "Party", "Amount"]} empty={{ icon: "receipt", title: "No transactions yet", }} />
     </>
   );
@@ -143,7 +166,7 @@ export function AdminAnnouncements() {
         <Card title="New announcement">
           <Field label="Title" placeholder="e.g. New: track your orders" />
           <AreaField label="Message" rows={5} placeholder="Write the announcement people will read in their inbox" />
-          <div className="mt-4"><PendingButton className="w-full">Post to all inboxes</PendingButton></div>
+          <Gate action="announcement.post"><div className="mt-4"><PendingButton className="w-full">Post to all inboxes</PendingButton></div></Gate>
           <p className="mt-2 text-xs text-muted">Posted from the Tòrkárà account. It appears at the top of every inbox and cannot be replied to.</p>
         </Card>
         <Card title="Posted announcements"><p className="py-4 text-sm text-muted">No announcements posted yet.</p></Card>
