@@ -1,6 +1,7 @@
 import { Accordion } from "@/components/ui/Accordion";
 import { SiteShell } from "@/components/layout/SiteShell";
-import { PageHead, Panel, LinkButton } from "@/components/ui/primitives";
+import Link from "next/link";
+import { PageHead, Panel } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 
 export const metadata = { title: "Tòrkárà Disputes | Tòrkárà" };
@@ -19,10 +20,9 @@ const GOOD: readonly [string, string][] = [
 export default function ResolutionPage() {
   return (
     <SiteShell>
-      <PageHead eyebrow="DISPUTES" title="Tòrkárà Disputes" sub="Having a problem with an order? We’re here to help you find a resolution." icon="scale"
-        cta={<><LinkButton href="/dashboard/buyer/resolution">Sign In to Access Disputes</LinkButton></>} />
+      <PageHead eyebrow="DISPUTES" title="Tòrkárà Disputes" sub="Having a problem with an order? We’re here to help you find a resolution." icon="scale" />
       <div className="space-y-5">
-        <p className="max-w-3xl text-[15px] text-muted">Report a problem with an order and we bring you and the merchant together in one private place, review the evidence fairly, and tell you the decision.</p>
+        <p className="max-w-3xl text-[15px] text-muted">Report a problem with an order and we bring you and the merchant together in one private place, review the evidence fairly, and tell you the decision. <Link href="/dashboard/buyer/resolution" className="font-extrabold text-brand underline">Sign in to access disputes</Link>.</p>
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel>
             <h2 className="font-display font-bold">How it works</h2>
