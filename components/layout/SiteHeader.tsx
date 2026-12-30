@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useViewer } from "@/lib/session";
+import { dashHref } from "@/components/dashboard/nav";
 import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { HEADER_SYSTEMS, SYSTEM_ICONS } from "@/lib/content/categories";
 
@@ -37,6 +39,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
   const drawerRef = useRef<HTMLElement>(null);
   const path = usePathname() ?? "";
   const onDash = path.startsWith("/dashboard");
+  const viewer = useViewer();
 
   useEffect(() => {
     if (!menu) return;
@@ -86,9 +89,14 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
             </form>
             <span className="hidden w-4 shrink-0 lg:block xl:w-10" aria-hidden="true" />
             <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
-              <ProfileBadge />
+              <ProfileBadge round size={38} />
               <span className="hidden text-sm font-bold lg:inline">Account</span>
             </Link>
+            {viewer.kind !== "guest" && (
+              <Link href={dashHref(viewer.kind === "individual" ? "buyer" : viewer.kind, "notifications")} className={ICON_BTN} aria-label="Notifications" title="Notifications">
+                <Icon name="bell" />
+              </Link>
+            )}
             <Link href="/help" className={`${ICON_BTN} hidden !w-auto gap-2 !px-4 lg:flex`} aria-label="Help" title="Help">
               <Icon name="help" />
               <span className="hidden text-sm font-bold lg:inline">Help</span>

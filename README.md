@@ -60,3 +60,8 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 
 ## Terminology
 "Disputes" is the only term used for order problems in every dashboard (route `/dashboard/{merchant|distributor}/disputes`).
+
+## Dashboard welcome, date and header
+- Overview heading is "Welcome back, <name>" (`components/dashboard/WelcomeHeading.tsx`). `useViewer().displayName` must supply the first name (individual) or business name (merchant, distributor); Admin always shows "Admin". With no name available it shows "Welcome back" only, never a placeholder.
+- The date under it updates itself at midnight and when the tab returns to view.
+- When logged in, the header shows a notifications button right beside the profile picture.

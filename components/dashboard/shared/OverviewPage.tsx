@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { formatMoney } from "@/lib/format";
+import { TodayDate, WelcomeHeading } from "../WelcomeHeading";
 import { Card, DashTitle, EmptyBlock, PendingButton } from "../ui";
 import { dashHref, ROLE_LABEL, type DashRole } from "../nav";
 
@@ -60,10 +61,10 @@ export function OverviewPage({ role }: { role: DashRole }) {
   return (
     <>
       <DashTitle
-        sub={ROLE_LABEL[role]}
+        sub={<><TodayDate /> · {ROLE_LABEL[role]}</>}
         actions={buyer ? <Link href="/search" className="btn bs sm">Browse parts</Link> : <><Link href={`${dashHref(role, "settings")}/storefront`} className="btn bl sm">Storefront</Link><PendingButton small>View my store</PendingButton></>}
       >
-        Welcome back
+        <WelcomeHeading />
       </DashTitle>
 
       <section aria-label="Complete your profile" className="pn mb-5">
