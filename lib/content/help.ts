@@ -264,7 +264,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "4. Choose what you want: a refund to your wallet, a replacement part, or return the part and then refund.",
    "5. Add clear photos and submit.",
    "You must do this within 5 days of confirmed delivery. Your payment stays protected while the seller responds.",
-   "For other order problems, such as an item that never arrived or a suspected counterfeit part, use Disputes in your dashboard. You can follow every case there."
+   "For other order problems, such as an item that never arrived or a suspected counterfeit part, use Disputes in your dashboard. You can follow every dispute there."
   ]
  ],
  [
@@ -419,7 +419,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
   "How to advertise your store or offers",
   "Run banners on the homepage, categories and search.",
   [
-   "Open Spotlight from the footer or from your dashboard. Choose a placement, add your brand name, headline and offer details, choose where the button goes, pick one of the three banner styles, choose 7, 14 or 30 days and set a start date.",
+   "Open Spotlight from the footer or from your dashboard. Choose a placement and a package, choose what you want to promote, and set a start date. The fee is shown before you pay.",
    "## How payment works",
    "- Nothing is charged when you apply.",
    "- Tòrkárà reviews every application. If it is approved, the fee is taken from your Tòrkárà Wallet.",

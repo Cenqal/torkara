@@ -100,7 +100,7 @@ export const LEGAL: Record<string, LegalDoc> = {
     "You can ask for a return or refund after delivery.",
     [
      "You can request a return or refund after delivery from your dashboard if the part does not fit, is the wrong part, arrived damaged, is not as described or is counterfeit. The process and limits are set out in the Buyer Protection and Returns policy.",
-     "You can also report order problems, such as an item not received, through Disputes. The Seller is given the chance to respond, and Tòrkárà reviews the case and communicates its decision. The payment stays protected by Tòrkárà Shield while a case is open.",
+     "You can also report order problems, such as an item not received, through Disputes. The Seller is given the chance to respond, and Tòrkárà reviews the dispute and communicates its decision. The payment stays protected by Tòrkárà Shield while a case is open.",
      "Nothing in these Terms limits any rights you have under consumer protection law that cannot be excluded."
     ]
    ],

@@ -75,3 +75,10 @@ Transaction references on wallet receipts come from the payment processor (via t
 
 `lib/staff-roles.ts` holds a fixed matrix for four predefined roles (Full admin, Support agent, Finance, Moderator): which sidebar sections open, which actions show, and whether sensitive details are masked (`seesSensitive`). The sidebar hides unauthorised sections, restricted routes render a "Not available for your role" state, and unauthorised buttons are hidden through `<Gate action=…>`. There is no per-person permission editing.
 Until accounts exist the Master Dashboard opens as Full admin; pass the signed-in role to `StaffAccessProvider`. **This is not security.** The backend must read the role from the staff account and enforce this same matrix on every request (sections, actions, and masking of sensitive data).
+
+## Approved future work and open decisions
+
+- **Homepage banner management (approved, not yet built).** Authorised staff will manage the public banner below Shop by Category (announcements and advertisements, scrolling right to left): create, edit, activate, deactivate and reorder messages. This is separate from inbox announcements (Announcements page), which post to users' notification inboxes. Today the banner shows fixed platform messages (`components/layout/AnnouncementTicker.tsx`).
+- **Wallet deposit methods.** The Deposit card shows Card / Bank transfer / USSD as the approved design. These are not confirmed payment capabilities. Reconcile them with the methods Bachs.io actually supports per country once integration is final.
+- **Staff roles.** Four fixed roles in `lib/staff-roles.ts`. The Master Dashboard opens as Full admin until backend authentication supplies the signed-in staff member's role; restrictions only take effect then, and the backend must enforce them.
+- **Admin Orders "Intervene" column.** No fixed-role rule defines who may intervene in an order. Decide the role (and add an action to the matrix) before the backend is built.
