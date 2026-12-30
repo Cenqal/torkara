@@ -7,17 +7,6 @@ import { Field, PendingButton } from "../ui";
 
 const GENDERS = ["Male", "Female", "Prefer not to say"];
 
-function Handle({ label, hint }: { label: string; hint: string }) {
-  return (
-    <div className="mt-3">
-      <label className="block text-sm text-muted">{label}
-        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" maxLength={30} spellCheck={false} autoComplete="off" aria-label={label} onChange={(e) => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""); }} /></span>
-      </label>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
-    </div>
-  );
-}
-
 /** Account details for an individual account: everything asked at sign-up. */
 export function BuyerAccount() {
   return (
@@ -41,7 +30,6 @@ export function SellerAccount({ role }: { role: "merchant" | "distributor" }) {
       <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} aria-label="Business name" /></label>
       <p className="mt-1 text-xs text-muted">Up to 30 characters. Shown on your store page.</p>
       <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Owner’s first name" placeholder="First name" /><Field label="Owner’s last name" placeholder="Last name" /></div>
-      <Handle label="Owner’s username" hint="Your personal username, separate from your store username (set under Storefront)." />
       <Field label="Business email" type="email" placeholder="name@business.com" />
       <Field label="Phone" type="tel" placeholder="+234 800 000 0000" />
       <PendingButton className="mt-4">Save changes</PendingButton>

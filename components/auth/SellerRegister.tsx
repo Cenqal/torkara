@@ -33,8 +33,8 @@ const clean = (v: string) => v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0
 const DIST = "Import or wholesale licence, or authorised-dealer or supplier agreements";
 const CURRENCIES = Array.from(new Map(COUNTRIES.map((c) => [c[1], c[2]])).entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; storeUser: string; ownerFirst: string; ownerLast: string; ownerUser: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
-const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", storeUser: "", ownerFirst: "", ownerLast: "", ownerUser: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
+interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; storeUser: string; ownerFirst: string; ownerLast: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
+const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", storeUser: "", ownerFirst: "", ownerLast: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-full border-2 px-3 py-1.5 text-sm font-bold ${on ? "border-brand bg-tint" : "border-line"}`}>{children}</button>;
@@ -57,7 +57,7 @@ export function SellerRegister() {
     business: f.business.trim().length >= 1 && f.business.trim().length <= 30,
     country: !!f.country && !!f.currency,
     storeuser: USERNAME.test(f.storeUser),
-    owner: f.ownerFirst.trim().length > 0 && f.ownerLast.trim().length > 0 && USERNAME.test(f.ownerUser),
+    owner: f.ownerFirst.trim().length > 0 && f.ownerLast.trim().length > 0,
     contact: !!f.phone && /\S+@\S+\.\S+/.test(f.email),
     password: f.pw.length >= 8 && f.pw === f.pw2,
     ship: !!f.ship,
@@ -131,10 +131,6 @@ export function SellerRegister() {
           <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
           <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
         </div>
-        <label className="mt-3 block text-sm text-muted">Owner’s username<Req />
-          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.ownerUser} maxLength={30} spellCheck={false} autoComplete="username" onChange={(e) => set("ownerUser", clean(e.target.value))} /></span>
-        </label>
-        <p className="mt-1 text-xs text-muted">Your personal username, separate from your store username.</p>
       </>
     ),
     contact: (
