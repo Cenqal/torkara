@@ -9,14 +9,14 @@ import { Icon } from "@/components/ui/Icon";
 import { PendingButton, VerifiedTick } from "@/components/ui/primitives";
 import { COUNTRIES, flagOf } from "@/lib/content/countries";
 import { SYSTEMS } from "@/lib/content/categories";
-import { NG_STATES } from "@/lib/content/ng-states";
 import { KYB_REQUIREMENTS, KYB_REVIEWED } from "@/lib/content/kyb";
 
 const STEPS = [
   ["type", "What type of seller are you?", "Merchants get the blue tick, distributors the gold tick."],
   ["business", "What is your business called?", "This is the name on your storefront."],
+  ["storeuser", "Choose your store username", "Buyers find your store by this name. Use letters, numbers, dots or underscores."],
   ["country", "Where is your business based?", "We set your currency and language from this."],
-  ["address", "What is your business address?", "Buyers and couriers use this for pickups and returns."],
+  ["owner", "Who is the business owner?", "The person who owns or legally represents the business."],
   ["contact", "How can buyers reach you?", "Shown on your profile after verification."],
   ["password", "Create your password", "You will sign in to Seller Center with your business email address and this password."],
   ["cats", "Which parts do you sell?", "Pick the vehicle systems your parts belong to. You can change this later."],
@@ -27,11 +27,14 @@ const STEPS = [
 const OWN: readonly [string, string, boolean][] = [
   ["id_front", "Photo of the ID (front)", false], ["id_back", "Photo of the ID (back, if it has one)", true], ["selfie", "Selfie for the identity check", false], ["addr", "Proof of address (utility bill or bank statement, not older than 3 months)", false],
 ];
+/** 3 to 30 characters: lower-case letters, numbers, dots and underscores. Availability is checked by the server. */
+const USERNAME = /^[a-z0-9._]{3,30}$/;
+const clean = (v: string) => v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
 const DIST = "Import or wholesale licence, or authorised-dealer or supplier agreements";
 const CURRENCIES = Array.from(new Map(COUNTRIES.map((c) => [c[1], c[2]])).entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; street: string; city: string; state: string; post: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
-const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", street: "", city: "", state: "", post: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
+interface Form { type: string; business: string; country: string; currency: string; structure: "company" | "sole"; idType: string; storeUser: string; ownerFirst: string; ownerLast: string; ownerUser: string; phone: string; email: string; pw: string; pw2: string; cats: string[]; ship: string; shipTo: string[]; agree: boolean }
+const INIT: Form = { type: "", business: "", country: "", currency: "", structure: "company", idType: "", storeUser: "", ownerFirst: "", ownerLast: "", ownerUser: "", phone: "", email: "", pw: "", pw2: "", cats: [], ship: "", shipTo: [], agree: false };
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-full border-2 px-3 py-1.5 text-sm font-bold ${on ? "border-brand bg-tint" : "border-line"}`}>{children}</button>;
@@ -53,7 +56,8 @@ export function SellerRegister() {
     type: !!f.type,
     business: f.business.trim().length >= 1 && f.business.trim().length <= 30,
     country: !!f.country && !!f.currency,
-    address: !!f.street && !!f.city && (f.country === "Nigeria" ? NG_STATES.includes(f.state) : f.state.trim().length >= 2),
+    storeuser: USERNAME.test(f.storeUser),
+    owner: f.ownerFirst.trim().length > 0 && f.ownerLast.trim().length > 0 && USERNAME.test(f.ownerUser),
     contact: !!f.phone && /\S+@\S+\.\S+/.test(f.email),
     password: f.pw.length >= 8 && f.pw === f.pw2,
     ship: !!f.ship,
@@ -113,14 +117,24 @@ export function SellerRegister() {
         {kyb && panel}
       </>
     ),
-    address: (
+    storeuser: (
       <>
-        <label className="mt-3 block text-sm text-muted">Street address<Req /><input className="fld" value={f.street} onChange={(e) => set("street", e.target.value)} /></label>
-        <label className="mt-3 block text-sm text-muted">City<Req /><input className="fld" value={f.city} onChange={(e) => set("city", e.target.value)} /></label>
-        {f.country === "Nigeria" ? (
-          <label className="mt-3 block text-sm text-muted">State<Req /><select className="fld" value={f.state || "Choose a state"} onChange={(e) => set("state", e.target.value)}><option>Choose a state</option>{NG_STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
-        ) : <label className="mt-3 block text-sm text-muted">State / Province / Region<Req /><input className="fld" value={f.state} onChange={(e) => set("state", e.target.value)} /></label>}
-        <label className="mt-3 block text-sm text-muted">Postal code (optional)<input className="fld" value={f.post} onChange={(e) => set("post", e.target.value)} /></label>
+        <label className="mt-3 block text-sm text-muted">Store username<Req />
+          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
+        </label>
+        <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name.</p>
+      </>
+    ),
+    owner: (
+      <>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
+          <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
+        </div>
+        <label className="mt-3 block text-sm text-muted">Owner’s username<Req />
+          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.ownerUser} maxLength={30} spellCheck={false} autoComplete="username" onChange={(e) => set("ownerUser", clean(e.target.value))} /></span>
+        </label>
+        <p className="mt-1 text-xs text-muted">Your personal username, separate from your store username.</p>
       </>
     ),
     contact: (
@@ -176,7 +190,7 @@ export function SellerRegister() {
     review: (
       <>
         <div className="pn">
-          {([["Type", f.type], ["Business", f.business], ["Country", f.country], ["Currency", f.currency], ["City", f.city], ["Ships to", f.ship === "Selected countries" ? `${f.shipTo.length} countries` : f.ship]] as const).map(([x, y]) => (
+          {([["Type", f.type], ["Business", f.business], ["Country", f.country], ["Currency", f.currency], ["Store username", f.storeUser ? "@" + f.storeUser : ""], ["Owner", `${f.ownerFirst} ${f.ownerLast}`.trim()], ["Ships to", f.ship === "Selected countries" ? `${f.shipTo.length} countries` : f.ship]] as const).map(([x, y]) => (
             <p key={x} className="flex justify-between border-t border-line py-2 first:border-0"><span className="text-muted">{x}</span><b>{y || "Missing"}</b></p>
           ))}
         </div>

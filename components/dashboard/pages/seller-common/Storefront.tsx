@@ -58,10 +58,10 @@ function LinkSec() {
           <div className="flex flex-wrap gap-2"><PendingButton small>Copy</PendingButton><PendingButton tone="outline" small>View</PendingButton><PendingButton tone="outline" small>Share</PendingButton></div>
         </div>
       </div>
-      <label className="mt-5 block text-sm text-muted">Username
+      <label className="mt-5 block text-sm text-muted">Store username
         <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none focus-visible:!outline-none text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} /></span>
       </label>
-      <PendingButton className="mt-3">Save username</PendingButton>
+      <PendingButton className="mt-3">Save store username</PendingButton>
     </>
   );
 }

@@ -10,6 +10,7 @@ import { LEGAL } from "@/lib/content/legal";
 import { NG_STATES } from "@/lib/content/ng-states";
 import { dashHref, type DashRole } from "../nav";
 import { AreaField, Field, PendingButton, SelectField, ToggleRow, DashTitle } from "../ui";
+import { BuyerAccount, ConnectedApps, SellerAccount, SellingPrefs } from "./SettingsExtras";
 
 type Sec = { k: string; t: string; ic: string; sm: string };
 
@@ -17,7 +18,7 @@ function sections(role: DashRole): Sec[] {
   const seller = role !== "buyer";
   const s = (k: string, t: string, ic: string, sm: string): Sec => ({ k, t, ic, sm });
   return [
-    s("account", "Account", "user", "Your name, email and phone"),
+    s("account", "Account", "user", seller ? "Owner, business, email and phone" : "Your name, gender, email and phone"),
     s("addresses", "Addresses", "map-pin", "Delivery and pickup addresses"),
     ...(seller ? [s("storefront", "Storefront", "store", "Logo, banner, link and bio"), s("community", "Community", "users", "Followers and following")] : [s("profile", "Public profile", "users", "Character, banner and link"), s("nin", "Identity (NIN)", "badge-check", "Enter your NIN to verify your identity")]),
     s("prefs", "Preferences", "globe", "Language, country and currency"),
@@ -27,6 +28,7 @@ function sections(role: DashRole): Sec[] {
     s("payments", "Payments and payouts", "wallet", "0 of 2 accounts · PIN not set"),
     s("notifications", "Notifications", "bell", "Choose what you hear about"),
     s("security", "Security", "shield", "Two-step is off"),
+    ...(seller ? [] : [s("apps", "Connected apps", "link", "Google and extensions")]),
     s("legal", "Terms and consent", "badge-check", "The terms for this account"),
   ];
 }
@@ -36,6 +38,8 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
   switch (k) {
     case "addresses":
       return ["Addresses", "Where we deliver your orders and where your parts are collected from.", <Addresses key="a" seller={seller} />];
+    case "apps":
+      return ["Connected apps", "Apps and extensions connected to your Tòrkárà account.", <ConnectedApps key="ca" />];
     case "storefront":
       return ["Storefront", "Manage how your store looks to buyers on Tòrkárà.", <StorefrontSettings key="sf" />];
     case "community":
@@ -67,6 +71,7 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
           </div>
           <PendingButton className="mt-4">Save language</PendingButton>
           <p className="mt-3 text-xs text-muted">Country and currency apply across the whole marketplace straight away.</p>
+          {seller && <SellingPrefs />}
         </div>
       )];
     case "business":
@@ -131,14 +136,7 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
         </ul>
       )];
     default:
-      return ["Account", "", (
-        <div key="c">
-          <Field label="Full name" placeholder="Your name" />
-          <Field label="Email" type="email" placeholder="name@email.com" />
-          <Field label="Phone" type="tel" placeholder="+234 800 000 0000" />
-          <PendingButton className="mt-4">Save changes</PendingButton>
-        </div>
-      )];
+      return ["Account", "", role === "buyer" ? <BuyerAccount key="c" /> : <SellerAccount key="c" role={role === "distributor" ? "distributor" : "merchant"} />];
   }
 }
 

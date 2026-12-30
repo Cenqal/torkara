@@ -57,7 +57,7 @@ export function AccountMenu({ viewer }: { viewer: Exclude<Viewer, { kind: "guest
             <span className="min-w-0 flex-1"><b className="block truncate text-sm">{viewer.displayName || (admin ? "Admin" : "Your account")}</b><span className="text-xs text-muted">{label}</span></span>
           </div>
           {!admin && (
-            <Link role="menuitem" href={dashHref(role, "wallet")} className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-brand p-4 text-white">
+            <Link role="menuitem" href={dashHref(role, "wallet")} className="phd relative mt-3 flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-brand p-4 text-white">
               <span><span className="block text-xs font-bold opacity-90">Tòrkárà Wallet</span><span className="block font-display text-2xl font-extrabold">{formatMoney(0)}</span></span>
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20"><Icon name="wallet" size={20} /></span>
             </Link>
