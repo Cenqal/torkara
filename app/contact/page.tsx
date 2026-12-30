@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <SiteShell>
       <PageHead eyebrow="SUPPORT" title="Contact us" sub="Tell us what you need and we will reply within 24 hours." icon="chat" />
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <form className="pn" aria-describedby="contact-note">
           <label className="block text-sm text-muted">Your name<input className="fld" type="text" placeholder="Your full name" autoComplete="name" /></label>
           <label className="mt-3 block text-sm text-muted">Email<input className="fld" type="email" placeholder="you@example.com" autoComplete="email" /></label>
