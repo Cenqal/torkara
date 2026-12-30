@@ -3,8 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Character } from "@/components/profile/Character";
-import { DEFAULT_CHARACTER, useProfileLook } from "@/components/profile/ProfileContext";
+import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
@@ -24,7 +23,6 @@ function SbRow({ icon, label, href, on }: { icon: string; label: string; href: s
 /** Dashboard frame: site header, sidebar (drawer on small screens), breadcrumb trail and content area. */
 export function DashShell({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {
   const path = usePathname() ?? "";
-  const look = useProfileLook();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -42,7 +40,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
   const first = rest.split("/")[0] ?? "";
   const items = NAV[role];
   const current = items.find((n) => n.slug === first) ?? items[0]!;
-  const segs = rest.split("/").filter(Boolean).slice(1).filter((x) => x !== "case");
+  const segs = rest.split("/").filter(Boolean).slice(1).filter((x) => x !== "dispute");
   const trail: [string, string | null][] = [["Home", "/"], [ROLE_ROOT[role], base]];
   if (current.slug) {
     if (segs.length) {
@@ -65,9 +63,7 @@ export function DashShell({ role, children, logoUrl }: { role: DashRole; childre
             <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:bg-tint" onClick={() => setOpen(false)} aria-label="Close menu"><Icon name="close" size={18} /></button>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-tint p-3">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden ${role === "buyer" ? "rounded-full" : "rounded-[22%]"} bg-navy text-white`}>
-              {role === "buyer" ? <Character index={look.character ?? DEFAULT_CHARACTER} bg={look.background} /> : (role === "merchant" || role === "distributor") && logoUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : <Icon name={role === "admin" ? "shield" : "store"} size={20} />}
-            </span>
+            <ProfileBadge kind={role === "buyer" ? "individual" : role} logoUrl={logoUrl} size={44} />
             <span className="min-w-0 flex-1">
               <b className="block truncate text-sm">{roleName}</b>
               <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>

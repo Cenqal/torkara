@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Character } from "@/components/profile/Character";
-import { DEFAULT_CHARACTER, useProfileLook } from "@/components/profile/ProfileContext";
+import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { HEADER_SYSTEMS, SYSTEM_ICONS } from "@/lib/content/categories";
 
 const ICON_BTN = "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-panel text-ink hover:bg-tint";
@@ -36,10 +35,8 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState("");
   const drawerRef = useRef<HTMLElement>(null);
-  const look = useProfileLook();
   const path = usePathname() ?? "";
   const onDash = path.startsWith("/dashboard");
-  const char = look.character ?? (path.startsWith("/dashboard/buyer") ? DEFAULT_CHARACTER : null);
 
   useEffect(() => {
     if (!menu) return;
@@ -89,7 +86,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
             </form>
             <span className="hidden w-4 shrink-0 lg:block xl:w-10" aria-hidden="true" />
             <Link href="/signup" className={`${ICON_BTN} lg:!w-auto lg:gap-2 lg:!px-4`} aria-label="Sign in or sign up" title="Sign in or sign up">
-              {char !== null ? <span className="block h-8 w-8 overflow-hidden rounded-full"><Character index={char} bg={look.background} /></span> : <Icon name="User" size={22} strokeWidth={2.2} />}
+              <ProfileBadge />
               <span className="hidden text-sm font-bold lg:inline">Account</span>
             </Link>
             <Link href="/help" className={`${ICON_BTN} hidden !w-auto gap-2 !px-4 lg:flex`} aria-label="Help" title="Help">

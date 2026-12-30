@@ -75,7 +75,7 @@ export function AdminDisputes() {
     <>
       <DashTitle sub="Review the evidence, then decide where the protected payment goes and who pays return delivery">Disputes and returns</DashTitle>
       <AdminList tabs={["Open", "Closed", "All"]} empty={{ title: "Nothing here.", }} extra={null} />
-      <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Buyer cases</h2><Card><EmptyBlock icon="scale" title="No cases yet" /></Card></div>
+      <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Buyer disputes</h2><Card><EmptyBlock icon="scale" title="No disputes yet" /></Card></div>
       <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Return requests</h2><Card><EmptyBlock icon="package" title="No return requests yet" /></Card></div>
     </>
   );

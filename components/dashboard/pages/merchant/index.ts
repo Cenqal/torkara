@@ -8,7 +8,7 @@ import { WalletPage } from "../../shared/WalletPage";
 import { WalletSetup } from "../../shared/WalletSetup";
 import { NotificationsPage } from "../../shared/NotificationsPage";
 import { SettingsPage } from "../../shared/SettingsPage";
-import { SellerCases } from "../seller-common/Cases";
+import { SellerDisputes } from "../seller-common/Disputes";
 import { SellerReviews } from "../seller-common/Reviews";
 import { SellerReports } from "../seller-common/Reports";
 import { SellerPromotions } from "../seller-common/Promotions";
@@ -19,7 +19,7 @@ const role = "merchant" as const;
 export const merchantPages: DashRegistry = {
   "": () => createElement(OverviewPage, { role }),
   orders: ({ rest }) => createElement(OrdersPage, { role, rest }),
-  cases: ({ rest }) => createElement(SellerCases, { role, rest }),
+  disputes: ({ rest }) => createElement(SellerDisputes, { role, rest }),
   offers: () => createElement(OffersPage, { role }),
   messages: () => createElement(MessagesPage, { role }),
   inventory: ({ rest }) => createElement(MerchantInventory, { rest }),

@@ -5,15 +5,15 @@ import { Icon } from "@/components/ui/Icon";
 
 export const metadata = { title: "Tòrkárà Disputes | Tòrkárà" };
 
-const STEPS = ["Sign in to your account", "Select the relevant order", "Report the problem and add evidence", "The merchant gets to respond", "Tòrkárà reviews the case", "You receive the decision"];
+const STEPS = ["Sign in to your account", "Select the relevant order", "Report the problem and add evidence", "The merchant gets to respond", "Tòrkárà reviews the dispute", "You receive the decision"];
 const REPORTS: readonly [string, string][] = [
   ["Item not received", "truck"], ["Wrong item delivered", "package"], ["Counterfeit or suspected counterfeit part", "flag"], ["Defective or damaged part", "settings"],
   ["Part does not match its description", "search"], ["Fitment or compatibility problem", "car"], ["Other order-related problems", "chat"],
 ];
 const GOOD: readonly [string, string][] = [
-  ["How Tòrkárà Shield protects you", "Your payment is protected by Tòrkárà Shield while the 5-day fitment window runs. If you report a problem in that time, the payment stays protected while the case is reviewed. Eligible purchases only."],
+  ["How Tòrkárà Shield protects you", "Your payment is protected by Tòrkárà Shield while the 5-day fitment window runs. If you report a problem in that time, the payment stays protected while the dispute is reviewed. Eligible purchases only."],
   ["What evidence you may need", "Photos of the part, its packaging and the shipping label. The part number printed on the item. Photos of any damage from several angles. Your vehicle details for fitment problems. Screenshots of the listing or your messages with the merchant."],
-  ["What happens after you submit", "Your case gets a reference. The merchant is notified and given the chance to reply. Our team then reviews the evidence and both sides, and may ask you for more information. You see the decision, and the reason for it, in your case."],
+  ["What happens after you submit", "Your dispute gets a reference. The merchant is notified and given the chance to reply. Our team then reviews the evidence and both sides, and may ask you for more information. You see the decision, and the reason for it, in your dispute."],
 ];
 
 export default function ResolutionPage() {

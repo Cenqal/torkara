@@ -107,61 +107,33 @@ function People() {
   );
 }
 
-/** Merchant and distributor public store settings, shown inside Settings like the individual public profile. */
-export function StorefrontSettings() {
-  const parts: [string, string, ReactNode][] = [
-    ["Logo and banner colour", "Your logo shows on your store page, in search, in messages and next to your products. Every store uses the same banner design, so you only choose its colour.", <Look key="l" />],
-    ["Store link and username", "Your public link is built from your username.", <LinkSec key="k" />],
-    ["Bio and About", "Your bio is the short line at the top of your store page. About is the longer story of your business, shown further down.", <About key="a" />],
-    ["Who can see your profile", "Choose who can open your public store page.", <Privacy key="p" />],
-    ["Followers and following", "Who follows your store, and the stores you follow.", <People key="f" />],
-  ];
+function Block({ title, desc, first, children }: { title: string; desc: string; first?: boolean; children: ReactNode }) {
   return (
-    <div className="space-y-8">
-      {parts.map(([t, d, b], n) => (
-        <section key={t} className={n ? "border-t border-line pt-6" : ""} aria-label={t}>
-          <h3 className="font-display text-lg font-extrabold">{t}</h3>
-          <p className="mb-4 mt-1 text-sm text-muted">{d}</p>
-          {b}
-        </section>
-      ))}
+    <section className={first ? "" : "mt-8 border-t border-line pt-6"} aria-label={title}>
+      <h3 className="font-display text-lg font-extrabold">{title}</h3>
+      <p className="mb-4 mt-1 text-sm text-muted">{desc}</p>
+      {children}
+    </section>
+  );
+}
+
+/** Settings → Storefront: how the store looks. */
+export function StorefrontSettings() {
+  return (
+    <div>
+      <Block first title="Logo and banner colour" desc="Your logo shows on your store page, in search, in messages and next to your products. Every store uses the same banner design, so you only choose its colour."><Look /></Block>
+      <Block title="Store link and username" desc="Your public link is built from your username."><LinkSec /></Block>
+      <Block title="Bio and About" desc="Your bio is the short line at the top of your store page. About is the longer story of your business, shown further down."><About /></Block>
     </div>
   );
 }
 
-export function Storefront({ role, rest }: { role: DashRole; rest: string[] }) {
-  const cur = SECS.find((x) => x[0] === rest[0]) ?? null;
-  const on = cur ?? SECS[0];
-  const base = dashHref(role, "storefront");
-  const body = { look: <Look />, link: <LinkSec />, about: <About />, privacy: <Privacy />, people: <People /> }[on[0]];
-  const desc = {
-    look: "Your logo shows on your store page, in search, in messages and next to your products. Every store uses the same banner design, so you only choose its colour.",
-    link: "Your public link is built from your username.",
-    about: "Your bio is the short line at the top of your store page. About is the longer story of your business, shown further down.",
-    privacy: "Choose who can open your public store page.",
-    people: "Who follows your store, and the stores you follow.",
-  }[on[0]];
-  return (
-    <>
-      <DashTitle sub="Manage how your store looks to buyers on Tòrkárà." actions={<><PendingButton tone="outline" small>View public store</PendingButton><PendingButton small>Copy store link</PendingButton></>}>Storefront</DashTitle>
-      <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <nav aria-label="Sections" className={cur ? "hidden lg:block" : ""}>
-          <div className="pn !p-2"><ul className="space-y-0.5">
-            {SECS.map(([k, t, ic, sm]) => (
-              <li key={k}><Link href={`${base}/${k}`} aria-current={on[0] === k ? "page" : undefined} className={`flex items-center gap-3 rounded-xl p-3 transition hover:bg-tint ${on[0] === k ? (cur ? "bg-tint" : "lg:bg-tint") : ""}`}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand"><Icon name={ic} size={20} /></span>
-                <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="block truncate text-xs text-muted">{sm}</span></span>
-                <span className="text-muted"><Icon name="chevron-right" size={18} /></span>
-              </Link></li>
-            ))}
-          </ul></div>
-        </nav>
-        <section className={cur ? "" : "hidden lg:block"} aria-label={on[1]}>
-          <Link href={base} className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-brand lg:hidden"><Icon name="chevron-left" size={18} />Back</Link>
-          <div className="pn"><h2 className="font-display text-xl font-extrabold">{on[1]}</h2><p className="mb-4 mt-1 text-sm text-muted">{desc}</p>{body}</div>
-        </section>
-      </div>
-    </>
-  );
+/** Settings → Privacy: who can open the public store page. */
+export function ProfileVisibility() {
+  return <Block first title="Who can see your profile" desc="Choose who can open your public store page."><Privacy /></Block>;
 }
 
+/** Settings → Community: followers and following. */
+export function CommunitySettings() {
+  return <People />;
+}

@@ -54,3 +54,9 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 - `components/auth/AuthFrame.tsx` is the one layout for every sign-in and sign-up page. On large screens the hero is fixed to the viewport at the same size on all pages. Buyer sign up and sign in (`scrollRight`) scroll only the right-hand column; Seller Center pages keep their normal page scroll and one-question-at-a-time flow.
 - Password fields use `components/ui/PasswordField.tsx` (eye / eye-off). Phone fields use `components/ui/PhoneField.tsx` (flag and dialling code only). Flags are emoji; some Windows browsers draw them as letters, which a native dropdown cannot avoid.
 - New individual accounts start with the first profile character (`DEFAULT_CHARACTER` in `components/profile/ProfileContext.tsx`). The backend must save character 0 at registration. The person can change it in Settings.
+
+## Who is logged in (profile display)
+`lib/session.ts` `useViewer()` decides what the header and dashboard profile picture show: individual → character, merchant/distributor → uploaded store logo (store placeholder until uploaded), admin → shield, logged out → generic person icon. With no sign-in yet it is read from the dashboard route being viewed; replace it with the real session (account type and `logoUrl`) when accounts exist. `components/profile/ProfileBadge.tsx` renders it.
+
+## Terminology
+"Disputes" is the only term used for order problems in every dashboard (route `/dashboard/{merchant|distributor}/disputes`).

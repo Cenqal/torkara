@@ -1,5 +1,5 @@
 "use client";
-import { StorefrontSettings } from "../pages/seller-common/Storefront";
+import { CommunitySettings, ProfileVisibility, StorefrontSettings } from "../pages/seller-common/Storefront";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -19,10 +19,10 @@ function sections(role: DashRole): Sec[] {
   return [
     s("account", "Account", "user", "Your name, email and phone"),
     s("addresses", "Addresses", "map-pin", "Delivery and pickup addresses"),
-    ...(seller ? [s("storefront", "Storefront", "store", "Logo, banner, link and bio")] : [s("profile", "Public profile", "users", "Character, banner and link"), s("nin", "Identity (NIN)", "badge-check", "Enter your NIN to verify your identity")]),
+    ...(seller ? [s("storefront", "Storefront", "store", "Logo, banner, link and bio"), s("community", "Community", "users", "Followers and following")] : [s("profile", "Public profile", "users", "Character, banner and link"), s("nin", "Identity (NIN)", "badge-check", "Enter your NIN to verify your identity")]),
     s("prefs", "Preferences", "globe", "Language, country and currency"),
     ...(seller ? [s("business", "Verification", "badge-check", "Business verification status")] : []),
-    s("privacy", "Your data and account", "shield", "Download or close"),
+    s("privacy", seller ? "Privacy and data" : "Your data and account", "shield", seller ? "Profile visibility, your data" : "Download or close"),
     ...(seller ? [s("vat", "VAT registration", "receipt", "Not VAT-registered")] : []),
     s("payments", "Payments and payouts", "wallet", "0 of 2 accounts · PIN not set"),
     s("notifications", "Notifications", "bell", "Choose what you hear about"),
@@ -38,6 +38,8 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
       return ["Addresses", "Where we deliver your orders and where your parts are collected from.", <Addresses key="a" seller={seller} />];
     case "storefront":
       return ["Storefront", "Manage how your store looks to buyers on Tòrkárà.", <StorefrontSettings key="sf" />];
+    case "community":
+      return ["Community", "Who follows your store, and the stores you follow.", <CommunitySettings key="cm" />];
     case "profile":
       return ["Public profile", "", <ProfileEditor key="p" />];
     case "nin":
@@ -72,9 +74,10 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
         <div key="b" className="text-sm"><p>Verification: <b>Not submitted</b></p><p className="mt-1">Store: <b>Not active</b></p><Link href="/seller/requirements" className="mt-3 inline-block font-extrabold text-brand">Documents needed in your country</Link></div>
       )];
     case "privacy":
-      return ["Your data and account", "Get a copy of your data or ask us to close your account.", (
+      return [seller ? "Privacy and data" : "Your data and account", seller ? "Choose who can see your store, get a copy of your data or ask us to close your account." : "Get a copy of your data or ask us to close your account.", (
         <div key="d">
-          <PendingButton small>Download my data</PendingButton>
+          {seller && <><ProfileVisibility /><h3 className="mt-8 border-t border-line pt-6 font-display text-lg font-extrabold">Your data and account</h3></>}
+          <PendingButton small className={seller ? "mt-4" : ""}>Download my data</PendingButton>
           <h3 className="mt-6 font-bold">Close account</h3>
           <p className="mt-2 text-sm text-muted">Open orders must finish and your wallet must be empty before an account can close.</p>
           <Field label="Why are you leaving?" placeholder="Tell us briefly" />

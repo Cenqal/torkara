@@ -15,14 +15,14 @@ const CATEGORIES = [
   ["oth", "Other order-related problems", "chat", "Anything else about an order that is not covered above."],
 ] as const;
 const STEPS = ["Order", "Shipment", "Problem", "Details", "Evidence", "Review"];
-const FILTERS = [["all", "All cases"], ["open", "Open"], ["wait", "Awaiting response"], ["rev", "Under review"], ["res", "Resolved"], ["clo", "Closed"]] as const;
-const TILES = [["Open Cases", "flag"], ["Awaiting Response", "clock"], ["Under Review", "scale"], ["Resolved Cases", "check"], ["Closed Cases", "package"]] as const;
+const FILTERS = [["all", "All disputes"], ["open", "Open"], ["wait", "Awaiting response"], ["rev", "Under review"], ["res", "Resolved"], ["clo", "Closed"]] as const;
+const TILES = [["Open Disputes", "flag"], ["Awaiting Response", "clock"], ["Under Review", "scale"], ["Resolved Disputes", "check"], ["Closed Disputes", "package"]] as const;
 
 function CaseList() {
   const [f, setF] = useState<string>("all");
   return (
     <>
-      <DashTitle sub="Report an order problem and follow your cases in one place." actions={<Link href={dashHref("buyer", "resolution/report")} className="btn bs"><Icon name="plus" size={18} /> Report an order problem</Link>}>Disputes</DashTitle>
+      <DashTitle sub="Report an order problem and follow your disputes in one place." actions={<Link href={dashHref("buyer", "resolution/report")} className="btn bs"><Icon name="plus" size={18} /> Report an order problem</Link>}>Disputes</DashTitle>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {TILES.map(([l, ic]) => (
           <div key={l} className="flex items-center gap-3 rounded-2xl border border-line bg-panel p-4">
@@ -33,16 +33,16 @@ function CaseList() {
       </div>
       <p className="mb-4 flex items-start gap-2 rounded-xl bg-tint p-3 text-sm">
         <span className="text-brand"><Icon name="shield" size={18} /></span>
-        <span>Report a problem within 5 days of delivery. While a case is open, your payment stays protected by Tòrkárà Shield. <Link className="font-extrabold text-brand" href="/resolution">How Disputes works</Link></span>
+        <span>Report a problem within 5 days of delivery. While a dispute is open, your payment stays protected by Tòrkárà Shield. <Link className="font-extrabold text-brand" href="/resolution">How Disputes works</Link></span>
       </p>
-      <div className="hrow mb-4 flex gap-2" role="group" aria-label="Filter cases">
+      <div className="hrow mb-4 flex gap-2" role="group" aria-label="Filter disputes">
         {FILTERS.map(([k, l]) => (
           <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)} className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold ${f === k ? "bg-brand text-white" : "border border-line bg-panel"}`}>
             {l}<span className={f === k ? "text-white/80" : "text-muted"}>0</span>
           </button>
         ))}
       </div>
-      <EmptyBlock icon="scale" title="No cases here" text="Nothing matches this filter. If an order has a problem, you can report it." cta={<Link href={dashHref("buyer", "resolution/report")} className="btn bs">Report an order problem</Link>} />
+      <EmptyBlock icon="scale" title="No disputes here" text="Nothing matches this filter. If an order has a problem, you can report it." cta={<Link href={dashHref("buyer", "resolution/report")} className="btn bs">Report an order problem</Link>} />
     </>
   );
 }
@@ -74,7 +74,7 @@ function ReportWizard() {
   const chosen = CATEGORIES.find((c) => c[0] === cat);
   return (
     <>
-      <Link href={dashHref("buyer", "resolution")} className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-brand"><Icon name="arrow-left" size={16} />Back to cases</Link>
+      <Link href={dashHref("buyer", "resolution")} className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-brand"><Icon name="arrow-left" size={16} />Back to disputes</Link>
       <h1 className="font-display text-3xl font-extrabold">Report an order problem</h1>
       <p className="mb-6 mt-1 text-muted">Step {i + 1} of 6</p>
       <div className="pn mx-auto max-w-3xl !p-5 sm:!p-6">
@@ -127,7 +127,7 @@ function ReportWizard() {
                 <div key={a} className="flex flex-col gap-0.5 border-t border-line py-3 first:border-0 sm:flex-row sm:gap-4"><dt className="w-40 shrink-0 text-sm text-muted">{a}</dt><dd className="min-w-0 flex-1 break-words text-sm font-bold">{b}</dd></div>
               ))}
             </dl>
-            <p className="mt-4 flex items-start gap-2 rounded-xl bg-tint p-3 text-sm"><span className="text-brand"><Icon name="shield" size={18} /></span><span>When you submit, the merchant is notified and your payment for this shipment stays protected by Tòrkárà Shield while the case is reviewed.</span></p>
+            <p className="mt-4 flex items-start gap-2 rounded-xl bg-tint p-3 text-sm"><span className="text-brand"><Icon name="shield" size={18} /></span><span>When you submit, the merchant is notified and your payment for this shipment stays protected by Tòrkárà Shield while the dispute is reviewed.</span></p>
           </>
         )}
         <div className="mt-7 flex justify-between gap-3">
@@ -141,8 +141,8 @@ function ReportWizard() {
 
 export function Resolution({ rest }: { rest: string[] }) {
   if (rest[0] === "report") return <ReportWizard />;
-  if (rest[0] === "case") {
-    return <Card><EmptyBlock icon="scale" title="Case not found" text="This case is not in your account." cta={<Link href={dashHref("buyer", "resolution")} className="btn bs">Back to cases</Link>} /></Card>;
+  if (rest[0] === "dispute") {
+    return <Card><EmptyBlock icon="scale" title="Dispute not found" text="This dispute is not in your account." cta={<Link href={dashHref("buyer", "resolution")} className="btn bs">Back to disputes</Link>} /></Card>;
   }
   return <CaseList />;
 }
