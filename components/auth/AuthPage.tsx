@@ -129,12 +129,12 @@ function Signin() {
   const [pw, setPw] = useState("");
   const ok = i === 0 ? EMAIL.test(email) : pw.length > 0;
   return (
-    <AuthFrame deskHeading={false} eyebrow="WELCOME BACK" title="Sign in to Tòrkárà" sub="Parts from verified sellers, protected by Tòrkárà Shield."
+    <AuthFrame deskHeading={false} eyebrow="WELCOME BACK" title="Sign in to Tòrkárà" sub="Sign in to follow your orders, use your wallet and find the right part."
       {...AUTH_ASIDE} back={{ href: "/", label: "Back to store" }}>
       <form onSubmit={(e) => { e.preventDefault(); if (i === 0 && ok) setI(1); }}>
         {i === 0 && <><Tabs signup={false} /><Google /></>}
         <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{i === 0 ? "Welcome back. What is your email address?" : "What is your password?"}</h2>
-        <p className="mb-3 mt-2 text-muted">{i === 0 ? "Parts from verified sellers, protected by Tòrkárà Shield." : "Enter the password for your account."}</p>
+        <p className="mb-3 mt-2 text-muted">{i === 0 ? "Sign in to follow your orders, use your wallet and find the right part." : "Enter the password for your account."}</p>
         {i === 0 ? (
           <label className="mt-3 block text-sm text-muted">Email address<Req /><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         ) : (
