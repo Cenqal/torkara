@@ -7,7 +7,7 @@ export function PhoneField({ id, defaultCountry = "Nigeria", value, onChange, di
 }) {
   return (
     <div className="mt-1 flex gap-2">
-      <select className="fld sel !mt-0 !w-[7.5rem] shrink-0" aria-label="Country dialling code" value={dial} defaultValue={dial === undefined ? defaultCountry : undefined} onChange={onDial ? (e) => onDial(e.target.value) : undefined}>
+      <select className="fld sel !mt-0 !w-[8.75rem] shrink-0" aria-label="Country dialling code" value={dial} defaultValue={dial === undefined ? defaultCountry : undefined} onChange={onDial ? (e) => onDial(e.target.value) : undefined}>
         {COUNTRIES.map((c) => <option key={c[0]} value={c[0]}>{flagOf(c[4])} {c[3]}</option>)}
       </select>
       <input id={id} className="fld !mt-0 min-w-0 flex-1" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="801 234 5678" required={required} value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined} />

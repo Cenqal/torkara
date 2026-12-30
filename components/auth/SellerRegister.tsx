@@ -20,8 +20,8 @@ const STEPS = [
   ["contact", "How can buyers reach you?", "Shown on your profile after verification."],
   ["password", "Create your password", "You will sign in to Seller Center with your business email address and this password."],
   ["cats", "Which parts do you sell?", "Pick the vehicle systems your parts belong to. You can change this later."],
-  ["docs", "Upload your verification documents", "These are the documents for your business country. Files are checked by our verification team."],
   ["ship", "Which countries do you ship to?", "Pick where you can deliver. You can change this later."],
+  ["docs", "Upload your verification documents", "These are the documents for your business country. Files are checked by our verification team."],
   ["review", "Review and submit", "Check your answers before verification."],
 ] as const;
 const OWN: readonly [string, string, boolean][] = [
@@ -139,8 +139,8 @@ export function SellerRegister() {
     ),
     contact: (
       <>
-        <div className="mt-3 text-sm text-muted"><label htmlFor="sph">Phone number<Req /></label><PhoneField key={f.country} id="sph" required defaultCountry={f.country || "Nigeria"} value={f.phone} onChange={(v) => set("phone", v)} /></div>
         <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></label>
+        <div className="mt-3 text-sm text-muted"><label htmlFor="sph">Phone number<Req /></label><PhoneField key={f.country} id="sph" required defaultCountry={f.country || "Nigeria"} value={f.phone} onChange={(v) => set("phone", v)} /></div>
       </>
     ),
     password: (
@@ -194,7 +194,7 @@ export function SellerRegister() {
             <p key={x} className="flex justify-between border-t border-line py-2 first:border-0"><span className="text-muted">{x}</span><b>{y || "Missing"}</b></p>
           ))}
         </div>
-        <label className="mt-4 flex gap-2 text-sm"><input type="checkbox" checked={f.agree} onChange={(e) => set("agree", e.target.checked)} />I agree to the seller terms<Req /></label>
+        <label className="mt-4 flex gap-2 text-sm"><input type="checkbox" checked={f.agree} onChange={(e) => set("agree", e.target.checked)} />I agree to the seller terms</label>
       </>
     ),
   };

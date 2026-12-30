@@ -38,11 +38,11 @@ function Tabs({ signup }: { signup: boolean }) {
 const SIGNUP_STEPS = [
   ["name", "What is your name?", "We use it to set up your account."],
   ["email", "What is your email address?", "We send your account messages here."],
-  ["gender", "What is your gender?", "This is part of your account details."],
-  ["age", "Are you at least 18 years old?", "You must be 18 or older to use Tòrkárà."],
   ["username", "Choose a username", "Other people on Tòrkárà see this name. You can change it later."],
+  ["gender", "What is your gender?", "This is part of your account details."],
   ["phone", "What is your phone number?", "Optional. You can skip this step."],
   ["password", "Create your password", "You will sign in with your email address and this password."],
+  ["age", "Are you at least 18 years old?", "You must be 18 or older to use Tòrkárà. Tick the box to create your account."],
 ] as const;
 
 /**
@@ -81,7 +81,7 @@ function Signup() {
     age: (
       <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-sm font-semibold ${f.adult ? "border-brand bg-tint" : "border-line bg-panel"}`}>
         <input type="checkbox" checked={f.adult} onChange={(e) => set("adult", e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
-        <span>I confirm that I am at least 18 years old.<Req /></span>
+        <span>I confirm that I am at least 18 years old.</span>
       </label>
     ),
     username: (
@@ -114,7 +114,7 @@ function Signup() {
         {body[key]}
         <div className="mt-6 flex justify-between gap-3">
           {i > 0 ? <button type="button" className="btn bl" onClick={() => go(-1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-          {last ? <PendingButton>Create account</PendingButton> : <button type="submit" className="btn bs" disabled={!ok}>{key === "phone" && !f.phone ? "Skip" : "Continue"}</button>}
+          {last ? (ok ? <PendingButton>Create account</PendingButton> : <button type="button" className="btn bs" disabled>Create account</button>) : <button type="submit" className="btn bs" disabled={!ok}>{key === "phone" && !f.phone ? "Skip" : "Continue"}</button>}
         </div>
         {i === 0 && <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>}
       </form>
