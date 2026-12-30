@@ -1,21 +1,31 @@
+"use client";
+import { useEffect, useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { formatMoney } from "@/lib/format";
 import type { DashRole } from "./nav";
 
+const KEY = "tk.hide-balance";
+
 /**
- * Wallet card for every account type, kept minimal: Available is the big figure, Pending is a smaller line under it.
- * Amounts come from the wallet service; they are 0 until it is connected.
+ * Wallet card for every account type: the available balance with an eye to hide or show it, and the Deposit / Withdraw buttons.
+ * The amount comes from the wallet service; it is 0 until it is connected. Whether it is hidden is remembered in this browser only.
  */
-export function WalletCard({ role, available = 0, pending = 0, size = "lg", actions }: { role: DashRole; available?: number; pending?: number; size?: "lg" | "sm"; actions: React.ReactNode }) {
+export function WalletCard({ role, available = 0, size = "lg", actions }: { role: DashRole; available?: number; size?: "lg" | "sm"; actions: ReactNode }) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { try { setHidden(localStorage.getItem(KEY) === "1"); } catch { /* ignore */ } }, []);
+  const toggle = () => setHidden((h) => { const n = !h; try { localStorage.setItem(KEY, n ? "1" : "0"); } catch { /* ignore */ } return n; });
   return (
     <div className={`flex flex-col justify-between gap-6 rounded-[28px] p-5 text-white ${size === "lg" ? "sm:p-7" : "sm:p-6"} ${role === "distributor" ? "bg-navy" : "bg-brand"}`}>
       <div className="min-w-0">
-        <p className="text-sm font-bold" style={{ opacity: 0.85 }}>Tòrkárà Wallet</p>
-        <p className="mt-3 text-sm" style={{ opacity: 0.9 }}>Available</p>
-        <p className={`break-words font-display font-extrabold leading-tight ${size === "lg" ? "text-[2.25rem] sm:text-5xl" : "text-[2rem] sm:text-4xl"}`}>{formatMoney(available)}</p>
-        <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-white/25 pt-3 text-sm">
-          <span style={{ opacity: 0.9 }}>Pending</span>
-          <b className="font-display text-base">{formatMoney(pending)}</b>
-        </div>
+        <p className="flex items-center gap-2 text-sm" style={{ opacity: 0.9 }}>
+          Tòrkárà Wallet · Available
+          <button type="button" onClick={toggle} aria-pressed={hidden} aria-label={hidden ? "Show balance" : "Hide balance"} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15">
+            <Icon name={hidden ? "eye-off" : "eye"} size={18} />
+          </button>
+        </p>
+        <p className={`mt-1 break-words font-display font-extrabold leading-tight ${size === "lg" ? "text-[2.25rem] sm:text-5xl" : "text-[2rem] sm:text-4xl"}`}>
+          {hidden ? "₦ ••••••" : formatMoney(available)}
+        </p>
       </div>
       {actions}
     </div>
