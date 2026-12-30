@@ -7,7 +7,7 @@ import { LEGAL, LEGAL_UPDATED } from "@/lib/content/legal";
 import { safeDashboardPath } from "@/lib/auth-flow";
 
 const STEPS = [
-  { id: "terms", q: "Do you accept the Terms of Use?", h: "Read them below, then accept to continue." },
+  { id: "terms", q: "Do you accept the Terms of Use?", h: "Tap Read to open them, then accept to continue." },
   { id: "privacy", q: "Do you accept the Privacy Policy?", h: "This is how we look after your data." },
 ] as const;
 
@@ -39,12 +39,13 @@ export function TermsGate() {
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{step.q}</h2>
         <p className="mb-3 mt-2 text-muted">{step.h}</p>
         {d && (
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-            <div className="flex items-center gap-3 border-b border-line p-3">
+          <details key={step.id} className="group overflow-hidden rounded-2xl border border-line bg-panel">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition hover:bg-tint">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-brand"><Icon name={step.id === "privacy" ? "lock" : "book"} size={20} /></span>
-              <span className="min-w-0"><b className="block text-[15px]">{d[0]}</b><span className="block text-xs text-muted">Updated {LEGAL_UPDATED}</span></span>
-            </div>
-            <div className="max-h-[34vh] overflow-y-auto px-4 py-3 text-sm" tabIndex={0} aria-label={`${d[0]} text`}>
+              <span className="min-w-0 flex-1"><b className="block text-[15px]">{d[0]}</b><span className="block text-xs text-muted">Updated {LEGAL_UPDATED}</span></span>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold text-brand">Read<span className="transition group-open:rotate-180"><Icon name="chevron-down" size={16} /></span></span>
+            </summary>
+            <div className="max-h-[34vh] overflow-y-auto border-t border-line px-4 py-3 text-sm" tabIndex={0} aria-label={`${d[0]} text`}>
               <p className="mb-2">{d[1]}</p>
               {d[2].map((sec, k) => (
                 <div key={sec[0]}>
@@ -55,7 +56,7 @@ export function TermsGate() {
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         )}
         <label className={`mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-sm font-semibold transition ${ok[step.id] ? "border-brand bg-tint" : "border-line bg-panel"}`}>
           <input type="checkbox" checked={!!ok[step.id]} onChange={(e) => setOk({ ...ok, [step.id]: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
