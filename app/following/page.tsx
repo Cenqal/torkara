@@ -10,8 +10,7 @@ export default async function FollowingPage() {
   const [followed, suggested] = await Promise.all([listFollowedProducts(), listSuggestedStores()]);
   return (
     <SiteShell>
-      <PageHead eyebrow="FOLLOWING" title="From stores you follow" sub="The latest parts from the merchants and distributors you follow." icon="heart"
-        cta={<LinkButton href="/sellers" tone="spark">Find stores to follow</LinkButton>} />
+      <PageHead eyebrow="FOLLOWING" title="From stores you follow" sub="The latest parts from the merchants and distributors you follow." icon="heart" />
       {followed.items.length ? (
         <ProductGrid products={followed.items} />
       ) : (
