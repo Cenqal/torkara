@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
  * so every auth page, including Seller Center, uses the same hero height behaviour.
  */
 export function AuthFrame({
-  asideTitle, asideText, pills, eyebrow, title, sub, back, children, mobileOnlyHeader = true, asideExtra, headerExtra, footLink, wide, deskHeading = true,
+  asideTitle, asideText, pills, eyebrow, title, sub, back, children, mobileOnlyHeader = true, asideExtra, headerExtra, footLink, wide, deskHeading = true, fixedHero,
 }: {
   asideTitle: string; asideText: string; pills: string[]; eyebrow: string; title: string; sub: string;
-  back: { href: string; label: string }; children: ReactNode; mobileOnlyHeader?: boolean; asideExtra?: ReactNode; headerExtra?: ReactNode; footLink?: ReactNode; wide?: boolean; deskHeading?: boolean;
+  back: { href: string; label: string }; children: ReactNode; mobileOnlyHeader?: boolean; asideExtra?: ReactNode; headerExtra?: ReactNode; footLink?: ReactNode; wide?: boolean; deskHeading?: boolean; fixedHero?: boolean;
 }) {
   return (
     <div className={`mx-auto min-h-screen max-w-[93rem] lg:grid lg:grid-cols-2 lg:gap-8 lg:p-6`}>
-      <aside className="phd relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-navy p-10 text-white lg:flex">
+      <aside className={`phd relative hidden flex-col justify-between overflow-hidden rounded-[28px] bg-navy p-10 text-white lg:flex${fixedHero ? " lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:self-start" : ""}`}>
         <Link href="/" className="font-display text-2xl font-extrabold text-white">Tòrkárà<span className="text-spark">.</span></Link>
         <div>
           <p className="font-display text-xs font-bold tracking-widest" style={{ color: "#FFB27A" }}>{eyebrow}</p>
