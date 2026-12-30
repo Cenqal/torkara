@@ -2,6 +2,8 @@
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
 import { Req } from "@/components/ui/Req";
 import Link from "next/link";
+import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
@@ -37,51 +39,90 @@ function PwField({ label, id, placeholder, auto }: { label: string; id: string; 
   );
 }
 
+const BAR = (n: number) => <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${(n / 2) * 100}%` }} /></div>;
+const AUTH_ASIDE = { asideTitle: "Parts from verified sellers, across Africa.", asideText: "Tell us where you are and we set your currency, language and delivery options.", pills: ["Tòrkárà Shield", "Across Africa"] };
+
+function Tabs({ signup }: { signup: boolean }) {
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-2">
+      <Link href="/signup" className={`btn ${signup ? "bb" : "bl"}`}>Sign up</Link>
+      <Link href="/login" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
+    </div>
+  );
+}
+
+/** Two-step sign-up: your details, then account security. Fields are checked before moving on; creating the account needs the authentication service. */
+function Signup() {
+  const [step, setStep] = useState(0);
+  const go = (n: number) => { setStep(n); window.scrollTo({ top: 0 }); };
+  return (
+    <AuthFrame deskHeading={false} eyebrow="SIGN UP" title={`Question ${step + 1} of 2`} sub="Create your Tòrkárà account in two short steps."
+      {...AUTH_ASIDE}
+      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Question {step + 1} of 2</p>{BAR(step + 1)}</div>}
+      headerExtra={<div className="mt-4">{BAR(step + 1)}</div>}
+      back={{ href: "/", label: "Back to store" }}>
+      <NoSubmitForm onValid={() => { if (step === 0) go(1); }}>
+        {/* Both steps stay mounted so nothing typed is lost; the hidden step is disabled so it is not checked. */}
+        <fieldset disabled={step !== 0} hidden={step !== 0} className="m-0 min-w-0 border-0 p-0">
+          <Tabs signup />
+          <h2 className="font-display text-2xl font-extrabold sm:text-3xl">What is your name?</h2>
+          <p className="mb-2 mt-2 text-muted">We use your name and email address to set up your account.</p>
+          <Google />
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <Field id="afn" label="First name" placeholder="First name" auto="given-name" />
+            <Field id="aln" label="Last name" placeholder="Last name" auto="family-name" />
+          </div>
+          <Field id="ae" label="Email address" type="email" placeholder="you@example.com" auto="email" />
+          <button type="submit" className="btn bs mt-6 w-full">Continue</button>
+        </fieldset>
+        <fieldset disabled={step !== 1} hidden={step !== 1} className="m-0 min-w-0 border-0 p-0">
+          <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Secure your account</h2>
+          <p className="mb-2 mt-2 text-muted">Choose a username and a password you will use to sign in.</p>
+          <label htmlFor="aun" className="mt-3 block text-sm text-muted">Username<Req />
+            <input id="aun" className="fld" type="text" placeholder="e.g. chidi.drives" autoComplete="username" maxLength={30} spellCheck={false} required aria-required="true" onChange={(e) => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""); }} />
+          </label>
+          <label htmlFor="ag" className="mt-3 block text-sm text-muted">Gender<Req />
+            <select id="ag" className="fld sel" required defaultValue="" aria-required="true">
+              <option value="" disabled>Select gender</option>
+              <option>Male</option><option>Female</option><option>Prefer not to say</option>
+            </select>
+          </label>
+          <div className="mt-3 text-sm text-muted">
+            <label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label>
+            <PhoneField id="aph" />
+          </div>
+          <PwField id="apw" label="Password" placeholder="At least 8 characters" auto="new-password" />
+          <PwField id="apw2" label="Confirm password" placeholder="Type it again" auto="new-password" />
+          <div className="mt-6 flex justify-between gap-3">
+            <button type="button" className="btn bl" onClick={() => go(0)}><Icon name="arrow-left" size={16} />Back</button>
+            <PendingButton>Create account</PendingButton>
+          </div>
+        </fieldset>
+        <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
+      </NoSubmitForm>
+    </AuthFrame>
+  );
+}
+
 /** Sign-in / sign-up screen. Forms are laid out and validated by the browser only; submitting needs the authentication service. */
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
-    const signup = mode === "signup";
-  const eyebrow = signup ? "SIGN UP" : "WELCOME BACK";
-  const title = signup ? "Join Tòrkárà" : "Sign in to Tòrkárà";
-  const sub = "Parts from verified sellers, protected by Tòrkárà Shield.";
+  if (mode === "signup") return <Signup />;
   return (
-    <AuthFrame eyebrow={eyebrow} title={title} sub={sub}
-      asideTitle="Parts from verified sellers, across Africa." asideText="Tell us where you are and we set your currency, language and delivery options." pills={["Tòrkárà Shield", "Across Africa"]}
-      back={{ href: "/", label: "Back to store" }}>
-          <NoSubmitForm>
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <Link href="/signup" className={`btn ${signup ? "bb" : "bl"}`}>Sign up</Link>
-              <Link href="/login" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
-            </div>
-            <Google />
-            {signup ? (
-              <>
-                <div className="grid gap-x-4 sm:grid-cols-2">
-                  <Field id="afn" label="First name" placeholder="First name" auto="given-name" />
-                  <Field id="aln" label="Last name" placeholder="Last name" auto="family-name" />
-                </div>
-                <Field id="ae" label="Email" type="email" placeholder="you@example.com" auto="email" />
-                <div className="mt-3 text-sm text-muted">
-                  <label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label>
-                  <PhoneField id="aph" />
-                </div>
-                <PwField id="apw" label="Password" placeholder="At least 8 characters" auto="new-password" />
-                <PwField id="apw2" label="Confirm password" placeholder="Type it again" auto="new-password" />
-              </>
-            ) : (
-              <>
-                <Field id="ae" label="Email address" type="email" placeholder="you@example.com" auto="email" />
-                <div className="mt-3">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <label htmlFor="apw" className="text-muted">Password<Req /></label>
-                    <Link href="/reset" className="-my-3 inline-flex min-h-[44px] items-center font-extrabold text-brand">Forgot password?</Link>
-                  </div>
-                  <PasswordInput id="apw" auto="current-password" />
-                </div>
-              </>
-            )}
-            <PendingButton className="mt-5 w-full">{signup ? "Sign up" : "Sign in"}</PendingButton>
-            <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
-          </NoSubmitForm>
+    <AuthFrame eyebrow="WELCOME BACK" title="Sign in to Tòrkárà" sub="Parts from verified sellers, protected by Tòrkárà Shield." {...AUTH_ASIDE} back={{ href: "/", label: "Back to store" }}>
+      <NoSubmitForm>
+        <Tabs signup={false} />
+        <Google />
+        <Field id="ae" label="Email address" type="email" placeholder="you@example.com" auto="email" />
+        <div className="mt-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <label htmlFor="apw" className="text-muted">Password<Req /></label>
+            <Link href="/reset" className="-my-3 inline-flex min-h-[44px] items-center font-extrabold text-brand">Forgot password?</Link>
+          </div>
+          <PasswordInput id="apw" auto="current-password" />
+        </div>
+        <PendingButton className="mt-5 w-full">Sign in</PendingButton>
+        <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
+      </NoSubmitForm>
     </AuthFrame>
   );
 }
