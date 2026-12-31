@@ -1,12 +1,12 @@
 "use client";
 import { Req } from "@/components/ui/Req";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { useState } from "react";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
 import { PhoneField } from "@/components/ui/PhoneField";
+import { AtInput, ChoicePills, Fld, PasswordRules, Progress, Section } from "@/components/auth/formkit";
 
 function Google({ divider = "or use email" }: { divider?: string }) {
   return (
@@ -21,7 +21,6 @@ function Google({ divider = "or use email" }: { divider?: string }) {
 }
 
 const AUTH_ASIDE = { asideTitle: "Parts from verified sellers, across Africa.", asideText: "Tell us where you are and we set your currency, language and delivery options.", pills: ["Tòrkárà Shield", "Across Africa"] };
-const BAR = (n: number, of: number) => <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${(n / of) * 100}%` }} /></div>;
 const EMAIL = /\S+@\S+\.\S+/;
 const USERNAME = /^[a-z0-9._]{3,30}$/;
 const GENDERS = ["Male", "Female", "Prefer not to say"] as const;
@@ -35,119 +34,89 @@ function Tabs({ signup }: { signup: boolean }) {
   );
 }
 
-const SIGNUP_STEPS = [
-  ["name", "What is your name?", "We use it to set up your account."],
-  ["email", "What is your email address?", "We send your account messages here."],
-  ["username", "Choose a username", "Other people on Tòrkárà see this name. You can change it later."],
-  ["gender", "What is your gender?", "This is part of your account details."],
-  ["phone", "What is your phone number?", "Optional. You can skip this step."],
-  ["password", "Create your password", "You will sign in with your email address and this password."],
-  ["age", "Are you at least 18 years old?", "You must be 18 or older to use Tòrkárà. Tick the box to create your account."],
-] as const;
-
 /**
- * Sign-up, one question at a time like Seller Center. Answers stay on this page only; creating the account,
- * Google sign-up and checking a username is free all need the authentication service.
+ * Sign-up on one page, in three short groups. Fields are checked as people leave them; the button stays off until
+ * everything required is valid. Creating the account, Google sign-up and checking that a username is free all need
+ * the authentication service.
  */
 function Signup() {
-  const [i, setI] = useState(0);
   const [f, setF] = useState({ first: "", last: "", email: "", gender: "", adult: false, username: "", phone: "", pw: "", pw2: "" });
+  const [seen, setSeen] = useState<Record<string, boolean>>({});
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
-  const [key, q, h] = SIGNUP_STEPS[i]!;
-  const n = SIGNUP_STEPS.length;
-  const ok = ({
-    name: !!f.first.trim() && !!f.last.trim(),
-    email: EMAIL.test(f.email),
-    gender: !!f.gender,
-    age: f.adult,
-    username: USERNAME.test(f.username),
-    password: f.pw.length >= 8 && f.pw === f.pw2,
-  } as Record<string, boolean>)[key] ?? true;
-  const last = i === n - 1;
-  const go = (d: number) => { setI(i + d); window.scrollTo({ top: 0 }); };
-  const body: Record<string, ReactNode> = {
-    name: (
-      <div className="grid gap-x-4 sm:grid-cols-2">
-        <label className="mt-3 block text-sm text-muted">First name<Req /><input className="fld" autoComplete="given-name" placeholder="First name" value={f.first} onChange={(e) => set("first", e.target.value)} /></label>
-        <label className="mt-3 block text-sm text-muted">Last name<Req /><input className="fld" autoComplete="family-name" placeholder="Last name" value={f.last} onChange={(e) => set("last", e.target.value)} /></label>
-      </div>
-    ),
-    email: <label className="mt-3 block text-sm text-muted">Email address<Req /><input className="fld" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(e) => set("email", e.target.value)} /></label>,
-    gender: (
-      <div role="radiogroup" aria-label="Gender" className="flex flex-wrap gap-2">
-        {GENDERS.map((g) => <button key={g} type="button" role="radio" aria-checked={f.gender === g} onClick={() => set("gender", g)} className={`rounded-full border-2 px-4 py-2 text-sm font-bold ${f.gender === g ? "border-brand bg-tint" : "border-line"}`}>{g}</button>)}
-      </div>
-    ),
-    age: (
-      <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-sm font-semibold ${f.adult ? "border-brand bg-tint" : "border-line bg-panel"}`}>
-        <input type="checkbox" checked={f.adult} onChange={(e) => set("adult", e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
-        <span>I confirm that I am at least 18 years old.</span>
-      </label>
-    ),
-    username: (
-      <>
-        <label className="mt-3 block text-sm text-muted">Username<Req />
-          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.username} maxLength={30} spellCheck={false} autoComplete="username" placeholder="e.g. chidi.drives" onChange={(e) => set("username", e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))} /></span>
-        </label>
-        <p className="mt-1 text-xs text-muted">3 to 30 characters: letters, numbers, dots or underscores.</p>
-      </>
-    ),
-    phone: <div className="mt-3 text-sm text-muted"><label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label><PhoneField id="aph" value={f.phone} onChange={(v) => set("phone", v)} /></div>,
-    password: (
-      <>
-        <label className="mt-3 block text-sm text-muted">Password<Req /><PasswordInput auto="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(v) => set("pw", v)} /></label>
-        <label className="mt-3 block text-sm text-muted">Confirm password<Req /><PasswordInput auto="new-password" placeholder="Type it again" value={f.pw2} onChange={(v) => set("pw2", v)} /></label>
-        {f.pw.length > 0 && f.pw.length < 8 ? <p className="ferr" role="alert">Your password must be at least 8 characters.</p> : f.pw2 && f.pw !== f.pw2 ? <p className="ferr" role="alert">The passwords do not match.</p> : null}
-      </>
-    ),
+  const see = (k: string) => () => setSeen((p) => ({ ...p, [k]: true }));
+  const bad: Record<string, string> = {
+    first: f.first.trim() ? "" : "Enter your first name.",
+    last: f.last.trim() ? "" : "Enter your last name.",
+    email: EMAIL.test(f.email) ? "" : "Enter a valid email address.",
+    username: USERNAME.test(f.username) ? "" : "Use 3 to 30 letters, numbers, dots or underscores.",
+    gender: f.gender ? "" : "Choose one option.",
+    pw: f.pw.length >= 8 ? "" : "Your password must be at least 8 characters.",
+    pw2: f.pw2 && f.pw === f.pw2 ? "" : "The passwords do not match.",
   };
+  const err = (k: string) => (seen[k] ? bad[k] : "");
+  const keys = Object.keys(bad);
+  const done = keys.filter((k) => !bad[k]).length + (f.adult ? 1 : 0);
+  const total = keys.length + 1;
+  const ok = done === total;
   return (
-    <AuthFrame deskHeading={false} eyebrow="JOIN TÒRKÁRÀ" title={`Question ${i + 1} of ${n}`} sub="Create your account in a few short questions."
+    <AuthFrame deskHeading={false} eyebrow="JOIN TÒRKÁRÀ" title="Create your account" sub="It takes about a minute."
       {...AUTH_ASIDE}
-      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Question {i + 1} of {n}</p>{BAR(i + 1, n)}</div>}
-      headerExtra={<div className="mt-4">{BAR(i + 1, n)}</div>}
+      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">{done} of {total} done</p><div className="mt-2"><Progress n={done} of={total} /></div></div>}
+      headerExtra={<div className="mt-4"><Progress n={done} of={total} /></div>}
       back={{ href: "/", label: "Back to store" }}>
-      <form onSubmit={(e) => { e.preventDefault(); if (ok && !last) go(1); }}>
-        {i === 0 && <><Tabs signup /><Google divider="Or use email" /></>}
-        <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{q}</h2>
-        <p className="mb-3 mt-2 text-muted">{h}</p>
-        {body[key]}
-        <div className="mt-6 flex justify-between gap-3">
-          {i > 0 ? <button type="button" className="btn bl" onClick={() => go(-1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-          {last ? (ok ? <PendingButton>Create account</PendingButton> : <button type="button" className="btn bs" disabled>Create account</button>) : <button type="submit" className="btn bs" disabled={!ok}>{key === "phone" && !f.phone ? "Skip" : "Continue"}</button>}
-        </div>
-        {i === 0 && <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>}
+      <form noValidate onSubmit={(e) => e.preventDefault()}>
+        <Tabs signup />
+        <Google divider="Or use email" />
+        <Section title="About you">
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <Fld label="First name" req error={err("first")}><input className="fld" autoComplete="given-name" placeholder="First name" value={f.first} onBlur={see("first")} onChange={(e) => set("first", e.target.value)} /></Fld>
+            <Fld label="Last name" req error={err("last")}><input className="fld" autoComplete="family-name" placeholder="Last name" value={f.last} onBlur={see("last")} onChange={(e) => set("last", e.target.value)} /></Fld>
+          </div>
+          <Fld label="Username" req error={err("username")} hint="Other people on Tòrkárà see this name. You can change it later."><AtInput value={f.username} auto="username" placeholder="e.g. chidi.drives" invalid={!!err("username")} onBlur={see("username")} onChange={(v) => set("username", v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30))} /></Fld>
+          <div className="mt-3 text-sm text-muted">Gender<Req /><ChoicePills label="Gender" options={GENDERS} value={f.gender} onChange={(v) => { set("gender", v); see("gender")(); }} /></div>
+        </Section>
+        <Section title="Contact">
+          <Fld label="Email address" req error={err("email")} hint="We send your account messages here."><input className="fld" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} /></Fld>
+          <div className="mt-3 text-sm text-muted"><label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label><PhoneField id="aph" value={f.phone} onChange={(v) => set("phone", v)} /></div>
+        </Section>
+        <Section title="Password">
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <Fld label="Password" req error={err("pw")}><PasswordInput auto="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(v) => set("pw", v)} /></Fld>
+            <Fld label="Confirm password" req error={err("pw2")}><PasswordInput auto="new-password" placeholder="Type it again" value={f.pw2} onChange={(v) => { set("pw2", v); see("pw2")(); }} /></Fld>
+          </div>
+          <PasswordRules pw={f.pw} pw2={f.pw2} />
+        </Section>
+        <label className={`mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-sm font-semibold ${f.adult ? "border-brand bg-tint" : "border-line bg-panel"}`}>
+          <input type="checkbox" checked={f.adult} onChange={(e) => set("adult", e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
+          <span>I confirm that I am at least 18 years old.</span>
+        </label>
+        <div className="mt-5">{ok ? <PendingButton className="w-full">Create account</PendingButton> : <button type="button" className="btn bs w-full" disabled>Create account</button>}</div>
+        {!ok && <p className="mt-2 text-center text-xs text-muted">Complete the required fields to create your account.</p>}
+        <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
       </form>
     </AuthFrame>
   );
 }
 
-/** Sign-in, one question at a time (email, then password). Signing in and Google sign-in need the authentication service. */
+/** Sign-in on one screen: email and password together, so password managers and keyboards work as people expect. Signing in and Google sign-in need the authentication service. */
 function Signin() {
-  const [i, setI] = useState(0);
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
-  const ok = i === 0 ? EMAIL.test(email) : pw.length > 0;
+  const [seen, setSeen] = useState(false);
+  const ok = EMAIL.test(email) && pw.length > 0;
   return (
     <AuthFrame deskHeading={false} eyebrow="WELCOME BACK" title="Sign in to Tòrkárà" sub="Sign in to follow your orders, use your wallet and find the right part."
       {...AUTH_ASIDE} back={{ href: "/", label: "Back to store" }}>
-      <form onSubmit={(e) => { e.preventDefault(); if (i === 0 && ok) setI(1); }}>
-        {i === 0 && <><Tabs signup={false} /><Google /></>}
-        <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{i === 0 ? "Welcome back. What is your email address?" : "What is your password?"}</h2>
-        <p className="mb-3 mt-2 text-muted">{i === 0 ? "Sign in to follow your orders, use your wallet and find the right part." : "Enter the password for your account."}</p>
-        {i === 0 ? (
-          <label className="mt-3 block text-sm text-muted">Email address<Req /><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        ) : (
-          <>
-            <label className="mt-3 block text-sm text-muted">Password<Req /><PasswordInput auto="current-password" value={pw} onChange={setPw} /></label>
-            <p className="mt-2 text-sm text-muted">Forgot it? <Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
-          </>
-        )}
-        <div className="mt-6 flex justify-between gap-3">
-          {i > 0 ? <button type="button" className="btn bl" onClick={() => setI(0)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-          {i === 0 ? <button type="submit" className="btn bs" disabled={!ok}>Continue</button> : <PendingButton>Sign in</PendingButton>}
-        </div>
-        {i === 0 && <p className="mt-4 text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>}
+      <form noValidate onSubmit={(e) => e.preventDefault()}>
+        <Tabs signup={false} />
+        <Google />
+        <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Welcome back</h2>
+        <p className="mb-2 mt-2 text-muted">Sign in to follow your orders, use your wallet and find the right part.</p>
+        <Fld label="Email address" req error={seen && !EMAIL.test(email) ? "Enter a valid email address." : ""}><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onBlur={() => setSeen(true)} onChange={(e) => setEmail(e.target.value)} /></Fld>
+        <Fld label="Password" req><PasswordInput auto="current-password" value={pw} onChange={setPw} /></Fld>
+        <p className="mt-2 text-right text-sm"><Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
+        <div className="mt-4">{ok ? <PendingButton className="w-full">Sign in</PendingButton> : <button type="button" className="btn bs w-full" disabled>Sign in</button>}</div>
+        <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
       </form>
     </AuthFrame>
   );

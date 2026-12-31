@@ -96,3 +96,6 @@ Until accounts exist the Master Dashboard opens as Full admin; pass the signed-i
 
 ## Full-screen loader
 Ported unchanged from the original design (`components/layout/Loader.tsx`, `lib/loader.ts`, CSS in `app/globals.css`). It shows on every full page load ("Checking your terms", then the page message) and for real operations through `runWithLoader(message, operation)`, which hides it on success and on failure and re-throws errors. Presets are in `LOADER_MESSAGES` (sign in/out, PIN, order, payment, application, products). It is not used for ordinary navigation (thin top bar only), and nothing is wired to PIN, order or payment buttons yet because they are disabled until the backend exists; wrap the real calls with `runWithLoader` when they are added.
+
+## Sign-up and sign-in forms
+Buyer sign-up is one page in three groups (About you, Contact, Password) with live completion in the hero, checks as fields are left, and a password checklist. Buyer and Seller Center sign-in are single screens (email and password together). Seller Center registration keeps all twelve questions, grouped into four steps (Your business, Owner and sign-in, What you sell, Verify and submit) with a step indicator. Shared pieces are in `components/auth/formkit.tsx`. Heroes, routes, fields and validation rules are unchanged; nothing submits without a backend.

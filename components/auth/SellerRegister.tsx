@@ -5,6 +5,7 @@ import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthFrame } from "./AuthFrame";
+import { Progress, Section } from "./formkit";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton, VerifiedTick } from "@/components/ui/primitives";
 import { COUNTRIES, flagOf } from "@/lib/content/countries";
@@ -25,6 +26,13 @@ const STEPS = [
   ["docs", "Upload your verification documents", "These are the documents for your business country. Files are checked by our verification team."],
   ["review", "Review and submit", "Check your answers before verification."],
 ] as const;
+/** The twelve questions are asked in four short groups; every question and its rules are unchanged. */
+const GROUPS = [
+  { title: "Your business", sub: "Tell us who you are and where you trade.", parts: ["type", "business", "storeuser", "country"] },
+  { title: "Owner and sign-in", sub: "Who owns the business, and how you will sign in to Seller Center.", parts: ["owner", "gender", "contact", "password"] },
+  { title: "What you sell", sub: "Help buyers find your store. You can change both later.", parts: ["cats", "ship"] },
+  { title: "Verify and submit", sub: "Upload your documents and check your answers before verification.", parts: ["docs", "review"] },
+] as const;
 const OWN: readonly [string, string, boolean][] = [
   ["id_front", "Photo of the ID (front)", false], ["id_back", "Photo of the ID (back, if it has one)", true], ["selfie", "Selfie for the identity check", false], ["addr", "Proof of address (utility bill or bank statement, not older than 3 months)", false],
 ];
@@ -44,16 +52,18 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
 /** Seller registration questionnaire. Answers stay on this page only; submitting and uploading need the seller-verification service. */
 export function SellerRegister() {
   const [i, setI] = useState(0);
+  const [seen, setSeen] = useState<Record<string, boolean>>({});
+  const see = (k: string) => () => setSeen((p) => ({ ...p, [k]: true }));
   const [f, setF] = useState<Form>(INIT);
   const [filter, setFilter] = useState("");
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const toggle = (k: "cats" | "shipTo", v: string) => setF((p) => ({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] }));
-  const [key, q, h] = STEPS[i]!;
+  const group = GROUPS[i]!;
   const kyb = KYB_REQUIREMENTS.find((k) => k[0] === f.country);
   const dist = f.type === "Distributor";
   const bizDocs = kyb ? kyb[2].filter((d) => (f.structure === "sole" ? d[2] !== 1 : d[2] !== 2)).map((d) => ({ id: d[0], label: d[1], opt: !!d[3] })) : [];
   if (kyb && dist) bizDocs.push({ id: "dist", label: DIST, opt: false });
-  const ok = ({
+  const ok: Record<string, boolean> = ({
     type: !!f.type,
     business: f.business.trim().length >= 1 && f.business.trim().length <= 30,
     country: !!f.country && !!f.currency,
@@ -64,8 +74,11 @@ export function SellerRegister() {
     password: f.pw.length >= 8 && f.pw === f.pw2,
     ship: !!f.ship,
     review: f.agree,
-  } as Record<string, boolean>)[key] ?? true;
-  const last = i === STEPS.length - 1;
+  } as Record<string, boolean>);
+  const groupOk = group.parts.every((k) => ok[k] ?? true);
+  const last = i === GROUPS.length - 1;
+  const info = (k: string) => STEPS.find((x) => x[0] === k)!;
+  const go = (n: number) => { setI(n); window.scrollTo({ top: 0 }); };
 
   const panel = (
     <div className="mt-2 rounded-2xl border border-brand/30 bg-tint p-4 text-sm" aria-live="polite">
@@ -122,9 +135,9 @@ export function SellerRegister() {
     storeuser: (
       <>
         <label className="mt-3 block text-sm text-muted">Store username<Req />
-          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
+          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onBlur={see("storeUser")} onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
         </label>
-        <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name.</p>
+        {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name.</p>}
       </>
     ),
     owner: (
@@ -142,7 +155,7 @@ export function SellerRegister() {
     ),
     contact: (
       <>
-        <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></label>
+        <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" autoComplete="email" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} />{seen.email && !/\S+@\S+\.\S+/.test(f.email) && <p className="ferr" role="alert">Enter a valid email address.</p>}</label>
         <div className="mt-3 text-sm text-muted"><label htmlFor="sph">Phone number<Req /></label><PhoneField key={f.country} id="sph" required defaultCountry={f.country || "Nigeria"} value={f.phone} onChange={(v) => set("phone", v)} /></div>
       </>
     ),
@@ -202,20 +215,35 @@ export function SellerRegister() {
     ),
   };
 
+  const Bar = <Progress n={i + 1} of={GROUPS.length} />;
   return (
-    <AuthFrame wide deskHeading={false} eyebrow="SELLER CENTER" title={`Question ${i + 1} of ${STEPS.length}`} sub="Open your Tòrkárà store in a few short steps."
+    <AuthFrame wide deskHeading={false} eyebrow="SELLER CENTER" title={group.title} sub="Open your Tòrkárà store in a few short steps."
       asideTitle="Open your Tòrkárà store." asideText="Answer a few short questions and we will get your store ready for verification." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "Exit" }}
       footLink={<Link href="/seller/login" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}
-      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Question {i + 1} of {STEPS.length}</p><div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div></div>}
-      headerExtra={<div className="mt-4 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>}>
-      <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{q}</h2>
-      <p className="mb-5 mt-2 text-muted">{h}</p>
-      {body[key]}
-      <div className="mt-6 flex justify-between gap-3">
-        {i > 0 ? <button type="button" className="btn bl" onClick={() => setI(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-        {last ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled={!ok} onClick={() => setI(i + 1)}>Continue</button>}
+      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Step {i + 1} of {GROUPS.length}</p><div className="mt-2">{Bar}</div></div>}
+      headerExtra={<div className="mt-4">{Bar}</div>}>
+      <ol className="mb-6 flex items-center gap-2" aria-label="Registration steps">
+        {GROUPS.map((g, n) => (
+          <li key={g.title} className={`flex items-center gap-2 ${n < GROUPS.length - 1 ? "flex-1" : ""}`}>
+            <button type="button" disabled={n >= i} onClick={() => go(n)} aria-current={n === i ? "step" : undefined} aria-label={`Step ${n + 1}: ${g.title}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ${n < i ? "bg-brand text-white" : n === i ? "border-2 border-brand bg-tint text-brand" : "border-2 border-line text-muted"}`}>
+              {n < i ? <Icon name="Check" size={16} /> : n + 1}
+            </button>
+            <span className={`whitespace-nowrap text-sm font-bold ${n === i ? "hidden text-ink sm:inline" : "hidden"}`}>{g.title}</span>
+            {n < GROUPS.length - 1 && <span className={`h-0.5 min-w-3 flex-1 rounded-full ${n < i ? "bg-brand" : "bg-line"}`} aria-hidden="true" />}
+          </li>
+        ))}
+      </ol>
+      <p className="font-display text-xs font-bold tracking-widest text-spark">STEP {i + 1} OF {GROUPS.length}</p>
+      <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{group.title}</h2>
+      <p className="mb-5 mt-2 text-muted">{group.sub}</p>
+      {group.parts.map((k) => { const [, q, h] = info(k); return <Section key={k} title={q} hint={h}>{body[k]}</Section>; })}
+      <div className="mt-8 flex items-center justify-between gap-3">
+        {i > 0 ? <button type="button" className="btn bl" onClick={() => go(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
+        {last ? (ok.review ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled>Submit for verification</button>) : <button type="button" className="btn bs" disabled={!groupOk} onClick={() => go(i + 1)}>Continue</button>}
       </div>
+      {!groupOk && <p className="mt-2 text-right text-xs text-muted">Complete the required fields to continue.</p>}
     </AuthFrame>
   );
 }
