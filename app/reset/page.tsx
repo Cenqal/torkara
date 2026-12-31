@@ -20,7 +20,7 @@ export default function ResetPage() {
           <Fld label="Email address" req><input className="fld" type="email" placeholder="you@example.com" autoComplete="email" required /></Fld>
         </Section>
         <div className="mt-6"><PendingButton className="w-full">Send reset code</PendingButton></div>
-        <p className="mt-4 text-center text-sm"><Link href="/signin" className="inline-flex min-h-[44px] items-center gap-1.5 font-extrabold text-brand"><Icon name="arrow-left" size={16} />Back to sign in</Link></p>
+        <Link href="/signin" className="btn bl mt-3 w-full"><Icon name="arrow-left" size={16} />Back to sign in</Link>
       </NoSubmitForm>
     </AuthFrame>
   );
