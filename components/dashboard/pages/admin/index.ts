@@ -11,7 +11,6 @@ export const adminPages: DashRegistry = {
   lookup: () => createElement(AdminLookup),
   users: () => createElement(L.AdminUsers),
   sellers: () => createElement(L.AdminSellers),
-  "official-store": () => createElement(L.OfficialStore),
   listings: () => createElement(L.AdminListings),
   orders: () => createElement(L.AdminOrders),
   delivery: () => createElement(L.AdminDelivery),

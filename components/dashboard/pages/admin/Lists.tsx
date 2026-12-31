@@ -198,21 +198,3 @@ export function AdminSettings() {
   );
 }
 
-export function OfficialStore() {
-  return (
-    <>
-      <DashTitle sub="The Tòrkárà store is used only to post advertisements. It does not sell or list products.">Tòrkárà store</DashTitle>
-      <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <Card title="Post an advertisement">
-          <Field label="Advert title" placeholder="e.g. Brake care week" required />
-          <AreaField label="Advert text" rows={3} />
-          <Field label="Link" placeholder="Where the advert opens" />
-          <SelectField label="Where it shows" options={["Homepage", "Search results", "Category pages"]} required />
-          <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Starts" type="date" /><Field label="Ends" type="date" /></div>
-          <div className="mt-4"><PendingButton>Post advertisement</PendingButton></div>
-        </Card>
-        <Card title="Tòrkárà advertisements"><EmptyBlock icon="store" title="No advertisements yet" /></Card>
-      </div>
-    </>
-  );
-}
