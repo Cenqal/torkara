@@ -139,9 +139,8 @@ export function EmptyState({ icon, title, text, cta, as: Tag = "h1" }: { icon: s
 }
 
 /* ---------- Trust marks ---------- */
-const TICK_FILL: Record<SellerKind, string> = { official: "#0B1B4D", distributor: "#E0A100", merchant: "#275EED", individual: "#275EED" };
+const TICK_FILL: Record<SellerKind, string> = { distributor: "#E0A100", merchant: "#275EED", individual: "#275EED" };
 const TICK_LABEL: Record<SellerKind, string> = {
-  official: "Official Tòrkárà store",
   distributor: "Verified distributor",
   merchant: "Verified merchant",
   individual: "Verified merchant",
@@ -197,7 +196,7 @@ export function ImageFrame({ src, alt, square = false }: { src?: string; alt: st
 
 /**
  * Profile picture. Individual accounts are always circular and fall back to their chosen character;
- * merchant, distributor and official stores are always square-rounded and fall back to initials.
+ * merchant and distributor stores are always square-rounded and fall back to initials.
  */
 export function Avatar({ name, kind, src, character, background, className }: { name: string; kind: SellerKind; src?: string; character?: number; background?: number | null; className?: string }) {
   const round = kind === "individual";

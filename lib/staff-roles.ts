@@ -22,7 +22,7 @@ const SECTIONS: Record<StaffRole, readonly string[] | "all"> = {
   moderator: ["", "lookup", "users", "sellers", "listings", "reports"],
 };
 
-export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "official-store.add" | "staff.assign";
+export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "staff.assign";
 
 const ACTIONS: Record<StaffRole, readonly StaffAction[] | "all"> = {
   admin: "all",

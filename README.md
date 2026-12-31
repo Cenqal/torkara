@@ -39,7 +39,7 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 ## Forms and validation
 - Required fields show a red asterisk (`components/ui/Req.tsx`, `.req`).
 - One validation style everywhere (`lib/validate.ts`, `.ferr`): red text under the field, red border, checked on leaving a field and on submit, cleared as the person corrects it. This is convenience only; the server must validate everything again.
-- Every product listing form (individual, merchant, distributor, admin official store) has a required Vehicle Type (Car, Bus, Truck, Trailer, Motorcycle, Tricycle) and an optional SKU.
+- Every product listing form (individual, merchant, distributor) has a required Vehicle Type (Car, Bus, Truck, Trailer, Motorcycle, Tricycle) and an optional SKU.
 - Flash Sales are per fixed-price product, 1 to 7 days, chosen by the seller.
 
 ## Notifications, loader and profile look
@@ -87,3 +87,5 @@ Until accounts exist the Master Dashboard opens as Full admin; pass the signed-i
 
 - **Account menu** (`components/layout/AccountMenu.tsx`): the header Account pill opens a menu when someone is signed in (name and account type, Tòrkárà Wallet, My dashboard, profile or storefront, Settings, Account security, Wishlist for individuals, Sign out). Today "signed in" is derived from the dashboard route, so it shows on the dashboards. Name, wallet balance and Sign out need the real session.
 - **One last step** (`/terms-review`, `components/auth/TermsGate.tsx`): after sign-in or sign-up and before any dashboard, the person reads the Terms of Use and Privacy Policy, ticks both boxes and presses Accept and continue. `lib/auth-flow.ts` holds `needsTermsReview`, `termsGateHref` and the rules for wiring it. Nothing redirects here yet because there is no sign-in. When authentication is added: the server must store the acceptance (documents, version, date, time) and return it with the session, the client redirects here while it is missing or out of date, and the server must refuse dashboard data until the current terms are accepted. Check that this step appears between sign-in/sign-up and the dashboard.
+
+- Tòrkárà does not list its own products. The admin "Official store" page, its sidebar item and the official-store seller type were removed; only individuals, merchants and distributors list products.
