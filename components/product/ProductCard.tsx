@@ -37,7 +37,7 @@ export function ProductCard({ product: p, sellerName }: { product: Product; sell
       </>
     );
   return (
-    <Link className="card" href={`/p/${p.id}`}>
+    <Link className="card" href={`/p/${p.id}`} data-tkload="Loading this item">
       <div className="relative border-b border-line">
         <ImageFrame src={p.imageUrls[0]} alt={p.name} />
         <ModeTag mode={p.mode} />

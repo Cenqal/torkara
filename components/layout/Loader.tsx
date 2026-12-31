@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { subscribeLoader, getLoader } from "@/lib/loader";
+import { usePathname } from "next/navigation";
+import { subscribeLoader, getLoader, hideLoader, startNavigationLoader } from "@/lib/loader";
 
 /**
  * The Tòrkárà full-screen loader, ported from the original design without changes to its look or timing:
@@ -15,8 +16,29 @@ export function TkLoader() {
   const [msg, setMsg] = useState("");
   const logo = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const path = usePathname();
   const open = !!st;
   const key = st?.id ?? 0;
+
+  // a product opened from a card: hide once the new page is showing (after at least half the loader duration)
+  useEffect(() => {
+    const s = getLoader();
+    if (!s?.nav) return;
+    const t = setTimeout(hideLoader, Math.max(0, s.at + s.ms * 0.5 - Date.now()));
+    return () => clearTimeout(t);
+  }, [path]);
+
+  // important actions marked in the page with data-tkload="message" (for example a product card)
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[data-tkload]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || new URL(a.href, location.href).pathname === location.pathname) return;
+      startNavigationLoader(a.dataset.tkload || "Loading");
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   // keep the element until the 200 ms fade-out has finished
   useEffect(() => {

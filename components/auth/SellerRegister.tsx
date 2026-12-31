@@ -5,7 +5,7 @@ import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthFrame } from "./AuthFrame";
-import { AvailabilityNote, Progress, Section } from "./formkit";
+import { AtInput, AvailabilityNote, Progress, Section } from "./formkit";
 import { useAvailability } from "@/lib/availability";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton, VerifiedTick } from "@/components/ui/primitives";
@@ -112,7 +112,7 @@ export function SellerRegister() {
     ),
     business: (
       <>
-        <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
+        <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} placeholder="e.g. Kenny Autos" value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
         <AvailabilityNote state={bnState} label={`“${f.business.trim()}”`} />
       </>
     ),
@@ -137,7 +137,7 @@ export function SellerRegister() {
     storeuser: (
       <>
         <label className="mt-3 block text-sm text-muted">Store username<Req />
-          <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onBlur={see("storeUser")} onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
+          <AtInput value={f.storeUser} placeholder="e.g. kennyautos" invalid={seen.storeUser && !USERNAME.test(f.storeUser)} onBlur={see("storeUser")} onChange={(v) => set("storeUser", clean(v))} />
         </label>
         {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : null}
         <AvailabilityNote state={suState} label={`@${f.storeUser}`} />
@@ -146,8 +146,8 @@ export function SellerRegister() {
     owner: (
       <>
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
-          <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
+          <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" placeholder="e.g. Kehinde" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
+          <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" placeholder="e.g. Adeyemi" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
         </div>
       </>
     ),
@@ -158,7 +158,7 @@ export function SellerRegister() {
     ),
     contact: (
       <>
-        <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" autoComplete="email" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} />{seen.email && !/\S+@\S+\.\S+/.test(f.email) && <p className="ferr" role="alert">Enter a valid email address.</p>}</label>
+        <label className="mt-3 block text-sm text-muted">Business email<Req /><input className="fld" type="email" autoComplete="email" placeholder="you@kennyautos.com" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} />{seen.email && !/\S+@\S+\.\S+/.test(f.email) && <p className="ferr" role="alert">Enter a valid email address.</p>}</label>
         <div className="mt-3 text-sm text-muted"><label htmlFor="sph">Phone number<Req /></label><PhoneField key={f.country} id="sph" required defaultCountry={f.country || "Nigeria"} value={f.phone} onChange={(v) => set("phone", v)} /></div>
       </>
     ),

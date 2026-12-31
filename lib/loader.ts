@@ -7,7 +7,7 @@
  * It never reports success itself. `runWithLoader` shows the loader, waits for the real operation and hides it in a
  * `finally`, so it disappears on success and on failure; errors are re-thrown to the caller to show.
  */
-export interface LoaderState { id: number; ms: number; steps: string[] }
+export interface LoaderState { id: number; ms: number; steps: string[]; at: number; nav?: boolean }
 
 let state: LoaderState | null = null;
 let seq = 0;
@@ -34,9 +34,9 @@ export const LOADER_MESSAGES = {
   products: "Loading products",
 } as const;
 
-export function showLoader(steps: string[], ms = loaderMs()) {
+export function showLoader(steps: string[], ms = loaderMs(), nav = false) {
   if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
-  state = { id: ++seq, ms, steps };
+  state = { id: ++seq, ms, steps, at: Date.now(), nav };
   emit();
 }
 export function hideLoader() { if (state) { state = null; emit(); } }
@@ -55,6 +55,15 @@ export function firstLoad(pageMessage: string) {
 export async function runWithLoader<T>(message: string, operation: () => Promise<T>, where?: string): Promise<T> {
   showLoader(where ? [message, where] : [message]);
   try { return await operation(); } finally { hideLoader(); }
+}
+
+/**
+ * Opening a product: the loader shows from the click until the product page has opened (TkLoader hides it when the
+ * address changes). A safety timeout hides it if the page never opens, so it cannot get stuck.
+ */
+export function startNavigationLoader(message: string) {
+  showLoader([message], loaderMs(), true);
+  hideTimer = setTimeout(() => { hideTimer = null; hideLoader(); }, 10000);
 }
 
 /** The page message the original shows for a path, e.g. "Loading checkout". */
