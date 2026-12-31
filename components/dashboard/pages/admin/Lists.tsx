@@ -201,23 +201,17 @@ export function AdminSettings() {
 export function OfficialStore() {
   return (
     <>
-      <DashTitle sub="Products sold directly by Tòrkárà. They go live at once and show on the Tòrkárà store profile, in search and on the homepage.">Official store</DashTitle>
+      <DashTitle sub="The Tòrkárà store is used only to post advertisements. It does not sell or list products.">Tòrkárà store</DashTitle>
       <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <Card title="Add a product">
-          <Field label="Product title" placeholder="e.g. Front brake pad set" required />
-          <Field label="Part number" placeholder="Manufacturer part number" />
-          <SkuField />
-          <div className="grid gap-x-4 sm:grid-cols-2">
-            <SelectField label="System category" options={SYSTEMS} required />
-            <VehicleTypeField />
-          </div>
-          <Field label="Fits vehicles" placeholder="e.g. Toyota Corolla 2014–19; Honda Accord 2008–12" />
-          <SelectField label="Condition" options={["New", "Tokunbo (Used)"]} />
-          <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Price" type="number" placeholder="0" required /><Field label="Stock" type="number" placeholder="0" required /></div>
-          <AreaField label="Description" rows={4} />
-          <div className="mt-4"><PendingButton>Add to Tòrkárà store</PendingButton></div>
+        <Card title="Post an advertisement">
+          <Field label="Advert title" placeholder="e.g. Brake care week" required />
+          <AreaField label="Advert text" rows={3} />
+          <Field label="Link" placeholder="Where the advert opens" />
+          <SelectField label="Where it shows" options={["Homepage", "Search results", "Category pages"]} required />
+          <div className="grid gap-x-4 sm:grid-cols-2"><Field label="Starts" type="date" /><Field label="Ends" type="date" /></div>
+          <div className="mt-4"><PendingButton>Post advertisement</PendingButton></div>
         </Card>
-        <Card title="Tòrkárà store products"><EmptyBlock icon="store" title="No products yet" /></Card>
+        <Card title="Tòrkárà advertisements"><EmptyBlock icon="store" title="No advertisements yet" /></Card>
       </div>
     </>
   );
