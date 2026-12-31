@@ -28,7 +28,7 @@ function sections(role: DashRole): Sec[] {
     s("payments", "Payments and payouts", "wallet", "0 of 2 accounts · PIN not set"),
     s("notifications", "Notifications", "bell", "Choose what you hear about"),
     s("security", "Security", "shield", "Two-step is off"),
-    ...(seller ? [] : [s("apps", "Connected apps", "link", "Google and extensions")]),
+    s("apps", "Connected apps", "link", "Google and extensions"),
     s("legal", "Terms and consent", "badge-check", "The terms for this account"),
   ];
 }
