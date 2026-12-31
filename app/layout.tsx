@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ProfileProvider } from "@/components/profile/ProfileContext";
 import { SplashLoader } from "@/components/layout/SplashLoader";
+import { TkLoader } from "@/components/layout/Loader";
 import { NavProgress } from "@/components/layout/NavProgress";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import "./globals.css";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ToastProvider><ProfileProvider>
           <SplashLoader />
+          <TkLoader />
           <NavProgress />
           {children}
           <CookieBanner />
