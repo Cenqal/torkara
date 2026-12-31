@@ -106,12 +106,12 @@ function Signin() {
       <form noValidate onSubmit={(e) => e.preventDefault()}>
         <Tabs signup={false} />
         <Google />
-        <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Welcome back</h2>
-        <p className="mb-2 mt-2 text-muted">Sign in to follow your orders, use your wallet and find the right part.</p>
-        <Fld label="Email address" req error={seen && !EMAIL.test(email) ? "Enter a valid email address." : ""}><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onBlur={() => setSeen(true)} onChange={(e) => setEmail(e.target.value)} /></Fld>
-        <Fld label="Password" req><PasswordInput auto="current-password" value={pw} onChange={setPw} /></Fld>
-        <p className="mt-2 text-right text-sm"><Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
-        <div className="mt-4">{ok ? <PendingButton className="w-full">Sign in</PendingButton> : <button type="button" className="btn bs w-full" disabled>Sign in</button>}</div>
+        <Section title="Your account">
+          <Fld label="Email address" req error={seen && !EMAIL.test(email) ? "Enter a valid email address." : ""}><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onBlur={() => setSeen(true)} onChange={(e) => setEmail(e.target.value)} /></Fld>
+          <Fld label="Password" req><PasswordInput auto="current-password" value={pw} onChange={setPw} /></Fld>
+          <p className="mt-2 text-right text-sm"><Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
+        </Section>
+        <div className="mt-6">{ok ? <PendingButton className="w-full">Sign in</PendingButton> : <button type="button" className="btn bs w-full" disabled>Sign in</button>}</div>
         <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
       </form>
     </AuthFrame>
