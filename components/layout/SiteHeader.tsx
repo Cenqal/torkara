@@ -158,7 +158,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
               <b className="font-display text-lg">Welcome to Tòrkárà</b>
               <p className="mt-1 text-sm" style={{ color: "#C9D4F5" }}>Sign in to track orders, make offers and message sellers.</p>
               <div className="mt-3 flex gap-2">
-                <Link href="/login" onClick={close} className="btn bs sm flex-1">Sign in</Link>
+                <Link href="/signin" onClick={close} className="btn bs sm flex-1">Sign in</Link>
                 <Link href="/signup" onClick={close} className="btn sm flex-1" style={{ background: "rgba(255,255,255,.14)", color: "#fff" }}>Sign up</Link>
               </div>
             </div>

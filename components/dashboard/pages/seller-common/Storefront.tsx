@@ -59,9 +59,9 @@ function LinkSec() {
         </div>
       </div>
       <label className="mt-5 block text-sm text-muted">Store username
-        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none focus-visible:!outline-none text-[15px]" maxLength={30} autoComplete="off" spellCheck={false} /></span>
+        <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none focus-visible:!outline-none text-[15px]" maxLength={30} readOnly aria-readonly="true" placeholder="Set when you register" /></span>
+        <span className="mt-1 block text-xs text-muted">Your store username is set when you register and cannot be changed.</span>
       </label>
-      <PendingButton className="mt-3">Save store username</PendingButton>
     </>
   );
 }

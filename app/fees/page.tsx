@@ -58,7 +58,7 @@ export default function FeesPage() {
           <p className="mt-3 text-lg">No hidden platform charges. One clear commission, taken automatically. No mandatory advertising payments.</p>
           <p className="mt-2">Just a marketplace built to help your business grow.</p>
           <p className="mt-5 font-display text-xl font-extrabold">Your store. Your sales. Your earnings.</p>
-          <div className="mt-6"><LinkButton href="/seller/register" className="go">Start sign-up</LinkButton></div>
+          <div className="mt-6"><LinkButton href="/seller/signup" className="go">Start sign-up</LinkButton></div>
         </section>
       </div>
     </SiteShell>

@@ -3,13 +3,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { AuthFrame } from "./AuthFrame";
+import { Section } from "./formkit";
 import { LEGAL, LEGAL_UPDATED } from "@/lib/content/legal";
 import { safeDashboardPath } from "@/lib/auth-flow";
 
 const STEPS = [
   { id: "age", q: "Are you at least 18 years old?", h: "You must be 18 or older to use Tòrkárà." },
-  { id: "terms", q: "Do you accept the Terms of Use?", h: "Tap Read to open them, then accept to continue." },
-  { id: "privacy", q: "Do you accept the Privacy Policy?", h: "This is how we look after your data." },
+  { id: "terms", q: "Do you accept the Terms of Use?", h: "" },
+  { id: "privacy", q: "Do you accept the Privacy Policy?", h: "" },
 ] as const;
 
 const BAR = (n: number, of: number) => <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${(n / of) * 100}%` }} /></div>;
@@ -28,17 +29,18 @@ export function TermsGate() {
   const d = step.id === "age" ? undefined : LEGAL[step.id];
   const last = i === STEPS.length - 1;
   const n = STEPS.length;
-  const go = (k: number) => { setI(i + k); window.scrollTo({ top: 0 }); };
+  const go = (k: number) => { setI(i + k); window.scrollTo({ top: 0 }); document.querySelector("main")?.parentElement?.scrollTo({ top: 0 }); };
   return (
-    <AuthFrame fixedHero deskHeading={false} eyebrow="ONE LAST STEP" title={`Question ${i + 1} of ${n}`} sub="Review the marketplace terms before you continue."
+    <AuthFrame deskHeading={false} eyebrow="ONE LAST STEP" title={`Question ${i + 1} of ${n}`} sub="Review the marketplace terms before you continue."
       asideTitle="One last step before you shop." asideText="Our terms and privacy policy explain how the marketplace works and how we look after your data." pills={["Tòrkárà Shield", "Across Africa"]}
       asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Question {i + 1} of {n}</p>{BAR(i + 1, n)}</div>}
       headerExtra={<div className="mt-4">{BAR(i + 1, n)}</div>}
       back={{ href: "/", label: "Home" }}>
       <form onSubmit={(e) => { e.preventDefault(); if (!ok[step.id]) return; if (last) router.push(next); else go(1); }}>
-        <p className="font-display text-xs font-bold tracking-widest text-spark">ONE LAST STEP</p>
+        <p className="font-display text-xs font-bold tracking-widest text-spark">ONE LAST STEP · {i + 1} OF {n}</p>
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{step.q}</h2>
-        <p className="mb-3 mt-2 text-muted">{step.h}</p>
+        {step.h ? <p className="mb-5 mt-2 text-muted">{step.h}</p> : <div className="mb-5" />}
+        <Section title={step.id === "age" ? "Your confirmation" : "Document"}>
         {d && (
           <details key={step.id} className="group overflow-hidden rounded-2xl border border-line bg-panel">
             <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition hover:bg-tint">
@@ -59,17 +61,17 @@ export function TermsGate() {
             </div>
           </details>
         )}
-        <label className={`mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-sm font-semibold transition ${ok[step.id] ? "border-brand bg-tint" : "border-line bg-panel"}`}>
+        <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-sm font-semibold transition ${ok[step.id] ? "border-brand bg-tint" : "border-line bg-panel"}`}>
           <input type="checkbox" checked={!!ok[step.id]} onChange={(e) => setOk({ ...ok, [step.id]: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
           <span>{step.id === "age" ? "I confirm that I am at least 18 years old." : `I have read and accept the ${d?.[0] ?? "document"}.`}</span>
         </label>
-        <div className="mt-4 flex justify-between gap-3">
+        </Section>
+        <div className="mt-6 flex items-center justify-between gap-3">
           {i > 0 ? <button type="button" className="btn bl" onClick={() => go(-1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
           <button type="submit" className="btn bs" disabled={!ok[step.id]}>{last ? "Accept and continue" : "Continue"}</button>
         </div>
         {/* Ends the session once accounts exist. */}
-        <button type="button" className="mt-3 text-sm font-bold text-brand">Sign out</button>
-        <p className="mt-2 text-xs text-muted">Your confirmation and acceptance will be saved with the date, time and version of each document.</p>
+        <button type="button" className="mt-4 text-sm font-bold text-brand">Sign out</button>
       </form>
     </AuthFrame>
   );

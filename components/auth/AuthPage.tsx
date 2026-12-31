@@ -6,7 +6,8 @@ import { AuthFrame } from "@/components/auth/AuthFrame";
 import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
 import { PhoneField } from "@/components/ui/PhoneField";
-import { AtInput, ChoicePills, Fld, PasswordRules, Progress, Section } from "@/components/auth/formkit";
+import { AtInput, AvailabilityNote, ChoicePills, Fld, PasswordRules, Progress, Section, SigninPassword } from "@/components/auth/formkit";
+import { useAvailability } from "@/lib/availability";
 
 function Google({ divider = "or use email" }: { divider?: string }) {
   return (
@@ -29,7 +30,7 @@ function Tabs({ signup }: { signup: boolean }) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-2">
       <Link href="/signup" className={`btn ${signup ? "bb" : "bl"}`}>Sign up</Link>
-      <Link href="/login" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
+      <Link href="/signin" className={`btn ${!signup ? "bb" : "bl"}`}>Sign in</Link>
     </div>
   );
 }
@@ -43,12 +44,13 @@ function Signup() {
   const [f, setF] = useState({ first: "", last: "", email: "", gender: "", username: "", phone: "", pw: "", pw2: "" });
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
+  const unState = useAvailability("username", f.username, USERNAME.test(f.username));
   const see = (k: string) => () => setSeen((p) => ({ ...p, [k]: true }));
   const bad: Record<string, string> = {
     first: f.first.trim() ? "" : "Enter your first name.",
     last: f.last.trim() ? "" : "Enter your last name.",
     email: EMAIL.test(f.email) ? "" : "Enter a valid email address.",
-    username: USERNAME.test(f.username) ? "" : "Use 3 to 30 letters, numbers, dots or underscores.",
+    username: !USERNAME.test(f.username) ? "Use 3 to 30 letters, numbers, dots or underscores." : unState === "taken" ? "That username is already taken." : "",
     gender: f.gender ? "" : "Choose one option.",
     pw: f.pw.length >= 8 ? "" : "Your password must be at least 8 characters.",
     pw2: f.pw2 && f.pw === f.pw2 ? "" : "The passwords do not match.",
@@ -72,11 +74,11 @@ function Signup() {
             <Fld label="First name" req error={err("first")}><input className="fld" autoComplete="given-name" placeholder="First name" value={f.first} onBlur={see("first")} onChange={(e) => set("first", e.target.value)} /></Fld>
             <Fld label="Last name" req error={err("last")}><input className="fld" autoComplete="family-name" placeholder="Last name" value={f.last} onBlur={see("last")} onChange={(e) => set("last", e.target.value)} /></Fld>
           </div>
-          <Fld label="Username" req error={err("username")} hint="Other people on Tòrkárà see this name. You can change it later."><AtInput value={f.username} auto="username" placeholder="e.g. chidi.drives" invalid={!!err("username")} onBlur={see("username")} onChange={(v) => set("username", v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30))} /></Fld>
+          <Fld label="Username" req error={err("username")} hint="Other people on Tòrkárà see this name. Choose carefully: it cannot be changed later."><AtInput value={f.username} auto="username" placeholder="e.g. chidi.drives" invalid={!!err("username")} onBlur={see("username")} onChange={(v) => set("username", v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30))} /><AvailabilityNote state={unState} label={`@${f.username}`} /></Fld>
           <div className="mt-3 text-sm text-muted">Gender<Req /><ChoicePills label="Gender" options={GENDERS} value={f.gender} onChange={(v) => { set("gender", v); see("gender")(); }} /></div>
         </Section>
         <Section title="Contact">
-          <Fld label="Email address" req error={err("email")} hint="We send your account messages here."><input className="fld" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} /></Fld>
+          <Fld label="Email address" req error={err("email")}><input className="fld" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onBlur={see("email")} onChange={(e) => set("email", e.target.value)} /></Fld>
           <div className="mt-3 text-sm text-muted"><label htmlFor="aph">Phone number <span className="text-xs">(optional)</span></label><PhoneField id="aph" value={f.phone} onChange={(v) => set("phone", v)} /></div>
         </Section>
         <Section title="Password">
@@ -87,7 +89,6 @@ function Signup() {
           <PasswordRules pw={f.pw} pw2={f.pw2} />
         </Section>
         <div className="mt-6">{ok ? <PendingButton className="w-full">Create account</PendingButton> : <button type="button" className="btn bs w-full" disabled>Create account</button>}</div>
-        {!ok && <p className="mt-2 text-center text-xs text-muted">Complete the required fields to create your account.</p>}
         <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
       </form>
     </AuthFrame>
@@ -108,8 +109,7 @@ function Signin() {
         <Google />
         <Section title="Your account">
           <Fld label="Email address" req error={seen && !EMAIL.test(email) ? "Enter a valid email address." : ""}><input className="fld" type="email" autoComplete="username" placeholder="you@example.com" value={email} onBlur={() => setSeen(true)} onChange={(e) => setEmail(e.target.value)} /></Fld>
-          <Fld label="Password" req><PasswordInput auto="current-password" value={pw} onChange={setPw} /></Fld>
-          <p className="mt-2 text-right text-sm"><Link href="/reset" className="font-extrabold text-brand">Reset password</Link></p>
+          <SigninPassword value={pw} onChange={setPw} />
         </Section>
         <div className="mt-6">{ok ? <PendingButton className="w-full">Sign in</PendingButton> : <button type="button" className="btn bs w-full" disabled>Sign in</button>}</div>
         <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
@@ -119,6 +119,6 @@ function Signin() {
 }
 
 /** Sign-in / sign-up screen. Answers stay on the page; submitting needs the authentication service. */
-export function AuthPage({ mode }: { mode: "login" | "signup" }) {
+export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
   return mode === "signup" ? <Signup /> : <Signin />;
 }

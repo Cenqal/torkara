@@ -1,7 +1,10 @@
 "use client";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { PasswordInput } from "@/components/ui/PasswordField";
 import { Icon } from "@/components/ui/Icon";
 import { Req } from "@/components/ui/Req";
+import type { Availability } from "@/lib/availability";
 
 /** Small building blocks shared by the buyer and seller sign-up forms, so both read as one family. */
 
@@ -69,3 +72,25 @@ export function PasswordRules({ pw, pw2 }: { pw: string; pw2: string }) {
 export const Progress = ({ n, of }: { n: number; of: number }) => (
   <div className="h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark transition-[width] duration-300" style={{ width: `${(n / of) * 100}%` }} /></div>
 );
+
+/** Result of the live availability check: shown only when the check has an answer. */
+export function AvailabilityNote({ state, label }: { state: Availability; label: string }) {
+  if (state === "idle") return null;
+  if (state === "checking") return <p className="mt-1 text-xs font-bold text-muted" role="status">Checking if {label} is available…</p>;
+  return state === "available"
+    ? <p className="mt-1 flex items-center gap-1 text-xs font-bold text-[#1B7F4B]" role="status"><Icon name="Check" size={13} />{label} is available</p>
+    : <p className="ferr" role="alert">{label} is already taken. Try another.</p>;
+}
+
+/** Sign-in password field with "Reset password" on the label line, above the field. */
+export function SigninPassword({ value, onChange }: { value?: string; onChange?: (v: string) => void }) {
+  return (
+    <div className="mt-3">
+      <div className="flex items-baseline justify-between gap-3 text-sm text-muted">
+        <label htmlFor="signin-pw">Password<Req /></label>
+        <Link href="/reset" className="font-extrabold text-brand">Reset password</Link>
+      </div>
+      <PasswordInput id="signin-pw" auto="current-password" value={value} onChange={onChange} />
+    </div>
+  );
+}

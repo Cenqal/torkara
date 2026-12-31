@@ -42,8 +42,8 @@ export default function SellerCenterPage() {
                 <li key={c} className="flex items-center gap-2"><span className="text-brand"><Icon name="check" size={16} /></span>{c}</li>
               ))}
             </ul>
-            <Link href="/seller/register" className="btn bs go w-full">Start sign-up</Link>
-            <p className="mt-3 text-center text-sm text-muted">Already selling? <Link href="/seller/login" className="font-extrabold text-brand">Sign in to Seller Center</Link></p>
+            <Link href="/seller/signup" className="btn bs go w-full">Start sign-up</Link>
+            <p className="mt-3 text-center text-sm text-muted">Already selling? <Link href="/seller/signin" className="font-extrabold text-brand">Sign in to Seller Center</Link></p>
           </div>
         </section>
         <section className="grid gap-5 md:grid-cols-3">

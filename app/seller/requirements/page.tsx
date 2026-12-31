@@ -40,7 +40,7 @@ export default function RequirementsPage() {
           ))}
         </div>
         <p className="text-sm text-muted">Requirements can change and we may ask for more information. Distributors also provide an import or wholesale licence, or authorised-dealer or supplier agreements.</p>
-        <LinkButton href="/seller/register">Start sign-up</LinkButton>
+        <LinkButton href="/seller/signup">Start sign-up</LinkButton>
       </div>
     </SiteShell>
   );

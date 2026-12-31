@@ -58,7 +58,7 @@ export const FOOTER_COLUMNS: Record<string, ReadonlyArray<readonly [label: strin
   ],
   [
    "Sign up",
-   "/seller/register"
+   "/seller/signup"
   ],
   [
    "Spotlight",

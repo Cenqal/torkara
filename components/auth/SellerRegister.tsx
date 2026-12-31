@@ -5,7 +5,8 @@ import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthFrame } from "./AuthFrame";
-import { Progress, Section } from "./formkit";
+import { AvailabilityNote, Progress, Section } from "./formkit";
+import { useAvailability } from "@/lib/availability";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton, VerifiedTick } from "@/components/ui/primitives";
 import { COUNTRIES, flagOf } from "@/lib/content/countries";
@@ -58,6 +59,8 @@ export function SellerRegister() {
   const [filter, setFilter] = useState("");
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const toggle = (k: "cats" | "shipTo", v: string) => setF((p) => ({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] }));
+  const suState = useAvailability("store-username", f.storeUser, USERNAME.test(f.storeUser));
+  const bnState = useAvailability("business-name", f.business.trim(), f.business.trim().length >= 1 && f.business.trim().length <= 30);
   const group = GROUPS[i]!;
   const kyb = KYB_REQUIREMENTS.find((k) => k[0] === f.country);
   const dist = f.type === "Distributor";
@@ -65,9 +68,9 @@ export function SellerRegister() {
   if (kyb && dist) bizDocs.push({ id: "dist", label: DIST, opt: false });
   const ok: Record<string, boolean> = ({
     type: !!f.type,
-    business: f.business.trim().length >= 1 && f.business.trim().length <= 30,
+    business: f.business.trim().length >= 1 && f.business.trim().length <= 30 && bnState !== "taken",
     country: !!f.country && !!f.currency,
-    storeuser: USERNAME.test(f.storeUser),
+    storeuser: USERNAME.test(f.storeUser) && suState !== "taken",
     owner: f.ownerFirst.trim().length > 0 && f.ownerLast.trim().length > 0,
     gender: !!f.ownerGender,
     contact: !!f.phone && /\S+@\S+\.\S+/.test(f.email),
@@ -78,7 +81,7 @@ export function SellerRegister() {
   const groupOk = group.parts.every((k) => ok[k] ?? true);
   const last = i === GROUPS.length - 1;
   const info = (k: string) => STEPS.find((x) => x[0] === k)!;
-  const go = (n: number) => { setI(n); window.scrollTo({ top: 0 }); };
+  const go = (n: number) => { setI(n); window.scrollTo({ top: 0 }); document.querySelector("main")?.parentElement?.scrollTo({ top: 0 }); };
 
   const panel = (
     <div className="mt-2 rounded-2xl border border-brand/30 bg-tint p-4 text-sm" aria-live="polite">
@@ -112,6 +115,7 @@ export function SellerRegister() {
       <>
         <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
         <p className="mt-1 text-xs text-muted">Up to 30 characters. Buyers see your full name on your store page, so keep it short and clear.</p>
+        <AvailabilityNote state={bnState} label={`“${f.business.trim()}”`} />
       </>
     ),
     country: (
@@ -137,7 +141,8 @@ export function SellerRegister() {
         <label className="mt-3 block text-sm text-muted">Store username<Req />
           <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onBlur={see("storeUser")} onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
         </label>
-        {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name.</p>}
+        {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name. Choose carefully: it cannot be changed later.</p>}
+        <AvailabilityNote state={suState} label={`@${f.storeUser}`} />
       </>
     ),
     owner: (
@@ -220,7 +225,7 @@ export function SellerRegister() {
     <AuthFrame wide deskHeading={false} eyebrow="SELLER CENTER" title={group.title} sub="Open your Tòrkárà store in a few short steps."
       asideTitle="Open your Tòrkárà store." asideText="Answer a few short questions and we will get your store ready for verification." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "Exit" }}
-      footLink={<Link href="/seller/login" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}
+      footLink={<Link href="/seller/signin" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}
       asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Step {i + 1} of {GROUPS.length}</p><div className="mt-2">{Bar}</div></div>}
       headerExtra={<div className="mt-4">{Bar}</div>}>
       <ol className="mb-6 flex items-center gap-2" aria-label="Registration steps">
@@ -243,7 +248,6 @@ export function SellerRegister() {
         {i > 0 ? <button type="button" className="btn bl" onClick={() => go(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
         {last ? (ok.review ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled>Submit for verification</button>) : <button type="button" className="btn bs" disabled={!groupOk} onClick={() => go(i + 1)}>Continue</button>}
       </div>
-      {!groupOk && <p className="mt-2 text-right text-xs text-muted">Complete the required fields to continue.</p>}
     </AuthFrame>
   );
 }

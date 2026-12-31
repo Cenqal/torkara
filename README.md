@@ -21,7 +21,7 @@ Index at `/dashboard` lets you open any of them.
 
 > **Dashboards are open for review.** They render without a session. Before connecting a backend, remove this by
 > adding server-side authentication and role checks in `app/dashboard/[role]/[[...tab]]/page.tsx`
-> (and hide `/dashboard` and `/staff` from the public). Never rely on client-side role checks.
+> (and hide `/dashboard` and `/staff/signin` from the public). Never rely on client-side role checks.
 
 Detail pages that need a record (an order, a case, a seller, a user, a buyer profile) show their "not found" state
 because there are no records yet.
@@ -101,3 +101,8 @@ Ported unchanged from the original design (`components/layout/Loader.tsx`, `lib/
 Buyer sign-up is one page in three groups (About you, Contact, Password) with live completion in the hero, checks as fields are left, and a password checklist. Buyer and Seller Center sign-in are single screens (email and password together). Seller Center registration keeps all twelve questions, grouped into four steps (Your business, Owner and sign-in, What you sell, Verify and submit) with a step indicator. Shared pieces are in `components/auth/formkit.tsx`. Heroes, routes, fields and validation rules are unchanged; nothing submits without a backend.
 
 - Age confirmation ("I confirm that I am at least 18 years old") is asked once, as the first question of the One last step screen (`/terms-review`), for every account including Google sign-ups. The backend must store it with the date, time and version, and refuse dashboard data until it and both documents are accepted.
+
+## Sign-in and sign-up routes and names
+Routes are `/signup`, `/signin`, `/seller/signup`, `/seller/signin`, `/staff/signin` and `/reset`. The old `/login`, `/seller/login`, `/seller/register` and `/staff` paths were removed and are not redirected. On large screens the hero of every auth page (including reset password, terms review and staff sign in) is fixed to the window and only the form column scrolls.
+
+Usernames (buyer username and store username) cannot be changed once chosen; they are read-only in Settings. `lib/availability.ts` is where the live check goes: sign-up asks it as soon as a valid username, store username or business name is typed, shows "available" or "taken" only when the server answers, and blocks Continue when it says taken. Until the server exists it returns no answer and shows nothing. The backend must also enforce uniqueness on submit, case-insensitively.
