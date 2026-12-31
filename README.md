@@ -91,3 +91,5 @@ Until accounts exist the Master Dashboard opens as Full admin; pass the signed-i
 - The Tòrkárà store profile exists only to post announcements (admin Announcements page, sent from the Tòrkárà account to every inbox). It never lists or sells products, so there is no product form in the Master dashboard.
 
 - Content controls in the Master dashboard: Advertising > Campaigns (stop or remove any campaign), Advertising > Advertisers (block an account from advertising), and a "Profile content" card on Users and Merchants and distributors (remove bio, photo or banner with a reason). All are disabled placeholders; the backend must enforce them, log them in the audit log and notify the owner. Admin and Moderator roles can use profile moderation.
+
+- Master dashboard > Tòrkárà store edits the official storefront (logo, banner colour, link, bio, About). It is only the identity announcements are posted from; admin role only for now.

@@ -1,5 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
+import { StorefrontSettings } from "../seller-common/Storefront";
 import { formatMoney } from "@/lib/format";
 import { COUNTRIES } from "@/lib/content/countries";
 import { SYSTEMS } from "@/lib/content/categories";
@@ -172,6 +174,16 @@ export function AdminReports() {
       </FilterTabs>
       <h2 className="mb-2 mt-8 font-display text-xl font-extrabold">Help article feedback</h2>
       <Card><DataTable columns={["Article", "Helpful", "Not helpful"]} empty={{ title: "No feedback yet" }} /></Card>
+    </>
+  );
+}
+
+/** The official Tòrkárà storefront. It only posts announcements; it never lists products. */
+export function TorkaraStore() {
+  return (
+    <>
+      <DashTitle sub="The official Tòrkárà store profile that announcements are posted from. It does not list or sell products." actions={<Link className="btn bl sm" href={dashHref("admin", "announcements")}>Post an announcement</Link>}>Tòrkárà store</DashTitle>
+      <Card><StorefrontSettings /></Card>
     </>
   );
 }

@@ -9,6 +9,7 @@ import { AdminPromotions } from "./Promotions";
 export const adminPages: DashRegistry = {
   "": () => createElement(AdminOverview),
   lookup: () => createElement(AdminLookup),
+  "torkara-store": () => createElement(L.TorkaraStore),
   users: () => createElement(L.AdminUsers),
   sellers: () => createElement(L.AdminSellers),
   listings: () => createElement(L.AdminListings),
