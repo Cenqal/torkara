@@ -102,7 +102,6 @@ export function SellerRegister() {
   const body: Record<string, React.ReactNode> = {
     type: (
       <>
-        <p className="mb-3 text-sm font-bold">Choose one<Req /></p>
         {(["Merchant", "Distributor"] as const).map((t) => (
           <button key={t} type="button" aria-pressed={f.type === t} onClick={() => set("type", t)} className={`pn mb-3 flex w-full items-center gap-4 text-left ${f.type === t ? "!border-[3px] !border-brand" : ""}`}>
             <VerifiedTick kind={t === "Merchant" ? "merchant" : "distributor"} size={28} />
@@ -114,7 +113,6 @@ export function SellerRegister() {
     business: (
       <>
         <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
-        <p className="mt-1 text-xs text-muted">Up to 30 characters. Buyers see your full name on your store page, so keep it short and clear.</p>
         <AvailabilityNote state={bnState} label={`“${f.business.trim()}”`} />
       </>
     ),
@@ -141,7 +139,7 @@ export function SellerRegister() {
         <label className="mt-3 block text-sm text-muted">Store username<Req />
           <span className="mt-1 flex items-center rounded-xl border-2 border-line bg-panel focus-within:border-brand"><span className="pl-3 font-bold text-muted">@</span><input className="min-w-0 flex-1 bg-transparent p-3 !outline-none focus:!outline-none" value={f.storeUser} maxLength={30} spellCheck={false} autoComplete="off" onBlur={see("storeUser")} onChange={(e) => set("storeUser", clean(e.target.value))} /></span>
         </label>
-        {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : <p className="mt-1 text-xs text-muted">3 to 30 characters. Your store link uses this name. Choose carefully: it cannot be changed later.</p>}
+        {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : null}
         <AvailabilityNote state={suState} label={`@${f.storeUser}`} />
       </>
     ),
@@ -173,7 +171,6 @@ export function SellerRegister() {
     ),
     cats: (
       <>
-        <p className="mb-3 text-sm text-muted">Optional. You can skip this step.</p>
         <div className="flex flex-wrap gap-2">{SYSTEMS.map((c) => <Chip key={c} on={f.cats.includes(c)} onClick={() => toggle("cats", c)}>{c}</Chip>)}</div>
       </>
     ),
@@ -193,7 +190,6 @@ export function SellerRegister() {
     ),
     ship: (
       <>
-        <p className="mb-3 text-sm font-bold">Choose one<Req /></p>
         <div className="flex flex-wrap gap-2">{["My country only", "Selected countries", "All supported countries"].map((s) => <Chip key={s} on={f.ship === s} onClick={() => set("ship", s)}>{s}</Chip>)}</div>
         {f.ship === "Selected countries" && (
           <div className="mt-4">
@@ -242,8 +238,8 @@ export function SellerRegister() {
       </ol>
       <p className="font-display text-xs font-bold tracking-widest text-spark">STEP {i + 1} OF {GROUPS.length}</p>
       <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{group.title}</h2>
-      <p className="mb-5 mt-2 text-muted">{group.sub}</p>
-      {group.parts.map((k) => { const [, q, h] = info(k); return <Section key={k} title={q} hint={h}>{body[k]}</Section>; })}
+      <div className="mb-5" />
+      {group.parts.map((k) => { const [, q] = info(k); return <Section key={k} title={q}>{body[k]}</Section>; })}
       <div className="mt-8 flex items-center justify-between gap-3">
         {i > 0 ? <button type="button" className="btn bl" onClick={() => go(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
         {last ? (ok.review ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled>Submit for verification</button>) : <button type="button" className="btn bs" disabled={!groupOk} onClick={() => go(i + 1)}>Continue</button>}
