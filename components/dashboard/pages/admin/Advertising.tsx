@@ -9,7 +9,7 @@ const KINDS = ["Banner", "Sponsored search", "Product promotion", "Featured stor
 function Campaigns() {
   return (
     <FilterTabs label="Campaign status" tabs={CAMP.map((t) => [t, t] as const)}>
-      {() => <Card><p className="py-6 text-center text-sm text-muted">No campaigns here.</p></Card>}
+      {() => <Card><DataTable columns={["Advertiser", "Ad", "Where it shows", "Dates", "Status", ""]} min={640} empty={{ title: "No campaigns here.", text: "Each running or waiting campaign can be stopped or removed from its row." }} /></Card>}
     </FilterTabs>
   );
 }

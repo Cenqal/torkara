@@ -22,13 +22,13 @@ const SECTIONS: Record<StaffRole, readonly string[] | "all"> = {
   moderator: ["", "lookup", "users", "sellers", "listings", "reports"],
 };
 
-export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "staff.assign";
+export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "profile.moderate" | "staff.assign";
 
 const ACTIONS: Record<StaffRole, readonly StaffAction[] | "all"> = {
   admin: "all",
   support: ["announcement.post"],
   finance: ["dispute.decide", "vat.save", "export.csv"],
-  moderator: ["seller.decide", "listing.decide", "user.restore"],
+  moderator: ["seller.decide", "listing.decide", "user.restore", "profile.moderate"],
 };
 
 export const canOpenSection = (r: StaffRole, slug: string) => { const s = SECTIONS[r]; return s === "all" || s.includes(slug); };

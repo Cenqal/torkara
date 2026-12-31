@@ -38,15 +38,33 @@ export const AdminUsers = () => (
   <>
     <DashTitle sub="Every account on the platform">Users</DashTitle>
     <AdminList search="Search by name, email or phone" tabs={["All", "Buyers", "Sellers", "Staff"]} columns={["Account", "Name", "Type", "Status", ""]} empty={{ icon: "users", title: "No accounts yet", }} />
+    <ProfileModeration who="profile" />
     <Gate action="staff.assign"><div className="mt-5"><StaffRoles /></div></Gate>
     <div className="mt-5"><Card title="Account closure requests"><p className="text-sm text-muted">No open requests.</p></Card></div>
   </>
 );
 
+/** Remove inappropriate profile content. Staff pick an account and the part to remove; the backend records who did it and why. */
+function ProfileModeration({ who }: { who: string }) {
+  return (
+    <Gate action="profile.moderate">
+      <div className="mt-5">
+        <Card title="Profile content">
+          <p className="text-sm text-muted">Remove a bio, photo or banner that breaks the rules. The rest of the {who} stays as it is, and the owner is told why.</p>
+          <Field label="Account" placeholder="Username or store link" />
+          <Field label="Reason" placeholder="Shown to the owner" />
+          <div className="mt-3 flex flex-wrap gap-2"><PendingButton small>Remove bio</PendingButton><PendingButton small>Remove photo</PendingButton><PendingButton small>Remove banner</PendingButton></div>
+        </Card>
+      </div>
+    </Gate>
+  );
+}
+
 export const AdminSellers = () => (
   <>
     <DashTitle sub="Review applications, documents and store status">Merchants and distributors</DashTitle>
     <AdminList search="Search stores" tabs={["All", "Pending verification", "Suspended"]} empty={{ title: "No stores match.", }} />
+    <ProfileModeration who="store" />
   </>
 );
 
