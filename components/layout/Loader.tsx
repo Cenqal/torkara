@@ -11,14 +11,20 @@ import { subscribeLoader, getLoader, hideLoader, startNavigationLoader } from "@
  */
 export function TkLoader() {
   const st = useSyncExternalStore(subscribeLoader, getLoader, () => null);
-  const [on, setOn] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [msg, setMsg] = useState("");
+  // The loader belongs to the page's first paint: it is in the server-rendered HTML, already visible, so the page is
+  // never seen before it. `booting` stays true until hydration has finished and lib/loader.ts has taken over
+  // (SplashLoader calls firstLoad as soon as the app is interactive). Client-side navigation never sets it again.
+  const [booting, setBooting] = useState(true);
+  const [on, setOn] = useState(true);
+  const [mounted, setMounted] = useState(true);
+  const [msg, setMsg] = useState("Checking your terms, please wait a moment");
   const logo = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const path = usePathname();
-  const open = !!st;
-  const key = st?.id ?? 0;
+  const open = !!st || booting;
+  const key = st?.id ?? 1;
+
+  useEffect(() => { if (st) setBooting(false); }, [st]);
 
   // a product opened from a card: hide once the new page is showing (after at least half the loader duration)
   useEffect(() => {

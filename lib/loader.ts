@@ -70,8 +70,10 @@ export function startNavigationLoader(message: string) {
 export function pageMessage(path: string): string {
   const p = path.split("/").filter(Boolean), a = p[0] ?? "";
   if (a === "") return "Loading the home page";
-  if (a === "login" || a === "signup") return "Loading sign in";
-  if (a === "seller") return p[1] === "login" ? "Loading Seller Center sign in" : p[1] === "register" ? "Loading seller sign-up" : p[1] === "requirements" ? "Loading seller requirements" : "Loading Seller Center";
+  if (a === "signin") return "Loading sign in";
+  if (a === "signup") return "Loading sign up";
+  if (a === "terms-review") return "Loading your terms review";
+  if (a === "seller") return p[1] === "signin" ? "Loading Seller Center sign in" : p[1] === "signup" ? "Loading seller sign-up" : p[1] === "requirements" ? "Loading seller requirements" : "Loading Seller Center";
   if (a === "reset") return "Loading password reset";
   if (a === "search") return "Loading All Parts";
   if (a === "categories") return "Loading all categories";

@@ -5,7 +5,7 @@ import { Req } from "@/components/ui/Req";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthFrame } from "./AuthFrame";
-import { AtInput, AvailabilityNote, Progress, Section } from "./formkit";
+import { AtInput, AvailabilityNote, Section } from "./formkit";
 import { useAvailability } from "@/lib/availability";
 import { Icon } from "@/components/ui/Icon";
 import { PendingButton, VerifiedTick } from "@/components/ui/primitives";
@@ -216,14 +216,11 @@ export function SellerRegister() {
     ),
   };
 
-  const Bar = <Progress n={i + 1} of={GROUPS.length} />;
   return (
     <AuthFrame wide deskHeading={false} eyebrow="SELLER CENTER" title={group.title} sub="Open your Tòrkárà store in a few short steps."
       asideTitle="Open your Tòrkárà store." asideText="Answer a few short questions and we will get your store ready for verification." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "Exit" }}
-      footLink={<Link href="/seller/signin" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}
-      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">Step {i + 1} of {GROUPS.length}</p><div className="mt-2">{Bar}</div></div>}
-      headerExtra={<div className="mt-4">{Bar}</div>}>
+      footLink={<Link href="/seller/signin" className="ml-auto text-sm font-bold text-white underline">Already selling? Sign in</Link>}>
       <ol className="mb-6 flex items-center gap-2" aria-label="Registration steps">
         {GROUPS.map((g, n) => (
           <li key={g.title} className={`flex items-center gap-2 ${n < GROUPS.length - 1 ? "flex-1" : ""}`}>

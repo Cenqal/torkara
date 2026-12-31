@@ -44,9 +44,8 @@ except the cookie-consent choice. Authorisation, roles, payments and rate limits
 
 ## Notifications, loader and profile look
 - One toast component (`components/ui/Toast.tsx`), styled like the original design: navy pill for success and info, orange pill for errors and warnings, one short line, tap to dismiss, 2.8 seconds (4 for errors). `useToast().success/error/warning/info(text)` or `notify(kind, text)` outside React.
-- The loader shows on the first load of each visit (`components/layout/SplashLoader.tsx`) and for slow routes (`app/loading.tsx`).
+- The loader shows on the first load of each visit (`components/layout/Loader.tsx`, `SplashLoader.tsx`).
 - Merchant and distributor store profile settings are in Settings → Storefront (no longer a sidebar item).
-- The Tòrkárà loader from the original design is `app/loading.tsx` (`components/layout/Loader.tsx`), shown while a route is being prepared.
 - An individual's chosen character and background show on the header account button and the dashboard sidebar. Until accounts exist this is remembered in the browser only (`components/profile/ProfileContext.tsx`). Merchants and distributors show their uploaded store logo (`logoUrl` on `DashShell`) once a backend supplies it.
 - Review access: the footer no longer links to dashboards. Open them by URL: `/dashboard/buyer`, `/dashboard/merchant`, `/dashboard/distributor`, `/dashboard/admin`, and the sign-in step at `/terms-review`. These open without a session only for review; the backend must require sign-in.
 
@@ -95,7 +94,7 @@ Until accounts exist the Master Dashboard opens as Full admin; pass the signed-i
 - Master dashboard > Tòrkárà store edits the official storefront (logo, banner colour, link, bio, About). It is only the identity announcements are posted from; admin role only for now.
 
 ## Full-screen loader
-Ported unchanged from the original design (`components/layout/Loader.tsx`, `lib/loader.ts`, CSS in `app/globals.css`). It shows on every full page load ("Checking your terms", then the page message) and for real operations through `runWithLoader(message, operation)`, which hides it on success and on failure and re-throws errors. Presets are in `LOADER_MESSAGES` (sign in/out, PIN, order, payment, application, products). It is not used for ordinary navigation (thin top bar only), and nothing is wired to PIN, order or payment buttons yet because they are disabled until the backend exists; wrap the real calls with `runWithLoader` when they are added.
+Ported unchanged from the original design (`components/layout/Loader.tsx`, `lib/loader.ts`, CSS in `app/globals.css`). It is part of the server-rendered HTML (already visible in the first paint, so the page is never seen before it) and stays until the app has hydrated and the load timer ends; on every full page load ("Checking your terms", then the page message) and for real operations through `runWithLoader(message, operation)`, which hides it on success and on failure and re-throws errors. Presets are in `LOADER_MESSAGES` (sign in/out, PIN, order, payment, application, products). It is not used for ordinary navigation (thin top bar only), and nothing is wired to PIN, order or payment buttons yet because they are disabled until the backend exists; wrap the real calls with `runWithLoader` when they are added.
 
 ## Sign-up and sign-in forms
 Buyer sign-up is one page in three groups (About you, Contact, Password) with live completion in the hero, checks as fields are left, and a password checklist. Buyer and Seller Center sign-in are single screens (email and password together). Seller Center registration keeps all twelve questions, grouped into four steps (Your business, Owner and sign-in, What you sell, Verify and submit) with a step indicator. Shared pieces are in `components/auth/formkit.tsx`. Heroes, routes, fields and validation rules are unchanged; nothing submits without a backend.
@@ -103,6 +102,7 @@ Buyer sign-up is one page in three groups (About you, Contact, Password) with li
 - Age confirmation ("I confirm that I am at least 18 years old") is asked once, as the first question of the One last step screen (`/terms-review`), for every account including Google sign-ups. The backend must store it with the date, time and version, and refuse dashboard data until it and both documents are accepted.
 
 ## Sign-in and sign-up routes and names
+The terms review (`/terms-review`) is one form: 18+ confirmation, Terms of Use and Privacy Policy together; Continue needs all three. Auth heroes show no progress indicators.
 Routes are `/signup`, `/signin`, `/seller/signup`, `/seller/signin`, `/staff/signin` and `/reset`. The old `/login`, `/seller/login`, `/seller/register` and `/staff` paths were removed and are not redirected. On large screens the hero of every auth page (including reset password, terms review and staff sign in) is fixed to the window and only the form column scrolls.
 
 Usernames (buyer username and store username) cannot be changed once chosen; they are read-only in Settings. `lib/availability.ts` is where the live check goes: sign-up asks it as soon as a valid username, store username or business name is typed, shows "available" or "taken" only when the server answers, and blocks Continue when it says taken. Until the server exists it returns no answer and shows nothing. The backend must also enforce uniqueness on submit, case-insensitively.

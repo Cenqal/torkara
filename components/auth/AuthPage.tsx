@@ -6,7 +6,7 @@ import { AuthFrame } from "@/components/auth/AuthFrame";
 import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
 import { PhoneField } from "@/components/ui/PhoneField";
-import { AtInput, AvailabilityNote, ChoicePills, Fld, PasswordRules, Progress, Section, SigninPassword } from "@/components/auth/formkit";
+import { AtInput, AvailabilityNote, ChoicePills, Fld, PasswordRules, Section, SigninPassword } from "@/components/auth/formkit";
 import { useAvailability } from "@/lib/availability";
 
 function Google({ divider = "or use email" }: { divider?: string }) {
@@ -63,8 +63,6 @@ function Signup() {
   return (
     <AuthFrame deskHeading={false} eyebrow="JOIN TÒRKÁRÀ" title="Create your account" sub="It takes about a minute."
       {...AUTH_ASIDE}
-      asideExtra={<div className="mt-8 max-w-sm"><p className="text-sm font-bold">{done} of {total} done</p><div className="mt-2"><Progress n={done} of={total} /></div></div>}
-      headerExtra={<div className="mt-4"><Progress n={done} of={total} /></div>}
       back={{ href: "/", label: "Back to store" }}>
       <form noValidate onSubmit={(e) => e.preventDefault()}>
         <Tabs signup />
