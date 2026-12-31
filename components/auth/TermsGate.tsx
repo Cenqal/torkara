@@ -73,11 +73,12 @@ export function TermsGate() {
           <Check checked={age} onChange={setAge}>I confirm that I am at least 18 years old.</Check>
           <Check checked={legal} onChange={setLegal}>I have read and accept the Terms of Use and Privacy Policy.</Check>
         </Section>
-        <div className="mt-8 flex items-center justify-end">
-          <button type="submit" className="btn bs" disabled={!all}>Accept and continue</button>
+        <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
+          <button type="submit" className="btn bs w-full lg:w-auto" disabled={!all}>Accept and continue</button>
         </div>
         {/* Ends the session once accounts exist. */}
-        <button type="button" className="mt-4 text-sm font-bold text-brand">Sign out</button>
+        <button type="button" className="btn bl mt-3 w-full lg:hidden">Sign out</button>
+        <button type="button" className="mt-4 hidden text-sm font-bold text-brand lg:block">Sign out</button>
       </form>
     </AuthFrame>
   );

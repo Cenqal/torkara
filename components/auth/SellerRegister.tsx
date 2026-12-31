@@ -237,9 +237,9 @@ export function SellerRegister() {
       <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{group.title}</h2>
       <div className="mb-5" />
       {group.parts.map((k) => { const [, q] = info(k); return <Section key={k} title={q}>{["type", "cats", "ship", "review"].includes(k) ? <div className="mt-4">{body[k]}</div> : body[k]}</Section>; })}
-      <div className="mt-8 flex items-center justify-between gap-3">
-        {i > 0 ? <button type="button" className="btn bl" onClick={() => go(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
-        {last ? (ok.review ? <PendingButton>Submit for verification</PendingButton> : <button type="button" className="btn bs" disabled>Submit for verification</button>) : <button type="button" className="btn bs" disabled={!groupOk} onClick={() => go(i + 1)}>Continue</button>}
+      <div className="mt-8 flex flex-col-reverse gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {i > 0 ? <button type="button" className="btn bl w-full lg:w-auto" onClick={() => go(i - 1)}><Icon name="arrow-left" size={16} />Back</button> : <span className="hidden lg:block" />}
+        {last ? (ok.review ? <PendingButton className="w-full lg:w-auto">Submit for verification</PendingButton> : <button type="button" className="btn bs w-full lg:w-auto" disabled>Submit for verification</button>) : <button type="button" className="btn bs w-full lg:w-auto" disabled={!groupOk} onClick={() => go(i + 1)}>Continue</button>}
       </div>
     </AuthFrame>
   );
