@@ -2,7 +2,7 @@
  * Domain types for the Tòrkárà frontend.
  * These describe the shape the real backend will return; nothing in the app creates records on its own.
  */
-export type SellerKind = "individual" | "merchant" | "distributor";
+export type SellerKind = "individual" | "merchant" | "distributor" | "official";
 export type ListingMode = "fixed" | "offer" | "bulk";
 export type Condition = "New" | "Tokunbo (Used)";
 

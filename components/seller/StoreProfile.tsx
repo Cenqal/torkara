@@ -5,7 +5,7 @@ import { Avatar, PendingButton, VerifiedTick } from "@/components/ui/primitives"
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { GhostProductCard } from "@/components/product/ProductCard";
 
-const KIND_LABEL = { merchant: "Merchant", distributor: "Distributor", individual: "Individual seller" } as const;
+const KIND_LABEL = { official: "Official store", merchant: "Merchant", distributor: "Distributor", individual: "Individual seller" } as const;
 
 /** Store profile. `seller` is null until a store exists: banner, logo, info and product areas stay in place, empty. */
 export function StoreProfile({ seller: s, products, reviews }: { seller: Seller | null; products: Product[]; reviews: Review[] }) {

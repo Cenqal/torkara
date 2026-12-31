@@ -3,7 +3,7 @@ import type { Seller } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar, PendingButton, VerifiedTick } from "@/components/ui/primitives";
 
-const KIND_LABEL = { merchant: "Merchant", distributor: "Distributor", individual: "Individual seller" } as const;
+const KIND_LABEL = { official: "Official store", merchant: "Merchant", distributor: "Distributor", individual: "Individual seller" } as const;
 
 export function SellerCard({ seller: s, productCount = 0 }: { seller: Seller; productCount?: number }) {
   return (
