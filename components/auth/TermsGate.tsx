@@ -8,9 +8,9 @@ import { LEGAL, LEGAL_UPDATED } from "@/lib/content/legal";
 import { safeDashboardPath } from "@/lib/auth-flow";
 
 type Doc = "terms" | "privacy";
-const DOCS: { id: Doc; title: string; icon: "book" | "lock"; label: string }[] = [
-  { id: "terms", title: "Terms of Use", icon: "book", label: "I have read and accept the Terms of Use." },
-  { id: "privacy", title: "Privacy Policy", icon: "lock", label: "I have read and accept the Privacy Policy." },
+const DOCS: { id: Doc; title: string; icon: "book" | "lock" }[] = [
+  { id: "terms", title: "Terms of Use", icon: "book" },
+  { id: "privacy", title: "Privacy Policy", icon: "lock" },
 ];
 
 function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: string }) {
@@ -31,8 +31,8 @@ export function TermsGate() {
   const router = useRouter();
   const next = safeDashboardPath(useSearchParams().get("next"));
   const [age, setAge] = useState(false);
-  const [ok, setOk] = useState<Record<Doc, boolean>>({ terms: false, privacy: false });
-  const all = age && ok.terms && ok.privacy;
+  const [legal, setLegal] = useState(false);
+  const all = age && legal;
   return (
     <AuthFrame deskHeading={false} eyebrow="ONE LAST STEP" title="Review and accept" sub="Review the marketplace terms before you continue."
       asideTitle="One last step before you shop." asideText="Our terms and privacy policy explain how the marketplace works and how we look after your data." pills={["Tòrkárà Shield", "Across Africa"]}
@@ -41,36 +41,38 @@ export function TermsGate() {
         <p className="font-display text-xs font-bold tracking-widest text-spark">ONE LAST STEP</p>
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">Review and accept</h2>
         <div className="mb-5" />
-        <Section title="Your age">
-          <Check checked={age} onChange={setAge}>I confirm that I am at least 18 years old.</Check>
+        <Section title="Documents">
+          <div className="mt-4 space-y-3">
+            {DOCS.map((x) => {
+              const d = LEGAL[x.id];
+              if (!d) return null;
+              return (
+                <details key={x.id} className="group overflow-hidden rounded-2xl border border-line bg-panel">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition hover:bg-tint">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-brand"><Icon name={x.icon} size={20} /></span>
+                    <span className="min-w-0 flex-1"><b className="block text-[15px]">{d[0]}</b><span className="block text-xs text-muted">Updated {LEGAL_UPDATED}</span></span>
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold text-brand">Read<span className="transition group-open:rotate-180"><Icon name="chevron-down" size={16} /></span></span>
+                  </summary>
+                  <div className="max-h-[34vh] overflow-y-auto border-t border-line px-4 py-3 text-sm" tabIndex={0} aria-label={`${d[0]} text`}>
+                    <p className="mb-2">{d[1]}</p>
+                    {d[2].map((sec, k) => (
+                      <div key={sec[0]}>
+                        <h3 className="mt-3 font-display font-extrabold">{k + 1}. {sec[0]}</h3>
+                        <ol className="mt-1 space-y-2">
+                          {sec[2].map((t, j) => <li key={j} className="flex gap-2"><span className="w-9 shrink-0 font-bold text-muted">{k + 1}.{j + 1}</span><span>{t}</span></li>)}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
         </Section>
-        {DOCS.map((x) => {
-          const d = LEGAL[x.id];
-          if (!d) return null;
-          return (
-            <Section key={x.id} title={x.title}>
-              <details className="group mt-4 overflow-hidden rounded-2xl border border-line bg-panel">
-                <summary className="flex cursor-pointer list-none items-center gap-3 p-3 transition hover:bg-tint">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-tint text-brand"><Icon name={x.icon} size={20} /></span>
-                  <span className="min-w-0 flex-1"><b className="block text-[15px]">{d[0]}</b><span className="block text-xs text-muted">Updated {LEGAL_UPDATED}</span></span>
-                  <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold text-brand">Read<span className="transition group-open:rotate-180"><Icon name="chevron-down" size={16} /></span></span>
-                </summary>
-                <div className="max-h-[34vh] overflow-y-auto border-t border-line px-4 py-3 text-sm" tabIndex={0} aria-label={`${d[0]} text`}>
-                  <p className="mb-2">{d[1]}</p>
-                  {d[2].map((sec, k) => (
-                    <div key={sec[0]}>
-                      <h3 className="mt-3 font-display font-extrabold">{k + 1}. {sec[0]}</h3>
-                      <ol className="mt-1 space-y-2">
-                        {sec[2].map((t, j) => <li key={j} className="flex gap-2"><span className="w-9 shrink-0 font-bold text-muted">{k + 1}.{j + 1}</span><span>{t}</span></li>)}
-                      </ol>
-                    </div>
-                  ))}
-                </div>
-              </details>
-              <Check checked={ok[x.id]} onChange={(v) => setOk({ ...ok, [x.id]: v })}>{x.label}</Check>
-            </Section>
-          );
-        })}
+        <Section title="Your confirmation">
+          <Check checked={age} onChange={setAge}>I confirm that I am at least 18 years old.</Check>
+          <Check checked={legal} onChange={setLegal}>I have read and accept the Terms of Use and Privacy Policy.</Check>
+        </Section>
         <div className="mt-8 flex items-center justify-end">
           <button type="submit" className="btn bs" disabled={!all}>Accept and continue</button>
         </div>
