@@ -3,7 +3,6 @@ import { AuthFrame } from "@/components/auth/AuthFrame";
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
 import { Fld, Section } from "@/components/auth/formkit";
 import { PendingButton } from "@/components/ui/primitives";
-import { Icon } from "@/components/ui/Icon";
 
 export const metadata = { title: "Reset your password | Tòrkárà" };
 
@@ -20,7 +19,7 @@ export default function ResetPage() {
           <Fld label="Email address" req><input className="fld" type="email" placeholder="you@example.com" autoComplete="email" required /></Fld>
         </Section>
         <div className="mt-6"><PendingButton className="w-full">Send reset code</PendingButton></div>
-        <Link href="/signin" className="btn bl mt-3 w-full"><Icon name="arrow-left" size={16} />Back to sign in</Link>
+        <Link href="/signin" className="btn bl mt-3 w-full">Back to sign in</Link>
       </NoSubmitForm>
     </AuthFrame>
   );
