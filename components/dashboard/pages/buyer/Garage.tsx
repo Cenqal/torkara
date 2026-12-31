@@ -12,7 +12,7 @@ export function Garage() {
             <h2 className="font-display font-bold">Fault codes</h2>
             <p className="my-1 text-sm text-muted">Enter a code from your scanner to see parts that usually fix it.</p>
             <div className="flex gap-2">
-              <input className="fld !mt-0 flex-1" maxLength={5} placeholder="e.g. P0300" aria-label="Fault code" />
+              <input className="fld !mt-0 flex-1" maxLength={5} placeholder="P0300" aria-label="Fault code" />
               <PendingButton>Check</PendingButton>
             </div>
           </Card>
@@ -20,7 +20,7 @@ export function Garage() {
         <div className="min-w-0 space-y-5">
           <Card title="Add a vehicle">
             <VehicleSelect />
-            <Field label="VIN or frame number" placeholder="17 characters, e.g. JTDBR32E720012345" />
+            <Field label="VIN or frame number" placeholder="17 characters, such as JTDBR32E720012345" />
             <PendingButton className="mt-4">Save vehicle</PendingButton>
           </Card>
           <Card title="Service reminders">

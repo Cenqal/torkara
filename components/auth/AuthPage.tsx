@@ -74,7 +74,7 @@ function Signup() {
             <Fld label="First name" req error={err("first")}><input className="fld" autoComplete="given-name" placeholder="First name" value={f.first} onBlur={see("first")} onChange={(e) => set("first", e.target.value)} /></Fld>
             <Fld label="Last name" req error={err("last")}><input className="fld" autoComplete="family-name" placeholder="Last name" value={f.last} onBlur={see("last")} onChange={(e) => set("last", e.target.value)} /></Fld>
           </div>
-          <Fld label="Username" req error={err("username")}><AtInput value={f.username} auto="username" placeholder="e.g. chidi.drives" invalid={!!err("username")} onBlur={see("username")} onChange={(v) => set("username", v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30))} /><AvailabilityNote state={unState} label={`@${f.username}`} /></Fld>
+          <Fld label="Username" req error={err("username")}><AtInput value={f.username} auto="username" placeholder="chidi.drives" invalid={!!err("username")} onBlur={see("username")} onChange={(v) => set("username", v.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30))} /><AvailabilityNote state={unState} label={`@${f.username}`} /></Fld>
           <div className="mt-3 text-sm text-muted">Gender<Req /><ChoicePills label="Gender" options={GENDERS} value={f.gender} onChange={(v) => { set("gender", v); see("gender")(); }} /></div>
         </Section>
         <Section title="Contact">

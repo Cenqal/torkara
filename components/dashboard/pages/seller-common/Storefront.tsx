@@ -70,7 +70,7 @@ function About() {
   const [about, setAbout] = useState("");
   return (
     <>
-      <label className="mt-3 block text-sm font-bold">Bio<textarea className="fld !mt-1 font-normal" rows={2} maxLength={120} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="e.g. Specialists in brake systems and components." /></label>
+      <label className="mt-3 block text-sm font-bold">Bio<textarea className="fld !mt-1 font-normal" rows={2} maxLength={120} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Specialists in brake systems and components." /></label>
       <p className="mt-1 text-right text-xs text-muted">{bio.length}/120</p>
       <label className="mt-3 block text-sm font-bold">About<textarea className="fld !mt-1 font-normal" rows={6} maxLength={600} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="Tell buyers who you are, what you stock, how long you have traded and how you look after customers." /></label>
       <p className="mt-1 text-right text-xs text-muted">{about.length}/600</p>

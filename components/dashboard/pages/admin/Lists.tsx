@@ -75,7 +75,7 @@ export function AdminListings() {
     <>
       <DashTitle sub="Review individual listings. Remove and restore any product.">Listings</DashTitle>
       <Gate action="listing.decide"><Card className="mb-4">
-        <Field label="Reason (required to reject or remove; sent to the seller)" placeholder="e.g. Photos do not show the part clearly" />
+        <Field label="Reason (required to reject or remove; sent to the seller)" placeholder="Photos do not show the part clearly" />
       </Card></Gate>
       <SearchBox placeholder="Search listings" />
       <FilterTabs label="Status" tabs={[["All", "All"], ["Pending review", "Individual listings to review"], ["Live", "Live"], ["Removed", "Removed"]]}>
@@ -194,7 +194,7 @@ export function AdminAnnouncements() {
       <DashTitle sub="Posted from the official Tòrkárà account to every buyer, merchant and distributor inbox. People can read them but cannot reply.">Announcements</DashTitle>
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card title="New announcement">
-          <Field label="Title" placeholder="e.g. New: track your orders" />
+          <Field label="Title" placeholder="New: track your orders" />
           <AreaField label="Message" rows={5} placeholder="Write the announcement people will read in their inbox" />
           <Gate action="announcement.post"><div className="mt-4"><PendingButton className="w-full">Post to all inboxes</PendingButton></div></Gate>
           <p className="mt-2 text-xs text-muted">Posted from the Tòrkárà account. It appears at the top of every inbox and cannot be replied to.</p>

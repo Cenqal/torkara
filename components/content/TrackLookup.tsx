@@ -28,7 +28,7 @@ export function TrackLookup({ initial = "" }: { initial?: string }) {
             <label htmlFor="tkq" className="block font-display font-bold">Order number</label>
             <div className="relative mt-3">
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand"><Icon name="package" size={18} /></span>
-              <input id="tkq" className="fld !mt-0 !pl-11 font-bold" autoComplete="off" placeholder="e.g. TKR-ORD-2026-000001" value={q} onChange={(e) => setQ(e.target.value)} aria-invalid={!!err} aria-describedby={err ? "tkq-err" : undefined} />
+              <input id="tkq" className="fld !mt-0 !pl-11 font-bold" autoComplete="off" placeholder="TKR-ORD-2026-000001" value={q} onChange={(e) => setQ(e.target.value)} aria-invalid={!!err} aria-describedby={err ? "tkq-err" : undefined} />
             </div>
             <FieldError id="tkq-err">{err}</FieldError>
             <button type="submit" className="btn bs mt-3 w-full">Track Order</button>

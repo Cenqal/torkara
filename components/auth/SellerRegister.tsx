@@ -112,7 +112,7 @@ export function SellerRegister() {
     ),
     business: (
       <>
-        <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} placeholder="e.g. Kenny Autos" value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
+        <label className="mt-3 block text-sm text-muted">Business name<Req /><input className="fld" maxLength={30} placeholder="Kenny Autos" value={f.business} onChange={(e) => set("business", e.target.value)} /></label>
         <AvailabilityNote state={bnState} label={`“${f.business.trim()}”`} />
       </>
     ),
@@ -137,7 +137,7 @@ export function SellerRegister() {
     storeuser: (
       <>
         <label className="mt-3 block text-sm text-muted">Store username<Req />
-          <AtInput value={f.storeUser} placeholder="e.g. kennyautos" invalid={seen.storeUser && !USERNAME.test(f.storeUser)} onBlur={see("storeUser")} onChange={(v) => set("storeUser", clean(v))} />
+          <AtInput value={f.storeUser} placeholder="kennyautos" invalid={seen.storeUser && !USERNAME.test(f.storeUser)} onBlur={see("storeUser")} onChange={(v) => set("storeUser", clean(v))} />
         </label>
         {seen.storeUser && !USERNAME.test(f.storeUser) ? <p className="ferr" role="alert">Use 3 to 30 letters, numbers, dots or underscores.</p> : null}
         <AvailabilityNote state={suState} label={`@${f.storeUser}`} />
@@ -146,8 +146,8 @@ export function SellerRegister() {
     owner: (
       <>
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" placeholder="e.g. Kehinde" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
-          <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" placeholder="e.g. Adeyemi" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
+          <label className="mt-3 block text-sm text-muted">Owner’s first name<Req /><input className="fld" autoComplete="given-name" placeholder="Kehinde" value={f.ownerFirst} onChange={(e) => set("ownerFirst", e.target.value)} /></label>
+          <label className="mt-3 block text-sm text-muted">Owner’s last name<Req /><input className="fld" autoComplete="family-name" placeholder="Adeyemi" value={f.ownerLast} onChange={(e) => set("ownerLast", e.target.value)} /></label>
         </div>
       </>
     ),

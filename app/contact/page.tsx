@@ -21,7 +21,7 @@ export default function ContactPage() {
           <label className="block text-sm text-muted">Your name<input className="fld" type="text" placeholder="Your full name" autoComplete="name" /></label>
           <label className="mt-3 block text-sm text-muted">Email<input className="fld" type="email" placeholder="you@example.com" autoComplete="email" /></label>
           <label className="mt-3 block text-sm text-muted">Topic<select className="fld">{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></label>
-          <label className="mt-3 block text-sm text-muted">Order number (optional)<input className="fld" type="text" placeholder="e.g. TKR-ORD-2026-000123" /></label>
+          <label className="mt-3 block text-sm text-muted">Order number (optional)<input className="fld" type="text" placeholder="TKR-ORD-2026-000123" /></label>
           <label className="mt-3 block text-sm text-muted">Message<textarea rows={5} className="fld" /></label>
           <PendingButton className="mt-4">Send message</PendingButton>
         </form>

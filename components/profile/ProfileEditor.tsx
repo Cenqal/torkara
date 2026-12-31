@@ -90,7 +90,7 @@ export function ProfileEditor() {
         </span>
         <span className="mt-1 block text-xs text-muted">Your username is set when you sign up and cannot be changed.</span>
       </label>
-      <label className="mt-3 block text-sm text-muted">Short bio<textarea className="fld" rows={2} maxLength={160} placeholder="e.g. Corolla owner in Lagos. Looking for genuine parts." value={bio} onChange={(e) => setBio(e.target.value)} /></label>
+      <label className="mt-3 block text-sm text-muted">Short bio<textarea className="fld" rows={2} maxLength={160} placeholder="Corolla owner in Lagos. Looking for genuine parts." value={bio} onChange={(e) => setBio(e.target.value)} /></label>
       <PendingButton className="mt-4">Save profile</PendingButton>
     </div>
   );

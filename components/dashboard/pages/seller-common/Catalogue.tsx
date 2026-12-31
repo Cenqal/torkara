@@ -14,7 +14,7 @@ export function DistributorCatalogue() {
         <Card className="mb-5">
           <b>Add to catalogue</b>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <Field label="Product name" placeholder="e.g. Brake pads" required />
+            <Field label="Product name" placeholder="Brake pads" required />
             <SkuField />
             <SelectField label="Category" options={SYSTEMS} required />
             <VehicleTypeField />

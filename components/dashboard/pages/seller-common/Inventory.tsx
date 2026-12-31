@@ -18,7 +18,7 @@ function NewProduct() {
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-5">
           <Card title="Product details">
-            <Field label="Product title" placeholder="e.g. Front brake pad set" required />
+            <Field label="Product title" placeholder="Front brake pad set" required />
             <Field label="Part number" placeholder="Manufacturer part number" />
             <SkuField />
             <VehicleTypeField />

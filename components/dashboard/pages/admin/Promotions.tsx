@@ -119,7 +119,7 @@ export function AdminCoupons() {
       <Card title="All coupons"><DataTable columns={["Code", "Discount", "Minimum", "Used", "Expires", "Status", ""]} min={640} empty={{ icon: "tag", title: "No coupon codes yet", }} /></Card>
       <Side title="Create a coupon code">
         <p className="text-sm text-muted">Tòrkárà funds platform coupons.</p>
-        <Field label="Coupon code" placeholder="e.g. WELCOME10" />
+        <Field label="Coupon code" placeholder="WELCOME10" />
         <SelectField label="Discount type" options={["Percentage off", "Fixed amount off"]} />
         <Field label="Value (% or NGN)" type="number" />
         <Field label="Minimum order (optional)" type="number" />

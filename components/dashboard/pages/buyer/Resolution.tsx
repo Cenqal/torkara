@@ -98,7 +98,7 @@ function ReportWizard() {
         ))}</div>}
         {i === 3 && (
           <>
-            <label className="block text-sm text-muted">What happened?<textarea className="fld" rows={6} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Two of the four spark plugs arrived with cracked insulators." /></label>
+            <label className="block text-sm text-muted">What happened?<textarea className="fld" rows={6} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Two of the four spark plugs arrived with cracked insulators." /></label>
             <p className="mt-1 text-xs text-muted">At least 20 characters. {text.length}/1000</p>
           </>
         )}

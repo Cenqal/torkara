@@ -40,10 +40,10 @@ export function ShipmentMeasurements() {
       <b className="text-sm">Shipment measurements<Req /></b>
       <p className="mt-1 text-xs text-muted">GIG Logistics prices delivery from these. Enter the weight and size of the packed parcel. For example, an alternator packed in its box might be 6.5 kg and 30 × 22 × 22 cm. An engine, a litre of oil and a wiper blade each have their own real measurements.</p>
       <div className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
-        <Field label="Weight (kg)" type="number" placeholder="e.g. 6.5" />
-        <Field label="Length (cm)" type="number" placeholder="e.g. 30" />
-        <Field label="Width (cm)" type="number" placeholder="e.g. 22" />
-        <Field label="Height (cm)" type="number" placeholder="e.g. 22" />
+        <Field label="Weight (kg)" type="number" placeholder="6.5" />
+        <Field label="Length (cm)" type="number" placeholder="30" />
+        <Field label="Width (cm)" type="number" placeholder="22" />
+        <Field label="Height (cm)" type="number" placeholder="22" />
       </div>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label="Units in one package" type="number" placeholder="1" />
@@ -68,5 +68,5 @@ export function VehicleTypeField() {
 
 /** Optional Stock Keeping Unit, the seller's own code for the product. */
 export function SkuField() {
-  return <Field label="SKU (optional)" placeholder="Your own stock code, e.g. BP-FR-0142" hint="Stock Keeping Unit. Helps you find this product in your own records." />;
+  return <Field label="SKU (optional)" placeholder="Your own stock code, such as BP-FR-0142" hint="Stock Keeping Unit. Helps you find this product in your own records." />;
 }

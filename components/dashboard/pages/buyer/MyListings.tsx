@@ -62,12 +62,12 @@ export function MyListings({ rest }: { rest: string[] }) {
         <Meter />
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Card title="Part details">
-            <Field label="Part name" placeholder="e.g. Toyota Corolla front bumper" required />
+            <Field label="Part name" placeholder="Toyota Corolla front bumper" required />
             <VehicleTypeField />
             <SelectField label="System category" options={SYSTEMS} required />
             <SkuField />
             <SelectField label="Condition" options={["Tokunbo (Used)", "New"]} />
-            <Field label="Fits (make, model, years)" placeholder="e.g. Toyota Corolla 2014–2019" required />
+            <Field label="Fits (make, model, years)" placeholder="Toyota Corolla 2014–2019" required />
             <AreaField label="Description" rows={3} placeholder="Condition, part number, reason for selling" required />
             <Field label="Asking price (NGN)" type="number" placeholder="0" required />
             <SelectField label="State where the part is" options={NG_STATES} required />
