@@ -99,3 +99,5 @@ Ported unchanged from the original design (`components/layout/Loader.tsx`, `lib/
 
 ## Sign-up and sign-in forms
 Buyer sign-up is one page in three groups (About you, Contact, Password) with live completion in the hero, checks as fields are left, and a password checklist. Buyer and Seller Center sign-in are single screens (email and password together). Seller Center registration keeps all twelve questions, grouped into four steps (Your business, Owner and sign-in, What you sell, Verify and submit) with a step indicator. Shared pieces are in `components/auth/formkit.tsx`. Heroes, routes, fields and validation rules are unchanged; nothing submits without a backend.
+
+- Age confirmation ("I confirm that I am at least 18 years old") is asked once, as the first question of the One last step screen (`/terms-review`), for every account including Google sign-ups. The backend must store it with the date, time and version, and refuse dashboard data until it and both documents are accepted.

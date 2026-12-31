@@ -7,6 +7,7 @@ import { LEGAL, LEGAL_UPDATED } from "@/lib/content/legal";
 import { safeDashboardPath } from "@/lib/auth-flow";
 
 const STEPS = [
+  { id: "age", q: "Are you at least 18 years old?", h: "You must be 18 or older to use Tòrkárà." },
   { id: "terms", q: "Do you accept the Terms of Use?", h: "Tap Read to open them, then accept to continue." },
   { id: "privacy", q: "Do you accept the Privacy Policy?", h: "This is how we look after your data." },
 ] as const;
@@ -14,7 +15,7 @@ const STEPS = [
 const BAR = (n: number, of: number) => <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-full rounded-full bg-spark" style={{ width: `${(n / of) * 100}%` }} /></div>;
 
 /**
- * "One last step", one question at a time like sign-up and sign-in: accept the Terms of Use, then the Privacy Policy,
+ * "One last step", one question at a time like sign-up and sign-in: confirm you are 18 or older, accept the Terms of Use, then the Privacy Policy,
  * then continue to the dashboard. Recording the acceptance, and refusing the dashboard until it exists, is the
  * backend's job (see lib/auth-flow.ts).
  */
@@ -24,7 +25,7 @@ export function TermsGate() {
   const [i, setI] = useState(0);
   const [ok, setOk] = useState<Record<string, boolean>>({});
   const step = STEPS[i]!;
-  const d = LEGAL[step.id];
+  const d = step.id === "age" ? undefined : LEGAL[step.id];
   const last = i === STEPS.length - 1;
   const n = STEPS.length;
   const go = (k: number) => { setI(i + k); window.scrollTo({ top: 0 }); };
@@ -60,7 +61,7 @@ export function TermsGate() {
         )}
         <label className={`mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-sm font-semibold transition ${ok[step.id] ? "border-brand bg-tint" : "border-line bg-panel"}`}>
           <input type="checkbox" checked={!!ok[step.id]} onChange={(e) => setOk({ ...ok, [step.id]: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
-          <span>I have read and accept the {d?.[0] ?? "document"}.</span>
+          <span>{step.id === "age" ? "I confirm that I am at least 18 years old." : `I have read and accept the ${d?.[0] ?? "document"}.`}</span>
         </label>
         <div className="mt-4 flex justify-between gap-3">
           {i > 0 ? <button type="button" className="btn bl" onClick={() => go(-1)}><Icon name="arrow-left" size={16} />Back</button> : <span />}
@@ -68,7 +69,7 @@ export function TermsGate() {
         </div>
         {/* Ends the session once accounts exist. */}
         <button type="button" className="mt-3 text-sm font-bold text-brand">Sign out</button>
-        <p className="mt-2 text-xs text-muted">Your acceptance will be saved with the date, time and version of each document.</p>
+        <p className="mt-2 text-xs text-muted">Your confirmation and acceptance will be saved with the date, time and version of each document.</p>
       </form>
     </AuthFrame>
   );

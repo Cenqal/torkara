@@ -40,7 +40,7 @@ function Tabs({ signup }: { signup: boolean }) {
  * the authentication service.
  */
 function Signup() {
-  const [f, setF] = useState({ first: "", last: "", email: "", gender: "", adult: false, username: "", phone: "", pw: "", pw2: "" });
+  const [f, setF] = useState({ first: "", last: "", email: "", gender: "", username: "", phone: "", pw: "", pw2: "" });
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const see = (k: string) => () => setSeen((p) => ({ ...p, [k]: true }));
@@ -55,8 +55,8 @@ function Signup() {
   };
   const err = (k: string) => (seen[k] ? bad[k] : "");
   const keys = Object.keys(bad);
-  const done = keys.filter((k) => !bad[k]).length + (f.adult ? 1 : 0);
-  const total = keys.length + 1;
+  const done = keys.filter((k) => !bad[k]).length;
+  const total = keys.length;
   const ok = done === total;
   return (
     <AuthFrame deskHeading={false} eyebrow="JOIN TÒRKÁRÀ" title="Create your account" sub="It takes about a minute."
@@ -86,11 +86,7 @@ function Signup() {
           </div>
           <PasswordRules pw={f.pw} pw2={f.pw2} />
         </Section>
-        <label className={`mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-sm font-semibold ${f.adult ? "border-brand bg-tint" : "border-line bg-panel"}`}>
-          <input type="checkbox" checked={f.adult} onChange={(e) => set("adult", e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: "#275EED" }} />
-          <span>I confirm that I am at least 18 years old.</span>
-        </label>
-        <div className="mt-5">{ok ? <PendingButton className="w-full">Create account</PendingButton> : <button type="button" className="btn bs w-full" disabled>Create account</button>}</div>
+        <div className="mt-6">{ok ? <PendingButton className="w-full">Create account</PendingButton> : <button type="button" className="btn bs w-full" disabled>Create account</button>}</div>
         {!ok && <p className="mt-2 text-center text-xs text-muted">Complete the required fields to create your account.</p>}
         <p className="mt-4 text-center text-sm text-muted">Want to sell parts? <Link href="/seller" className="font-extrabold text-brand">Open Seller Center</Link></p>
       </form>
