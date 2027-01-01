@@ -7,28 +7,32 @@ import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { StaffAccessProvider, useStaff } from "./StaffAccess";
 import { EmptyState } from "@/components/ui/primitives";
+import { AdminSummaryProvider, useAdminSummary } from "./admin/SummaryContext";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
 const titleCase = (s: string) => decodeURIComponent(s).replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-function SbRow({ icon, label, href, on }: { icon: string; label: string; href: string; on?: boolean }) {
+function SbRow({ icon, label, href, on, badge }: { icon: string; label: string; href: string; on?: boolean; badge?: number }) {
   return (
     <Link href={href} aria-current={on ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-bold transition ${on ? "bg-tint text-brand" : "hover:bg-tint"}`}>
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${on ? "bg-brand text-white" : "bg-tint text-brand"}`}>
         <Icon name={icon} size={18} />
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
+      {badge ? <span className="rounded-full bg-spark px-2 py-0.5 text-xs font-extrabold text-ink" aria-label={`${badge} waiting`}>{badge}</span> : null}
     </Link>
   );
 }
 
 /** Dashboard frame: site header, sidebar (drawer on small screens), breadcrumb trail and content area. */
 export function DashShell(p: { role: DashRole; children: ReactNode; logoUrl?: string }) {
-  return <StaffAccessProvider><DashFrame {...p} /></StaffAccessProvider>;
+  const frame = <StaffAccessProvider><DashFrame {...p} /></StaffAccessProvider>;
+  return p.role === "admin" ? <AdminSummaryProvider>{frame}</AdminSummaryProvider> : frame;
 }
 
 function DashFrame({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {
   const staff = useStaff();
+  const queues = useAdminSummary().data?.queues;
   const path = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -48,12 +52,13 @@ function DashFrame({ role, children, logoUrl }: { role: DashRole; children: Reac
   const items = role === "admin" ? NAV.admin.filter((n) => staff.canSee(n.slug)) : NAV[role];
   const blocked = role === "admin" && !staff.canSee(first);
   const current = NAV[role].find((n) => n.slug === first) ?? items[0]!;
-  const segs = rest.split("/").filter(Boolean).slice(1).filter((x) => x !== "dispute");
+  const all = rest.split("/").filter(Boolean).slice(1).filter((x) => x !== "dispute");
+  const segs = role === "admin" && all[0] === "view" ? all.slice(2) : all;
   const trail: [string, string | null][] = [["Home", "/"], [ROLE_ROOT[role], base]];
   if (current.slug) {
     if (segs.length) {
       trail.push([current.label, dashHref(role, current.slug)]);
-      segs.forEach((s) => trail.push([/^\d+$/.test(s) ? `#${s}` : s === "new" ? "New" : titleCase(s), null]));
+      segs.forEach((s) => trail.push([/^\d+$/.test(s) ? `#${s}` : /^TKR-/i.test(decodeURIComponent(s)) ? decodeURIComponent(s) : s === "new" ? "New" : titleCase(s), null]));
     } else trail.push([current.label, null]);
   }
   const roleName = role === "buyer" ? "Your account" : role === "admin" ? "Platform admin" : "Your store";
@@ -79,7 +84,7 @@ function DashFrame({ role, children, logoUrl }: { role: DashRole; children: Reac
           </div>
           <nav className="mt-4 flex flex-col gap-1" aria-label="Dashboard">
             {items.map((n) => (
-              <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} />
+              <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} badge={role === "admin" ? queues?.[n.slug] : undefined} />
             ))}
           </nav>
           <div className="mt-auto space-y-1 border-t border-line pt-3 lg:mt-6">

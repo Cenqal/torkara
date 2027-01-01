@@ -25,7 +25,7 @@ export const NAV: Record<DashRole, readonly NavItem[]> = {
     i("Listings", "listings", "layers"), i("Orders", "orders", "package"), i("Delivery", "delivery", "truck"),
     i("Disputes", "disputes", "scale"), i("Advertising", "advertising", "megaphone"), i("Promotions", "promotions", "tag"), i("Taxes", "taxes", "receipt"),
     i("Revenue", "revenue", "receipt"), i("Transactions", "transactions", "receipt"), i("Reports", "reports", "flag"), i("Tòrkárà store", "torkara-store", "store"), i("Announcements", "announcements", "megaphone"),
-    i("Audit log", "audit-log", "clipboard"), i("Settings", "settings", "settings"),
+    i("Staff", "staff", "users"), i("Audit log", "audit-log", "clipboard"), i("Settings", "settings", "settings"),
   ],
   buyer: [
     i("Overview", "", "dash"), i("Orders", "orders", "package"), i("Disputes", "resolution", "scale"), i("Reviews", "reviews", "star"), i("My offers", "offers", "tag"),

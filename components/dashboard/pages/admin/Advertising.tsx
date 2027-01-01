@@ -1,70 +1,74 @@
 "use client";
-import { Card, DataTable, DashTitle, EmptyBlock, Field, PendingButton, SelectField, ChartFrame } from "../../ui";
+import { adminService } from "@/lib/admin/services";
+import { Card, ChartFrame, DashTitle } from "../../ui";
 import { FilterTabs } from "../../shared/FilterTabs";
+import { ResourceList } from "../../admin/ResourceList";
+import { AdminForm, type FormField } from "../../admin/kit";
+import { settingsService } from "@/lib/admin/services";
+import { useAdminSettings } from "@/lib/admin/hooks";
+import { useRefresh } from "./Lists";
 
 const TABS = ["Campaigns", "Ad products", "Bundles", "Rules", "Performance"] as const;
-const CAMP = ["Pending", "Payment due", "Live", "Scheduled", "Completed", "Closed", "All"] as const;
-const KINDS = ["Banner", "Sponsored search", "Product promotion", "Featured storefront", "Category promotion", "Campaign exposure"];
+const KINDS = ["Sponsored search", "Product promotion", "Featured storefront", "Category promotion", "Campaign exposure"];
 
-function Campaigns() {
-  return (
-    <FilterTabs label="Campaign status" tabs={CAMP.map((t) => [t, t] as const)}>
-      {() => <Card><DataTable columns={["Advertiser", "Ad", "Where it shows", "Dates", "Status", ""]} min={640} empty={{ title: "No campaigns here.", text: "Each running or waiting campaign can be stopped or removed from its row." }} /></Card>}
-    </FilterTabs>
-  );
-}
+const PRODUCT: readonly FormField[] = [
+  { name: "kind", label: "Type", type: "select", required: true, options: KINDS.map((k) => [k, k] as const) },
+  { name: "name", label: "Name", required: true, maxLength: 80 },
+  { name: "price", label: "Price (NGN)", type: "number", required: true, min: 1 },
+  { name: "days", label: "Days", type: "number", required: true, min: 1, max: 365, placeholder: "7" },
+  { name: "slots", label: "Slots at a time", type: "number", required: true, min: 1, placeholder: "4" },
+  { name: "placement", label: "Where it shows", required: true, maxLength: 120 },
+];
+const BUNDLE: readonly FormField[] = [
+  { name: "name", label: "Name", required: true, maxLength: 80 }, { name: "description", label: "Description", required: true, maxLength: 200 },
+  { name: "price", label: "Price (NGN)", type: "number", required: true, min: 1 }, { name: "days", label: "Days", type: "number", required: true, min: 1, max: 365, placeholder: "7" },
+];
+const num = (v: Record<string, string>, ...k: string[]) => Object.fromEntries(k.map((x) => [x, Number(v[x])]));
 
 function Products() {
+  const [n, refresh] = useRefresh();
   return (
     <>
       <Card className="mb-4" title="Create an ad product">
         <p className="text-sm text-muted">Add another placement to sell, for example a premium sponsored search. It uses the same rules and reporting as the others.</p>
-        <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
-          <SelectField label="Type" options={KINDS.filter((k) => k !== "Banner")} />
-          <Field label="Name" />
-          <Field label="Price (NGN)" type="number" />
-          <Field label="Days" type="number" placeholder="7" />
-          <Field label="Slots at a time" type="number" placeholder="4" />
-          <Field label="Where it shows" />
-        </div>
-        <div className="mt-3"><PendingButton small>Create ad product</PendingButton></div>
+        <AdminForm fields={PRODUCT} grid="sm:grid-cols-2 lg:grid-cols-3" permission="campaign.manage" submitLabel="Create ad product" small resetOnSuccess
+          onSubmit={async (v) => { const r = await adminService("ad-products").create({ kind: v.kind, name: v.name, placement: v.placement, ...num(v, "price", "days", "slots") }); refresh(); return r; }} />
       </Card>
-      <Card><EmptyBlock icon="megaphone" title="No ad products yet" /></Card>
+      <ResourceList key={n} resource="ad-products" />
     </>
   );
 }
-
 function Bundles() {
+  const [n, refresh] = useRefresh();
   return (
     <>
       <Card className="mb-4" title="Create a bundle">
-        <p className="text-sm text-muted">Group placements into one package with one price. Banners are not included because they need artwork details.</p>
-        <p className="mt-3 text-sm text-muted">Create ad products first, then choose the placements to group.</p>
-        <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Name" /><Field label="Description" /><Field label="Price (NGN)" type="number" /><Field label="Days" type="number" placeholder="7" />
-        </div>
-        <div className="mt-3"><PendingButton small>Create bundle</PendingButton></div>
+        <p className="text-sm text-muted">Group placements into one package with one price. Banners are not included because they need artwork details. Create ad products first, then choose the placements to group.</p>
+        <AdminForm fields={BUNDLE} grid="sm:grid-cols-2 lg:grid-cols-4" permission="campaign.manage" submitLabel="Create bundle" small resetOnSuccess
+          onSubmit={async (v) => { const r = await adminService("ad-bundles").create({ name: v.name, description: v.description, ...num(v, "price", "days") }); refresh(); return r; }} />
       </Card>
-      <Card><EmptyBlock icon="layers" title="No bundles yet" /></Card>
+      <ResourceList key={n} resource="ad-bundles" />
     </>
   );
 }
-
 function Rules() {
+  const S = useAdminSettings();
+  const a = S.data?.adRules;
+  const fields: FormField[] = [
+    { name: "maxCampaignsPerAdvertiser", label: "Most running or waiting campaigns per advertiser (0 = no limit)", type: "number", required: true, min: 0 },
+    { name: "sponsoredPartsPerSearch", label: "Sponsored parts shown per search", type: "number", required: true, min: 0 },
+    { name: "sponsoredItemsPerPage", label: "Sponsored items on the homepage and category pages", type: "number", required: true, min: 0 },
+    { name: "two", label: "Bundle discount for 2 placements (%)", type: "number", required: true, min: 0, max: 100 },
+    { name: "three", label: "Bundle discount for 3 placements (%)", type: "number", required: true, min: 0, max: 100 },
+    { name: "fourOrMore", label: "Bundle discount for 4 or more placements (%)", type: "number", required: true, min: 0, max: 100 },
+  ];
+  const initial = a ? Object.fromEntries(Object.entries({ maxCampaignsPerAdvertiser: a.maxCampaignsPerAdvertiser, sponsoredPartsPerSearch: a.sponsoredPartsPerSearch, sponsoredItemsPerPage: a.sponsoredItemsPerPage, ...a.bundleDiscounts }).map(([k, v]) => [k, String(v)])) : undefined;
   return (
     <div className="space-y-5">
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title="Campaign rules">
-          <div className="mt-3 grid gap-x-4 sm:grid-cols-3">
-            <Field label="Most running or waiting campaigns per advertiser (0 = no limit)" type="number" placeholder="0" />
-            <Field label="Sponsored parts shown per search" type="number" placeholder="0" />
-            <Field label="Sponsored items on the homepage and category pages" type="number" placeholder="0" />
-          </div>
-          <p className="mt-4 text-sm font-bold">Pick-your-own bundle discounts (%)</p>
-          <div className="mt-1 grid gap-x-4 sm:grid-cols-3">
-            {[2, 3, 4].map((n) => <Field key={n} label={`Discount for ${n}${n === 4 ? " or more" : ""} placements`} type="number" placeholder="0" />)}
-          </div>
-          <div className="mt-3"><PendingButton small>Save rules</PendingButton></div>
+          <AdminForm fields={fields} initial={initial} grid="sm:grid-cols-3" permission="campaign.manage" submitLabel="Save rules" small
+            onSubmit={(v) => settingsService.save({ adRules: { maxCampaignsPerAdvertiser: Number(v.maxCampaignsPerAdvertiser), sponsoredPartsPerSearch: Number(v.sponsoredPartsPerSearch), sponsoredItemsPerPage: Number(v.sponsoredItemsPerPage), bundleDiscounts: { two: Number(v.two), three: Number(v.three), fourOrMore: Number(v.fourOrMore) } } })} />
         </Card>
         <Card title="Eligibility, always enforced">
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -78,8 +82,8 @@ function Rules() {
         </Card>
       </div>
       <Card title="Advertisers">
-        <p className="text-sm text-muted">Block an account from advertising. Its ads stop showing. Selling is not affected.</p>
-        <DataTable columns={["Store", "Type", "Advertising", ""]} empty={{ title: "No merchants or distributors yet" }} />
+        <p className="mb-3 text-sm text-muted">Block an account from advertising. Its ads stop showing. Selling is not affected.</p>
+        <ResourceList resource="advertisers" bare />
       </Card>
     </div>
   );
@@ -91,12 +95,12 @@ export function AdminAdvertising() {
       <DashTitle sub="Prices, placements, rules and campaigns. Revenue is under Platform revenue.">Advertising</DashTitle>
       <FilterTabs label="Advertising sections" tabs={TABS.map((t) => [t, t] as const)}>
         {(t) =>
-          t === "Campaigns" ? <Campaigns /> : t === "Ad products" ? <Products /> : t === "Bundles" ? <Bundles /> : t === "Rules" ? <Rules /> : (
-            <Card title="Campaign performance">
+          t === "Campaigns" ? <ResourceList resource="ad-campaigns" initialTab="pending" /> : t === "Ad products" ? <Products /> : t === "Bundles" ? <Bundles /> : t === "Rules" ? <Rules /> : (
+            <>
               <p className="mb-3 text-sm text-muted">Real activity on Tòrkárà only. Impressions count once per ad per page view. Offers and orders count only when the buyer clicked the ad first.</p>
-              <DataTable columns={["Campaign", "Advertiser", "Placement", "Status", "Fee", "Shown", "Clicks", "CTR", "Offers", "Orders"]} min={900} empty={{ title: "No paid campaigns yet." }} />
+              <ResourceList resource="ad-performance" />
               <div className="mt-5 grid gap-5 lg:grid-cols-2"><ChartFrame title="Impressions" /><ChartFrame title="Clicks" /></div>
-            </Card>
+            </>
           )
         }
       </FilterTabs>

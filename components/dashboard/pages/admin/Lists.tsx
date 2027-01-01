@@ -1,143 +1,114 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StorefrontSettings } from "../seller-common/Storefront";
-import { formatMoney } from "@/lib/format";
 import { COUNTRIES } from "@/lib/content/countries";
-import { SYSTEMS } from "@/lib/content/categories";
-import { SkuField, VehicleTypeField } from "../../shared/forms";
 import { COMMISSION_RATE, SERVICE_VAT_RATE } from "@/lib/content/policy";
-import { Card, DashTitle, DataTable, EmptyBlock, Field, PendingButton, SelectField, AreaField, Stat, StatGrid, SubTabs, ChartFrame } from "../../ui";
+import { STAFF_ROLES, STAFF_ROLE_INFO } from "@/lib/staff-roles";
+import { useAdminSettings } from "@/lib/admin/hooks";
+import { adminService, moderationService, settingsService, staffService } from "@/lib/admin/services";
+import { Card, ChartFrame, DashTitle, Stat, StatGrid } from "../../ui";
 import { FilterTabs } from "../../shared/FilterTabs";
 import { dashHref } from "../../nav";
-import { AdminList, SearchBox } from "./common";
 import { Gate } from "../../StaffAccess";
-import { STAFF_ROLES, STAFF_ROLE_INFO, isStaffRole, type StaffRole } from "@/lib/staff-roles";
+import { ResourceList } from "../../admin/ResourceList";
+import { AdminForm, type FormField } from "../../admin/kit";
+import { fmtCount, useAdminSummary } from "../../admin/SummaryContext";
+import { money } from "../../admin/kit";
 
-const A = (s: string) => dashHref("admin", s);
+/** Re-mounts its list after a successful create so the new record shows up. */
+export function useRefresh() { const [n, setN] = useState(0); return [n, () => setN((x) => x + 1)] as const; }
+const Sub = ({ tabs, children }: { tabs: readonly (readonly [string, string])[]; children: (k: string) => ReactNode }) => <FilterTabs label="Section" tabs={tabs}>{children}</FilterTabs>;
 
-/** Assign one predefined role to a staff member. Roles are fixed; there are no individual permission switches. */
-function StaffRoles() {
-  const [role, setRole] = useState<StaffRole>("support");
-  return (
-    <Card title="Assign a staff role">
-      <p className="text-sm text-muted">Choose a role and the dashboard limits itself to what that role needs. Access cannot be customised per person.</p>
-      <div className="grid gap-x-4 sm:grid-cols-2">
-        <Field label="Staff email" placeholder="name@torkara.com" />
-        <label className="mt-3 block text-sm text-muted">Role
-          <select className="fld" value={role} onChange={(e) => isStaffRole(e.target.value) && setRole(e.target.value)}>
-            {STAFF_ROLES.map((r) => <option key={r} value={r}>{STAFF_ROLE_INFO[r].label}</option>)}
-          </select>
-        </label>
-      </div>
-      <p className="mt-2 text-sm"><b>{STAFF_ROLE_INFO[role].label}:</b> <span className="text-muted">{STAFF_ROLE_INFO[role].about}</span></p>
-      <div className="mt-3"><PendingButton>Assign role</PendingButton></div>
-    </Card>
-  );
-}
-
-export const AdminUsers = () => (
-  <>
-    <DashTitle sub="Every account on the platform">Users</DashTitle>
-    <AdminList search="Search by name, email or phone" tabs={["All", "Buyers", "Sellers", "Staff"]} columns={["Account", "Name", "Type", "Status", ""]} empty={{ icon: "users", title: "No accounts yet", }} />
-    <ProfileModeration who="profile" />
-    <Gate action="staff.assign"><div className="mt-5"><StaffRoles /></div></Gate>
-    <div className="mt-5"><Card title="Account closure requests"><p className="text-sm text-muted">No open requests.</p></Card></div>
-  </>
-);
-
-/** Remove inappropriate profile content. Staff pick an account and the part to remove; the backend records who did it and why. */
+/* Remove inappropriate profile content: pick the account and the part; the backend records who and why. */
+const MOD_FIELDS: readonly FormField[] = [
+  { name: "account", label: "Account", required: true, placeholder: "Username or store link", maxLength: 120 },
+  { name: "part", label: "Remove", type: "select", required: true, options: [["bio", "Bio"], ["photo", "Photo"], ["banner", "Banner"]] },
+  { name: "reason", label: "Reason", type: "textarea", rows: 2, required: true, maxLength: 500, placeholder: "Shown to the owner", check: (v) => (v.length < 10 ? "Give a reason of at least 10 characters." : "") },
+];
 function ProfileModeration({ who }: { who: string }) {
   return (
     <Gate action="profile.moderate">
       <div className="mt-5">
         <Card title="Profile content">
           <p className="text-sm text-muted">Remove a bio, photo or banner that breaks the rules. The rest of the {who} stays as it is, and the owner is told why.</p>
-          <Field label="Account" placeholder="Username or store link" />
-          <Field label="Reason" placeholder="Shown to the owner" />
-          <div className="mt-3 flex flex-wrap gap-2"><PendingButton small>Remove bio</PendingButton><PendingButton small>Remove photo</PendingButton><PendingButton small>Remove banner</PendingButton></div>
+          <AdminForm fields={MOD_FIELDS} submitLabel="Remove content" tone="outline" small resetOnSuccess grid="sm:grid-cols-2"
+            onSubmit={(v) => moderationService.removeProfilePart(v.account ?? "", v.part as "bio" | "photo" | "banner", v.reason ?? "")} />
         </Card>
       </div>
     </Gate>
   );
 }
 
+export const AdminUsers = () => (
+  <>
+    <DashTitle sub="Every account on the platform">Users</DashTitle>
+    <ResourceList resource="users" />
+    <ProfileModeration who="profile" />
+  </>
+);
+
 export const AdminSellers = () => (
   <>
     <DashTitle sub="Review applications, documents and store status">Merchants and distributors</DashTitle>
-    <AdminList search="Search stores" tabs={["All", "Pending verification", "Suspended"]} empty={{ title: "No stores match.", }} />
+    <Sub tabs={[["sellers", "Merchants and distributors"], ["applications", "Verification applications"], ["stores", "Storefronts"]]}>
+      {(k) => k === "applications" ? <ResourceList resource="applications" /> : k === "stores" ? <ResourceList resource="stores" /> : <ResourceList resource="sellers" />}
+    </Sub>
     <ProfileModeration who="store" />
   </>
 );
 
-export function AdminListings() {
-  return (
-    <>
-      <DashTitle sub="Review individual listings. Remove and restore any product.">Listings</DashTitle>
-      <Gate action="listing.decide"><Card className="mb-4">
-        <Field label="Reason (required to reject or remove; sent to the seller)" placeholder="Photos do not show the part clearly" />
-      </Card></Gate>
-      <SearchBox placeholder="Search listings" />
-      <FilterTabs label="Status" tabs={[["All", "All"], ["Pending review", "Individual listings to review"], ["Live", "Live"], ["Removed", "Removed"]]}>
-        {(st) => (
-          <>
-            {st === "Pending review" ? <Card><EmptyBlock icon="layers" title="No individual listings to review" text="Only listings from individual sellers are reviewed. Merchant and distributor listings go live without review." /></Card> : <>
-            <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted">Seller type</p>
-            <FilterTabs label="Seller type" tabs={["All sellers", "Individual", "Merchant", "Distributor"].map((t) => [t, t] as const)}>
-              {() => <Card><EmptyBlock icon="layers" title="No listings yet" /></Card>}
-            </FilterTabs></>}
-          </>
-        )}
-      </FilterTabs>
-    </>
-  );
-}
+export const AdminListings = () => (
+  <>
+    <DashTitle sub="Review individual listings. Remove and restore any product. Merchant and distributor listings go live without review.">Listings</DashTitle>
+    <ResourceList resource="listings" />
+  </>
+);
 
-export function AdminOrders() {
-  return (
-    <>
-      <DashTitle sub="Every order on the platform">Orders</DashTitle>
-      <AdminList search="Search orders" tabs={["All", "Open", "Returns", "Completed", "Cancelled"]} columns={["Order", "Item", "Buyer", "Seller", "Amount", "Status", "Intervene"]} min={640} empty={{ icon: "package", title: "No orders yet", }} />
-    </>
-  );
-}
+export const AdminOrders = () => (
+  <>
+    <DashTitle sub="Every order on the platform">Orders</DashTitle>
+    <ResourceList resource="orders" />
+  </>
+);
 
 export function AdminDelivery() {
+  const s = useAdminSummary().data?.delivery;
   return (
     <>
       <DashTitle sub="GIG Logistics shipments and product measurements">Delivery</DashTitle>
-      <div className="mb-5"><StatGrid><Stat label="Shipments" value="0" /><Stat label="Awaiting pickup" value="0" /><Stat label="In transit" value="0" /><Stat label="Measurements to review" value="0" /></StatGrid></div>
-      <Card title="Shipments"><DataTable columns={["Order", "Merchant", "Option", "Charge", "Waybill", "Status"]} min={720} empty={{ icon: "truck", title: "No shipments yet" }} /></Card>
-      <div className="mt-5"><Card title="Product measurements to review"><EmptyBlock icon="layers" title="Nothing to review" /></Card></div>
+      <div className="mb-5"><StatGrid><Stat label="Shipments" value={fmtCount(s?.shipments)} /><Stat label="Awaiting pickup" value={fmtCount(s?.awaitingPickup)} /><Stat label="In transit" value={fmtCount(s?.inTransit)} /><Stat label="Measurements to review" value={fmtCount(s?.measurementsToReview)} /></StatGrid></div>
+      <h2 className="mb-2 font-display text-xl font-extrabold">Shipments</h2>
+      <ResourceList resource="shipments" />
+      <h2 className="mb-2 mt-6 font-display text-xl font-extrabold">Product measurements to review</h2>
+      <ResourceList resource="measurements" initialTab="to_review" />
     </>
   );
 }
 
-export function AdminDisputes() {
-  return (
-    <>
-      <DashTitle sub="Review the evidence, then decide where the protected payment goes and who pays return delivery">Disputes and returns</DashTitle>
-      <AdminList tabs={["Open", "Closed", "All"]} empty={{ title: "Nothing here.", }} extra={null} />
-      <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Buyer disputes</h2><Card><EmptyBlock icon="scale" title="No disputes yet" /></Card></div>
-      <div className="mt-6"><h2 className="mb-2 font-display text-xl font-extrabold">Return requests</h2><Card><EmptyBlock icon="package" title="No return requests yet" /></Card></div>
-    </>
-  );
-}
+export const AdminDisputes = () => (
+  <>
+    <DashTitle sub="Review the evidence, then decide where the protected payment goes and who pays return delivery">Disputes and returns</DashTitle>
+    <h2 className="mb-2 font-display text-xl font-extrabold">Buyer disputes</h2>
+    <ResourceList resource="disputes" initialTab="open" />
+    <h2 className="mb-2 mt-6 font-display text-xl font-extrabold">Return requests</h2>
+    <ResourceList resource="returns" initialTab="requested" />
+  </>
+);
 
 export function AdminTaxes() {
-  const [v, setV] = useState<Record<string, string>>({});
+  const sum = useAdminSummary().data?.tax;
+  const settings = useAdminSettings();
   const list = Array.from(new Set(["Nigeria", ...COUNTRIES.map((c) => c[0])]));
+  const fields: FormField[] = list.map((c) => ({ name: c, label: c, type: "number", min: 0, max: 100, placeholder: "0" }));
+  const initial = Object.fromEntries(Object.entries(settings.data?.vatRates ?? {}).map(([k, v]) => [k, String(v)]));
   return (
     <>
       <DashTitle sub="VAT overview and the national VAT rates. Merchants cannot edit these rates.">Taxes</DashTitle>
-      <div className="mb-5"><StatGrid cols={3}><Stat label="VAT on commission" value={formatMoney(0)} /><Stat label="VAT on advertising" value={formatMoney(0)} /><Stat label="Product VAT released to sellers" value={formatMoney(0)} /></StatGrid></div>
+      <div className="mb-5"><StatGrid cols={3}><Stat label="VAT on commission" value={sum ? money(sum.vatOnCommission) : undefined} /><Stat label="VAT on advertising" value={sum ? money(sum.vatOnAds) : undefined} /><Stat label="Product VAT released to sellers" value={sum ? money(sum.productVatReleased) : undefined} /></StatGrid></div>
       <Card title="VAT rates by country (%)">
-        <div className="grid gap-x-4 sm:grid-cols-3">
-          {list.map((c) => (
-            <label key={c} className="mt-3 block text-sm text-muted">{c}<input className="fld" type="number" inputMode="decimal" placeholder="0" value={v[c] ?? ""} onChange={(e) => setV({ ...v, [c]: e.target.value })} /></label>
-          ))}
-        </div>
-        <Gate action="vat.save"><div className="mt-4"><PendingButton>Save VAT rates</PendingButton></div></Gate>
+        <AdminForm fields={fields} initial={initial} grid="sm:grid-cols-3" permission="vat.save" submitLabel="Save VAT rates"
+          onSubmit={(v) => settingsService.save({ vatRates: Object.fromEntries(Object.entries(v).filter(([, x]) => x.trim() !== "").map(([k, x]) => [k, Number(x)])) })} />
       </Card>
       <div className="mt-4"><Card title="VAT on Tòrkárà’s own services">
         <p className="mt-1 text-sm text-muted">Tòrkárà’s commission and advertising fees are stated before VAT. VAT is added at the Nigeria rate above (<b className="text-ink">{SERVICE_VAT_RATE}%</b>) for Nigerian sellers and shown as its own line. It is collected for the government, reported under Platform revenue as VAT to remit, and never counted as revenue. The VAT rate for products is separate and applies only to VAT-registered sellers.</p>
@@ -146,37 +117,23 @@ export function AdminTaxes() {
   );
 }
 
-export function AdminRevenue() {
-  return (
-    <>
-      <DashTitle sub="Commission and advertising fees are Tòrkárà’s revenue, shown before VAT. Order value belongs to buyers and sellers and is not revenue. VAT is reported separately under Taxes.">Platform revenue</DashTitle>
-      <div className="mb-5"><StatGrid><Stat label="Commission earned" value={formatMoney(0)} /><Stat label="Ad revenue" value={formatMoney(0)} /><Stat label="Total revenue" value={formatMoney(0)} /><Stat label="Awaiting payment" value={formatMoney(0)} /></StatGrid></div>
-      <div className="grid items-start gap-5 lg:grid-cols-2"><ChartFrame title="Revenue over time" /><Card title="Advertising by status"><DataTable columns={["Status", "Ads", "Amount"]} empty={{ title: "No advertising revenue yet" }} /></Card></div>
-    </>
-  );
-}
+export const AdminTransactions = () => (
+  <>
+    <DashTitle sub="Tòrkárà Shield movements, wallets and withdrawals across all orders">Transactions</DashTitle>
+    <Sub tabs={[["transactions", "Transactions"], ["withdrawals", "Withdrawals"], ["wallets", "Wallets"]]}>
+      {(k) => k === "withdrawals" ? <ResourceList resource="withdrawals" /> : k === "wallets" ? <ResourceList resource="wallets" /> : <ResourceList resource="transactions" />}
+    </Sub>
+  </>
+);
 
-export function AdminTransactions() {
-  return (
-    <>
-      <DashTitle sub="Tòrkárà Shield movements across all orders" actions={<Gate action="export.csv"><PendingButton tone="outline" small>Export CSV</PendingButton></Gate>}>Transactions</DashTitle>
-      <AdminList tabs={["All", "Shield in", "Released", "Refunds"]} columns={["Order", "Movement", "Party", "Amount"]} empty={{ icon: "receipt", title: "No transactions yet", }} />
-    </>
-  );
-}
-
-export function AdminReports() {
-  return (
-    <>
-      <DashTitle sub="One queue for reported listings, sellers, buyer profiles and support messages">Reports and support</DashTitle>
-      <FilterTabs label="Status" tabs={["Open", "Closed", "All"].map((t) => [t, t] as const)}>
-        {() => <Card><EmptyBlock icon="flag" title="Nothing here." /></Card>}
-      </FilterTabs>
-      <h2 className="mb-2 mt-8 font-display text-xl font-extrabold">Help article feedback</h2>
-      <Card><DataTable columns={["Article", "Helpful", "Not helpful"]} empty={{ title: "No feedback yet" }} /></Card>
-    </>
-  );
-}
+export const AdminReports = () => (
+  <>
+    <DashTitle sub="One queue for reported listings, sellers, buyer profiles and support messages">Reports and support</DashTitle>
+    <Sub tabs={[["reports", "Reports"], ["reviews", "Reviews"], ["feedback", "Help article feedback"]]}>
+      {(k) => k === "reviews" ? <ResourceList resource="reviews" /> : k === "feedback" ? <ResourceList resource="feedback" /> : <ResourceList resource="reports" initialTab="open" />}
+    </Sub>
+  </>
+);
 
 /** The official Tòrkárà storefront. It only posts announcements; it never lists products. */
 export function TorkaraStore() {
@@ -188,43 +145,94 @@ export function TorkaraStore() {
   );
 }
 
+const ANNOUNCE: readonly FormField[] = [
+  { name: "title", label: "Title", required: true, maxLength: 100, placeholder: "New: track your orders" },
+  { name: "message", label: "Message", type: "textarea", rows: 5, required: true, maxLength: 1000, placeholder: "Write the announcement people will read in their inbox" },
+];
 export function AdminAnnouncements() {
+  const [n, refresh] = useRefresh();
   return (
     <>
       <DashTitle sub="Posted from the official Tòrkárà account to every buyer, merchant and distributor inbox. People can read them but cannot reply.">Announcements</DashTitle>
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card title="New announcement">
-          <Field label="Title" placeholder="New: track your orders" />
-          <AreaField label="Message" rows={5} placeholder="Write the announcement people will read in their inbox" />
-          <Gate action="announcement.post"><div className="mt-4"><PendingButton className="w-full">Post to all inboxes</PendingButton></div></Gate>
+          <AdminForm fields={ANNOUNCE} grid="" permission="announcement.post" submitLabel="Post to all inboxes" resetOnSuccess
+            onSubmit={async (v) => { const r = await adminService("announcements").create({ title: v.title, message: v.message }); refresh(); return r; }} />
           <p className="mt-2 text-xs text-muted">Posted from the Tòrkárà account. It appears at the top of every inbox and cannot be replied to.</p>
         </Card>
-        <Card title="Posted announcements"><p className="py-4 text-sm text-muted">No announcements posted yet.</p></Card>
+        <Card title="Posted announcements"><ResourceList key={n} resource="announcements" bare /></Card>
       </div>
+    </>
+  );
+}
+
+const INVITE: readonly FormField[] = [
+  { name: "email", label: "Staff email", type: "email", required: true, placeholder: "name@torkara.com", maxLength: 120 },
+  { name: "role", label: "Role", type: "select", required: true, options: STAFF_ROLES.map((r) => [r, STAFF_ROLE_INFO[r].label] as const) },
+];
+export function AdminStaff() {
+  const [n, refresh] = useRefresh();
+  return (
+    <>
+      <DashTitle sub="Staff accounts and their roles. Roles are fixed sets of permissions; access cannot be customised per person.">Staff</DashTitle>
+      <Gate action="staff.assign">
+        <div className="mb-5"><Card title="Invite a staff member">
+          <AdminForm fields={INVITE} submitLabel="Send invitation" resetOnSuccess onSubmit={async (v) => { const r = await staffService.invite(v.email ?? "", v.role ?? ""); refresh(); return r; }} />
+          <ul className="mt-3 space-y-1 text-sm text-muted">{STAFF_ROLES.map((r) => <li key={r}><b className="text-ink">{STAFF_ROLE_INFO[r].label}:</b> {STAFF_ROLE_INFO[r].about}</li>)}</ul>
+        </Card></div>
+      </Gate>
+      <ResourceList key={n} resource="staff" />
     </>
   );
 }
 
 export const AdminAudit = () => (
   <>
-    <DashTitle sub="Every administrative action">Audit log</DashTitle>
-    <Card><DataTable columns={["When", "Who", "Action"]} empty={{ title: "No actions recorded yet." }} /></Card>
+    <DashTitle sub="Every administrative action, recorded by the server with who did it, when and why">Audit log</DashTitle>
+    <ResourceList resource="audit" />
   </>
 );
 
 export function AdminSettings() {
+  const S = useAdminSettings();
+  const code = String(COMMISSION_RATE);
+  const initial = { commissionRate: S.data ? String(S.data.commissionRate) : code };
+  const fields: FormField[] = [
+    { name: "commissionRate", label: "Commission rate (%)", type: "number", required: true, min: 0, max: 100 },
+    { name: "reason", label: "Reason for the change", type: "textarea", rows: 2, required: true, maxLength: 300, check: (v) => (v.length < 10 ? "Give a reason of at least 10 characters." : "") },
+  ];
   return (
     <>
       <DashTitle sub="Applies across the whole site">Platform settings</DashTitle>
       <div className="grid items-start gap-5 lg:max-w-xl">
         <Card title="Sales commission">
-          <p className="text-sm text-muted">Taken automatically from the item price of each sale when the order is released to the seller. Not taken on refunded orders or on Tòrkárà’s own store. Orders already placed keep the rate they were placed at.</p>
-          <label className="mt-2 block text-sm text-muted">Commission rate (%)<input className="fld" inputMode="decimal" defaultValue={COMMISSION_RATE} /></label>
-          <div className="mt-3"><PendingButton>Save commission rate</PendingButton></div>
+          <p className="text-sm text-muted">Taken automatically from the item price of each sale when the order is released to the seller. Not taken on refunded orders. Orders already placed keep the rate they were placed at.</p>
+          <AdminForm fields={fields} initial={initial} grid="" permission="settings.edit" submitLabel="Save commission rate"
+            onSubmit={(v) => settingsService.save({ commissionRate: Number(v.commissionRate) }, v.reason)} />
         </Card>
       </div>
-      <div className="mt-5"><Card title="Supported markets"><DataTable columns={["Country", "Currency"]} rows={COUNTRIES} render={(c, i) => <tr key={i}><td>{c[0]}</td><td>{c[1]}</td></tr>} empty={{ title: "" }} /></Card></div>
+      <div className="mt-5"><Card title="Supported markets">
+        <div className="overflow-x-auto"><table className="dt w-full text-sm" style={{ minWidth: 320 }}><thead><tr><th>Country</th><th>Currency</th></tr></thead>
+          <tbody>{COUNTRIES.map((c) => <tr key={c[0]}><td>{c[0]}</td><td>{c[1]}</td></tr>)}</tbody></table></div>
+      </Card></div>
     </>
   );
 }
 
+export function AdminRevenue() {
+  const r = useAdminSummary().data?.revenue;
+  return (
+    <>
+      <DashTitle sub="Commission and advertising fees are Tòrkárà’s revenue, shown before VAT. Order value belongs to buyers and sellers and is not revenue. VAT is reported separately under Taxes.">Platform revenue</DashTitle>
+      <div className="mb-5"><StatGrid><Stat label="Commission earned" value={r ? money(r.commission) : undefined} /><Stat label="Ad revenue" value={r ? money(r.ads) : undefined} /><Stat label="Total revenue" value={r ? money(r.total) : undefined} /><Stat label="Awaiting payment" value={r ? money(r.awaitingPayment) : undefined} /></StatGrid></div>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <ChartFrame title="Revenue over time" />
+        <Card title="Advertising by status">
+          <div className="overflow-x-auto"><table className="dt w-full text-sm" style={{ minWidth: 320 }}><thead><tr><th>Status</th><th>Ads</th><th>Amount</th></tr></thead>
+            {r && r.adsByStatus.length > 0 && <tbody>{r.adsByStatus.map((a) => <tr key={a.status}><td>{a.status}</td><td>{a.ads}</td><td>{money(a.amount)}</td></tr>)}</tbody>}</table>
+            {(!r || r.adsByStatus.length === 0) && <p className="py-6 text-center text-sm text-muted">No advertising revenue yet</p>}</div>
+        </Card>
+      </div>
+    </>
+  );
+}

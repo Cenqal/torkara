@@ -22,13 +22,15 @@ const SECTIONS: Record<StaffRole, readonly string[] | "all"> = {
   moderator: ["", "lookup", "users", "sellers", "listings", "reports"],
 };
 
-export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "profile.moderate" | "staff.assign";
+export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "profile.moderate" | "staff.assign"
+  // Proposed, not yet decided by the owner (docs/ADMIN_API.md, "Open decisions"):
+  | "order.intervene" | "money.decide" | "report.resolve" | "review.remove" | "delivery.manage" | "campaign.manage";
 
 const ACTIONS: Record<StaffRole, readonly StaffAction[] | "all"> = {
   admin: "all",
-  support: ["announcement.post"],
-  finance: ["dispute.decide", "vat.save", "export.csv"],
-  moderator: ["seller.decide", "listing.decide", "user.restore", "profile.moderate"],
+  support: ["announcement.post", "report.resolve", "delivery.manage"],
+  finance: ["dispute.decide", "vat.save", "export.csv", "money.decide"],
+  moderator: ["seller.decide", "listing.decide", "user.restore", "profile.moderate", "report.resolve", "review.remove"],
 };
 
 export const canOpenSection = (r: StaffRole, slug: string) => { const s = SECTIONS[r]; return s === "all" || s.includes(slug); };
