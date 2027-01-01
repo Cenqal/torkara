@@ -86,3 +86,18 @@ export async function apiDownload(path: string, o: RequestOptions = {}): Promise
   const m = /filename="?([^";]+)"?/.exec(r.headers.get("Content-Disposition") ?? "");
   return { blob: await r.blob(), filename: m?.[1] ?? "export.csv" };
 }
+
+/** Uploads one file as multipart/form-data. No Content-Type header is set so the browser adds the boundary. */
+export async function apiUpload<T>(path: string, file: File, purpose: string, signal?: AbortSignal): Promise<T> {
+  if (!API_BASE) throw new ApiError("not_connected", "The service is not connected.");
+  const fd = new FormData(); fd.append("file", file); fd.append("purpose", purpose);
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const a = authHeader?.(); if (a) headers.Authorization = a;
+  if (!csrf) { try { const r = await fetch(`${API_BASE}/auth/csrf`, { credentials: "include", signal }); if (r.ok) csrf = ((await r.json()) as { token?: string }).token ?? null; } catch { /* main request reports */ } }
+  if (csrf) headers["X-CSRF-Token"] = csrf;
+  let r: Response;
+  try { r = await fetch(`${API_BASE}${path}`, { method: "POST", headers, credentials: "include", body: fd, signal }); }
+  catch (e) { if (e instanceof DOMException && e.name === "AbortError") throw e; throw new ApiError("network", "We could not reach the service. Check your connection and try again."); }
+  if (!r.ok) return fail(r);
+  try { return (await r.json()) as T; } catch { throw new ApiError("bad_response", "The service sent an unexpected response.", r.status); }
+}

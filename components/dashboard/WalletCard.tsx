@@ -10,7 +10,7 @@ const KEY = "tk.hide-balance";
  * Wallet card for every account type: the available balance with an eye to hide or show it, and the Deposit / Withdraw buttons.
  * The amount comes from the wallet service; it is 0 until it is connected. Whether it is hidden is remembered in this browser only.
  */
-export function WalletCard({ role, available = 0, size = "lg", actions }: { role: DashRole; available?: number; size?: "lg" | "sm"; actions: ReactNode }) {
+export function WalletCard({ role, available, size = "lg", actions }: { role: DashRole; available?: number; size?: "lg" | "sm"; actions: ReactNode }) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => { try { setHidden(localStorage.getItem(KEY) === "1"); } catch { /* ignore */ } }, []);
   const toggle = () => setHidden((h) => { const n = !h; try { localStorage.setItem(KEY, n ? "1" : "0"); } catch { /* ignore */ } return n; });
@@ -24,7 +24,7 @@ export function WalletCard({ role, available = 0, size = "lg", actions }: { role
           </button>
         </p>
         <p className={`mt-1 break-words font-display font-extrabold leading-tight ${size === "lg" ? "text-[2.25rem] sm:text-5xl" : "text-[2rem] sm:text-4xl"}`}>
-          {hidden ? "₦ ••••••" : formatMoney(available)}
+          {hidden ? "₦ ••••••" : available === undefined ? "₦ —" : formatMoney(available)}
         </p>
       </div>
       {actions}

@@ -10,6 +10,10 @@ import { LEGAL } from "@/lib/content/legal";
 import { NG_STATES } from "@/lib/content/ng-states";
 import { dashHref, type DashRole } from "../nav";
 import { AreaField, Field, PendingButton, SelectField, ToggleRow, DashTitle } from "../ui";
+import { accountService } from "@/lib/account/services";
+import { errorText } from "../admin/kit";
+import { useToast } from "@/components/ui/Toast";
+import { NinForm, NotificationPrefs, PasswordForm, PaymentsSection } from "./SettingsForms";
 import { BuyerAccount, ConnectedApps, SellerAccount, SellingPrefs } from "./SettingsExtras";
 
 type Sec = { k: string; t: string; ic: string; sm: string };
@@ -24,10 +28,10 @@ function sections(role: DashRole): Sec[] {
     s("prefs", "Preferences", "globe", "Language, country and currency"),
     ...(seller ? [s("business", "Verification", "badge-check", "Business verification status")] : []),
     s("privacy", seller ? "Privacy and data" : "Your data and account", "shield", seller ? "Profile visibility, your data" : "Download or close"),
-    ...(seller ? [s("vat", "VAT registration", "receipt", "Not VAT-registered")] : []),
-    s("payments", "Payments and payouts", "wallet", "0 of 2 accounts · PIN not set"),
+    ...(seller ? [s("vat", "VAT registration", "receipt", "VAT status")] : []),
+    s("payments", "Payments and payouts", "wallet", "Withdrawal accounts and wallet PIN"),
     s("notifications", "Notifications", "bell", "Choose what you hear about"),
-    s("security", "Security", "shield", "Two-step is off"),
+    s("security", "Security", "shield", "Change your password"),
     s("apps", "Connected apps", "link", "Google and extensions"),
     s("legal", "Terms and consent", "badge-check", "The terms for this account"),
   ];
@@ -53,8 +57,7 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
             <div key="n">
               <p className="text-sm text-muted">Your NIN is the 11-digit number on your National Identification Number slip or NIN card. This is your own verification, so use your own NIN.</p>
               <p className="mt-2 rounded-xl bg-tint p-3 text-sm">Why we ask: verifying your identity helps keep Tòrkárà safe and reduces fraud, which makes buying on the platform better for you. See our <Link className="font-bold text-brand underline" href="/legal/terms">Terms</Link> and <Link className="font-bold text-brand underline" href="/legal/privacy">Privacy Policy</Link>.</p>
-              <Field label="NIN (11 digits)" placeholder="00000000000" />
-              <PendingButton className="mt-4">Verify NIN</PendingButton>
+              <NinForm />
             </div>
           )];
     case "prefs":
@@ -97,36 +100,11 @@ function Body({ role, k }: { role: DashRole; k: string }): [string, string, Reac
         </div>
       )];
     case "payments":
-      return ["Payments and payouts", "Where your money goes, and the PIN that protects it.", (
-        <div key="m">
-          <h3 className="font-display text-base font-bold">Withdrawal accounts</h3>
-          <p className="mb-3 text-sm text-muted">Save up to 2 accounts. You pick one in your wallet when you withdraw. <b>0 of 2 used</b></p>
-          <div className="rounded-xl border-2 border-dashed border-brand p-4">
-            <b>Add an account</b>
-            <SelectField label="Bank" options={["", "Access Bank", "GTBank", "Zenith Bank", "First Bank", "UBA"]} />
-            <Field label="Account number or IBAN" />
-            <Field label="Account holder name" />
-            <PendingButton className="mt-4">Save account</PendingButton>
-          </div>
-          <h3 className="mt-6 font-display text-base font-bold">Wallet PIN</h3>
-          <p className="text-sm text-muted">Your 4-digit PIN approves every withdrawal and wallet purchase. <span className="chip">Not set</span></p>
-          <Link href={dashHref(role, "wallet/setup")} className="btn bs mt-3">Set up your wallet PIN</Link>
-        </div>
-      )];
+      return ["Payments and payouts", "Where your money goes, and the PIN that protects it.", <PaymentsSection key="m" role={role} />];
     case "notifications":
-      return ["Notifications", "Pick what you want to be told about.", (
-        <div key="t" className="divide-y divide-line">
-          {role === "buyer" ? (
-            <><ToggleRow title="Order updates" text="Shipping and delivery" /><ToggleRow title="Offers and counters" text="When a seller replies to your offer" /><ToggleRow title="Messages" /><ToggleRow title="Wallet activity" text="Deposits and withdrawals" /></>
-          ) : (
-            <><ToggleRow title="New orders" /><ToggleRow title={role === "merchant" ? "Offers to answer" : "Quote requests"} /><ToggleRow title="Messages" /><ToggleRow title="Reviews" text="When a buyer rates you" /><ToggleRow title="Wallet activity" text="Payouts and withdrawals" /></>
-          )}
-        </div>
-      )];
+      return ["Notifications", "Pick what you want to be told about.", <NotificationPrefs key="t" role={role} />];
     case "security":
-      return ["Security", "Keep your account and money safe.", (
-        <div key="s"><div className="divide-y divide-line"><ToggleRow title="Two-step verification" text="Ask for a code when you sign in" /></div><PendingButton tone="outline" small className="mt-3">Change password</PendingButton></div>
-      )];
+      return ["Security", "Keep your account and money safe.", <PasswordForm key="s" />];
     case "legal":
       return ["Terms and consent", "The terms you have accepted for this account.", (
         <ul key="l" className="divide-y divide-line">
@@ -148,6 +126,23 @@ function Addresses({ seller }: { seller: boolean }) {
   const [street, setStreet] = useState("");
   const [same, setSame] = useState(false);
   const [p, setP] = useState({ st: "", city: "", area: "", street: "" });
+  const [rn, setRn] = useState("");
+  const [ph, setPh] = useState("");
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState<{ d?: string; p?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const save = async (kind: "delivery" | "pickup") => {
+    const a = kind === "delivery" ? { st, city, area, street } : p;
+    const missing = kind === "delivery" ? !rn.trim() || !ph.trim() || !a.st || !a.city || !a.street : !a.st || !a.city || !a.street;
+    if (missing) { setErr({ [kind === "delivery" ? "d" : "p"]: "Fill in every required field." }); return; }
+    setErr({}); setBusy(true);
+    try {
+      await accountService("addresses").create({ kind, country: kind === "delivery" ? country : "Nigeria", state: a.st, city: a.city, area: a.area || undefined, street: a.street, ...(kind === "delivery" ? { recipientName: rn.trim(), phone: ph.trim(), instructions: note || undefined, alsoPickup: same } : {}) });
+      toast.success(kind === "delivery" ? "Delivery address saved." : "Pickup address saved.");
+    } catch (e) { setErr({ [kind === "delivery" ? "d" : "p"]: errorText(e, "Not saved. Nothing was changed.") }); }
+    setBusy(false);
+  };
   const ng = country === "Nigeria";
   const setPk = (k: keyof typeof p) => (v: string) => setP((x) => ({ ...x, [k]: v }));
   const text = (label: string, v: string, set: (v: string) => void, ph: string, o: { type?: string; req?: boolean; flush?: boolean } = {}) => (
@@ -171,20 +166,21 @@ function Addresses({ seller }: { seller: boolean }) {
       <label className="mt-3 block text-sm text-muted">Country
         <select className="fld" value={country} onChange={(e) => setCountry(e.target.value)}>{["Nigeria", "Ghana", "Kenya", "United Kingdom", "United States"].map((c) => <option key={c}>{c}</option>)}</select>
       </label>
-      <Field label="Recipient’s full name" placeholder="Full name" required />
-      <Field label="Phone number" type="tel" placeholder="+234 800 000 0000" required />
+      {text("Recipient’s full name", rn, setRn, "Full name", { req: true })}
+      {text("Phone number", ph, setPh, "+234 800 000 0000", { type: "tel", req: true })}
       {ng ? stateSelect(st, setSt) : text("State / Province / Region", st, setSt, "State", { req: true })}
       {text("City", city, setCity, "City", { req: true })}
       {text("Area", area, setArea, "e.g. Allen")}
       {text("Street address", street, setStreet, "House number and street", { req: true })}
       <label className="mt-3 block text-sm text-muted">Additional address instructions <span className="text-xs">(optional)</span>
-        <textarea className="fld" rows={2} maxLength={200} placeholder="Landmark, gate colour, who to ask for" />
+        <textarea className="fld" rows={2} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Landmark, gate colour, who to ask for" />
       </label>
       <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm">
         <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#275EED]" checked={same} onChange={(e) => setSame(e.target.checked)} />
         <span><b className="block">Also use this as my pickup address</b><span className="text-muted">Tags this address as your pickup address too. Untick it to set a different pickup address.</span></span>
       </label>
-      <PendingButton className="mt-4">Save delivery address</PendingButton>
+      {err.d && <p className="ferr" role="alert">{err.d}</p>}
+      <button type="button" className="btn bs mt-4" disabled={busy} onClick={() => void save("delivery")}>{busy ? "Saving…" : "Save delivery address"}</button>
       <div className="my-6 border-t border-line" />
       <h3 className="font-display text-lg font-extrabold">Pickup address</h3>
       <div className="mt-3">
@@ -203,6 +199,8 @@ function Addresses({ seller }: { seller: boolean }) {
             </div>
             {text("Street address", p.street, setPk("street"), "Street address", { flush: true })}
             <p className="text-xs text-muted">Changes apply to new orders. Existing shipments keep the address they were booked with.</p>
+            {err.p && <p className="ferr" role="alert">{err.p}</p>}
+            <button type="button" className="btn bs" disabled={busy} onClick={() => void save("pickup")}>Save pickup address</button>
           </div>
         )}
       </div>

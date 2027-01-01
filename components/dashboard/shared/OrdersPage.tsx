@@ -1,17 +1,24 @@
+"use client";
 import Link from "next/link";
-import { DashTitle, Card, EmptyBlock, Stat, StatGrid } from "../ui";
+import { DashTitle, Stat, StatGrid, Card } from "../ui";
 import { dashHref, type DashRole } from "../nav";
+import { AccountDetail, AccountList, tile, useAccountSummary } from "../account/Account";
 import { LinkButton } from "@/components/ui/primitives";
 
-/** Orders list (with the seller fulfilment tiles) and the order page. Orders come from the orders service. */
+/** Orders list (with the seller fulfilment tiles) and the order page. Orders come from GET /me/orders. */
 export function OrdersPage({ role, rest }: { role: DashRole; rest: string[] }) {
   const buyer = role === "buyer";
+  const sum = useAccountSummary().data;
   const id = rest[0];
   if (id) {
     return (
-      <Card>
-        <EmptyBlock icon="package" title="Order not found" text="This order is not in your account." cta={<Link href={dashHref(role, "orders")} className="btn bs">Back to orders</Link>} />
-      </Card>
+      <AccountDetail role={role} resource="orders" reference={decodeURIComponent(id)} variant={buyer ? "buying" : "selling"}
+        extra={(o) => buyer && (o.status === "delivered" || o.status === "completed") ? (
+          <Card title="Something wrong?">
+            <p className="text-sm text-muted">Report a problem within 5 days of delivery. Your payment stays protected by Tòrkárà Shield while a dispute is open.</p>
+            <div className="mt-3"><Link className="btn bl sm" href={`${dashHref(role, "resolution/report")}?order=${encodeURIComponent(o.reference)}`}>Report a problem</Link></div>
+          </Card>
+        ) : null} />
     );
   }
   return (
@@ -20,19 +27,13 @@ export function OrdersPage({ role, rest }: { role: DashRole; rest: string[] }) {
       <div className="space-y-4">
         {!buyer && (
           <StatGrid>
-            <Stat label="New orders to process" value="0" />
-            <Stat label="Ready for GIGL pickup" value="0" />
-            <Stat label="With GIG Logistics" value="0" />
-            <Stat label="Delivered" value="0" />
+            <Stat label="New orders to process" value={tile(sum, "newOrders")} />
+            <Stat label="Ready for GIGL pickup" value={tile(sum, "readyForPickup")} />
+            <Stat label="With GIG Logistics" value={tile(sum, "withCourier")} />
+            <Stat label="Delivered" value={tile(sum, "delivered")} />
           </StatGrid>
         )}
-        <Card>
-          <EmptyBlock
-            icon="package"
-            title="No orders yet"
-            cta={buyer ? <LinkButton href="/search">Browse parts</LinkButton> : undefined}
-          />
-        </Card>
+        <AccountList role={role} resource="orders" variant={buyer ? "buying" : "selling"} fixedFilters={{ side: buyer ? "buying" : "selling" }} toolbar={buyer ? <LinkButton href="/search">Browse parts</LinkButton> : undefined} />
       </div>
     </>
   );

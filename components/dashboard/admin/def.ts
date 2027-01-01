@@ -12,7 +12,8 @@ export interface Column<R> {
 export interface ActionDef<R> {
   /** Action key in POST /admin/{resource}/{reference}/actions/{key}. */
   key: string; label: string; tone?: "spark" | "outline" | "danger";
-  permission: StaffAction;
+  /** Staff role rule (admin dashboard only). Account dashboards omit it: the server checks the owner of the record. */
+  permission?: StaffAction;
   /** UI hint for which states show the button. The server's `allowedActions` is authoritative. */
   when?: (r: R) => boolean;
   title: string; text?: string; confirmLabel?: string;

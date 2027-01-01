@@ -1,23 +1,27 @@
+"use client";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { formatMoney } from "@/lib/format";
 import { TodayDate, WelcomeHeading } from "../WelcomeHeading";
 import { WalletCard } from "../WalletCard";
 import { Card, DashTitle, EmptyBlock, PendingButton } from "../ui";
 import { dashHref, ROLE_LABEL, type DashRole } from "../nav";
+import { useAccountSummary } from "../account/Account";
+import { money } from "../admin/kit";
+import type { AccountSummary } from "@/lib/account/types";
 
 const STATUS = ["Awaiting shipment", "Shipped", "Delivered", "Return requested", "Completed", "Refunded to wallet"];
-const MONTHS = ["", "", "", "", "", ""];
+const n = (v?: number) => (v === undefined ? "—" : String(v));
+const STATUS_KEYS = ["awaiting_shipment", "with_courier", "delivered", "return_requested", "completed", "refunded"] as const;
 
-function profileSteps(role: DashRole): [string, string, string][] {
+function profileSteps(role: DashRole): [string, string, string, keyof AccountSummary["profile"]][] {
   const seller = role !== "buyer";
   return [
-    ["Your name", "Add your full name to your account", dashHref(role, "settings/account")],
-    ["Delivery address", "Used to fill in checkout for you", dashHref(role, "settings/addresses")],
-    ...(seller ? ([["Pickup address", "Where GIG Logistics collects your orders", dashHref(role, "settings/addresses")]] as [string, string, string][]) : []),
-    ["Phone number", "So couriers can reach you for delivery", dashHref(role, "settings/account")],
-    ...(seller ? [] : ([["Verify your identity", "Confirm your NIN to keep Tòrkárà safe", dashHref(role, "settings/nin")]] as [string, string, string][])),
-    ["Wallet PIN", "Create a 4-digit PIN and add a withdrawal account", dashHref(role, "wallet/setup")],
+    ["Your name", "Add your full name to your account", dashHref(role, "settings/account"), "name"],
+    ["Delivery address", "Used to fill in checkout for you", dashHref(role, "settings/addresses"), "deliveryAddress"],
+    ...(seller ? ([["Pickup address", "Where GIG Logistics collects your orders", dashHref(role, "settings/addresses"), "pickupAddress"]] as [string, string, string, keyof AccountSummary["profile"]][]) : []),
+    ["Phone number", "So couriers can reach you for delivery", dashHref(role, "settings/account"), "phone"],
+    ...(seller ? [] : ([["Verify your identity", "Confirm your NIN to keep Tòrkárà safe", dashHref(role, "settings/nin"), "identity"]] as [string, string, string, keyof AccountSummary["profile"]][])),
+    ["Wallet PIN", "Create a 4-digit PIN and add a withdrawal account", dashHref(role, "wallet/setup"), "walletPin"],
   ];
 }
 
@@ -33,23 +37,28 @@ function Kpi({ label, value, icon, href }: { label: string; value: string; icon:
 /** Overview page shared by buyer, merchant and distributor dashboards. All figures are zero until data is connected. */
 export function OverviewPage({ role }: { role: DashRole }) {
   const buyer = role === "buyer";
-  const steps = profileSteps(role);
+  const sum = useAccountSummary().data;
+  const c = sum?.counts;
+  const all = profileSteps(role);
+  // With no summary every step is shown as still to do; once the service answers, completed steps drop out.
+  const steps = sum ? all.filter((x) => !sum.profile[x[3]]) : all;
   const [first, ...rest] = steps;
+  const done = sum ? all.length - steps.length : 0;
   const kpis: [string, string, string, string][] = buyer
-    ? [["Active orders", "0", "package", dashHref(role, "orders")], ["Open offers", "0", "tag", dashHref(role, "offers")], ["Saved parts", "0", "heart", dashHref(role, "saved")]]
+    ? [["Active orders", n(c?.activeOrders), "package", dashHref(role, "orders")], ["Open offers", n(c?.openOffers), "tag", dashHref(role, "offers")], ["Saved parts", n(c?.savedParts), "heart", dashHref(role, "saved")]]
     : [
-        ["Sales this month", formatMoney(0), "receipt", dashHref(role, "wallet")],
-        [role === "merchant" ? "Orders to ship" : "Bulk orders to ship", "0", "package", dashHref(role, "orders")],
-        [role === "merchant" ? "Open offers" : "Quote requests", "0", "tag", dashHref(role, "offers")],
-        ["Rating", "—", "star", dashHref(role, "reviews")],
+        ["Sales this month", sum ? money(sum.salesThisMonth) : "—", "receipt", dashHref(role, "wallet")],
+        [role === "merchant" ? "Orders to ship" : "Bulk orders to ship", n(c?.ordersToShip), "package", dashHref(role, "orders")],
+        [role === "merchant" ? "Open offers" : "Quote requests", n(c?.openOffers), "tag", dashHref(role, "offers")],
+        ["Rating", sum?.rating !== undefined ? sum.rating.toFixed(1) : "—", "star", dashHref(role, "reviews")],
       ];
-  const attention: [string, string, string][] = buyer
-    ? [["Delivered, confirm fitment", dashHref(role, "orders"), "package"], ["Open offers", dashHref(role, "offers"), "tag"], ["Unread messages", dashHref(role, "messages"), "inbox"]]
+  const attention: [string, string, string, number | undefined][] = buyer
+    ? [["Delivered, confirm fitment", dashHref(role, "orders"), "package", c?.deliveredToConfirm], ["Open offers", dashHref(role, "offers"), "tag", c?.openOffers], ["Unread messages", dashHref(role, "messages"), "inbox", c?.unreadMessages]]
     : [
-        [role === "merchant" ? "Orders to ship" : "Bulk orders to ship", dashHref(role, "orders"), "package"],
-        ["Return requests", dashHref(role, "orders"), "scale"],
-        [role === "merchant" ? "Offers to answer" : "Quote requests", dashHref(role, "offers"), "tag"],
-        ["Unread messages", dashHref(role, "messages"), "inbox"],
+        [role === "merchant" ? "Orders to ship" : "Bulk orders to ship", dashHref(role, "orders"), "package", c?.ordersToShip],
+        ["Return requests", dashHref(role, "orders"), "scale", c?.returnRequests],
+        [role === "merchant" ? "Offers to answer" : "Quote requests", dashHref(role, "offers"), "tag", c?.offersToAnswer],
+        ["Unread messages", dashHref(role, "messages"), "inbox", c?.unreadMessages],
       ];
   const quick: [string, string, string][] = buyer
     ? [["search", "Browse parts", "/search"], ["tag", "Negotiable parts", "/offers"], ["scale", "Compare sellers", "/compare"], ["package", "Bulk quotes", "/bulk"]]
@@ -71,8 +80,8 @@ export function OverviewPage({ role }: { role: DashRole }) {
       <section aria-label="Complete your profile" className="pn mb-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-3"><h2 className="font-display font-bold">Complete your profile</h2><span className="text-sm text-muted">0 of {steps.length}</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-tint" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={0}><div className="h-full rounded-full bg-brand" style={{ width: "0%" }} /></div>
+            <div className="flex items-baseline justify-between gap-3"><h2 className="font-display font-bold">Complete your profile</h2><span className="text-sm text-muted">{done} of {all.length}</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-tint" role="progressbar" aria-valuemin={0} aria-valuemax={all.length} aria-valuenow={done}><div className="h-full rounded-full bg-brand" style={{ width: `${(done / all.length) * 100}%` }} /></div>
           </div>
           {first && <Link href={first[2]} className="btn bs sm">{first[0]}</Link>}
         </div>
@@ -92,28 +101,37 @@ export function OverviewPage({ role }: { role: DashRole }) {
           <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
             <Card title={buyer ? "Spending" : "Sales"}>
               <p className="text-sm text-muted">Last 6 months</p>
-              <div className="mt-4 flex items-end gap-2 sm:gap-3" role="img" aria-label="No data yet">
-                {MONTHS.map((_, i) => (
-                  <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-                    <div className="flex h-36 w-full items-end"><div className="w-full rounded-t-xl bg-tint" style={{ height: "4%" }} /></div>
-                    <span className="text-xs text-muted">—</span>
-                  </div>
-                ))}
+              <div className="mt-4 flex items-end gap-2 sm:gap-3" role="img" aria-label={sum ? "Monthly totals" : "No data yet"}>
+                {(sum?.monthly ?? Array.from({ length: 6 }, () => null)).map((m, i, arr) => {
+                  const max = Math.max(1, ...arr.map((x) => x?.amount ?? 0));
+                  return (
+                    <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+                      <div className="flex h-36 w-full items-end"><div className="w-full rounded-t-xl bg-tint" style={{ height: `${m && m.amount ? Math.max(4, (m.amount / max) * 100) : 4}%`, background: m && m.amount ? "var(--brand, #275EED)" : undefined }} /></div>
+                      <span className="text-xs text-muted">{m ? m.month : "—"}</span>
+                    </div>
+                  );
+                })}
               </div>
             </Card>
             <Card title="Orders by status">
-              <p className="mb-3 text-sm text-muted">0 orders in total</p>
-              {STATUS.map((s) => (
-                <div key={s} className="mb-2.5">
-                  <div className="flex justify-between text-sm"><span>{s.split(" · ")[0]}</span><b>0</b></div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-tint"><div className="h-full rounded-full bg-brand" style={{ width: "0%" }} /></div>
-                </div>
-              ))}
+              <p className="mb-3 text-sm text-muted">{sum ? `${STATUS_KEYS.reduce((a, k) => a + (sum.ordersByStatus[k] ?? 0), 0)} orders in total` : "No orders yet"}</p>
+              {STATUS.map((label, i) => {
+                const k = STATUS_KEYS[i]!; const v = sum?.ordersByStatus[k];
+                const total = sum ? STATUS_KEYS.reduce((a, x) => a + (sum.ordersByStatus[x] ?? 0), 0) : 0;
+                return (
+                  <div key={label} className="mb-2.5">
+                    <div className="flex justify-between text-sm"><span>{label}</span><b>{n(v)}</b></div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-tint"><div className="h-full rounded-full bg-brand" style={{ width: `${total && v ? (v / total) * 100 : 0}%` }} /></div>
+                  </div>
+                );
+              })}
             </Card>
           </div>
           <div className="pn !p-2">
             <div className="flex items-center justify-between px-3 pb-1 pt-3"><h2 className="font-display font-bold">Recent orders</h2><Link href={dashHref(role, "orders")} className="text-sm font-extrabold text-brand">View all</Link></div>
-            <p className="px-3 py-6 text-center text-sm text-muted">No orders yet.</p>
+            {sum && sum.recentOrders.length > 0 ? (
+              <ul className="divide-y divide-line">{sum.recentOrders.map((o) => <li key={o.reference}><Link href={dashHref(role, `orders/${encodeURIComponent(o.reference)}`)} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-tint"><span className="min-w-0"><b className="block truncate">{o.itemSummary}</b><span className="text-xs text-muted">{o.reference}</span></span><span className="shrink-0 font-bold">{money(o.amount)}</span></Link></li>)}</ul>
+            ) : <p className="px-3 py-6 text-center text-sm text-muted">No orders yet.</p>}
           </div>
           <section aria-label="Recent notifications" className="pn !p-2">
             <div className="flex items-center justify-between px-3 pb-1 pt-3"><h2 className="font-display font-bold">Recent notifications</h2><Link href={dashHref(role, "notifications")} className="text-sm font-extrabold text-brand">View all</Link></div>
@@ -121,17 +139,17 @@ export function OverviewPage({ role }: { role: DashRole }) {
           </section>
         </div>
         <aside className="space-y-5" aria-label="Summary">
-          <WalletCard role={role} size="sm" actions={
+          <WalletCard role={role} size="sm" available={sum?.wallet.balance.amount} actions={
             <div className="grid grid-cols-2 gap-2.5">
               <Link href={dashHref(role, "wallet")} className="btn bs sm w-full justify-center">Deposit</Link>
               <Link href={dashHref(role, "wallet")} className="btn bl sm w-full justify-center">Withdraw</Link>
             </div>
           } />
           <Card title="Needs your attention">
-            {attention.map(([l, h, ic]) => (
+            {attention.map(([l, h, ic, v]) => (
               <Link key={l} href={h} className="flex items-center gap-3 border-t border-line py-2.5 text-sm first:border-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-brand"><Icon name={ic} size={18} /></span>
-                <span className="min-w-0 flex-1">{l}</span><b>0</b>
+                <span className="min-w-0 flex-1">{l}</span><b>{n(v)}</b>
               </Link>
             ))}
           </Card>

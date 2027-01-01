@@ -7,6 +7,7 @@ import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { StaffAccessProvider, useStaff } from "./StaffAccess";
 import { EmptyState } from "@/components/ui/primitives";
+import { AccountSummaryProvider } from "./account/Account";
 import { AdminSummaryProvider, useAdminSummary } from "./admin/SummaryContext";
 import { NAV, ROLE_LABEL, ROLE_ROOT, dashHref, type DashRole } from "./nav";
 
@@ -27,7 +28,7 @@ function SbRow({ icon, label, href, on, badge }: { icon: string; label: string; 
 /** Dashboard frame: site header, sidebar (drawer on small screens), breadcrumb trail and content area. */
 export function DashShell(p: { role: DashRole; children: ReactNode; logoUrl?: string }) {
   const frame = <StaffAccessProvider><DashFrame {...p} /></StaffAccessProvider>;
-  return p.role === "admin" ? <AdminSummaryProvider>{frame}</AdminSummaryProvider> : frame;
+  return p.role === "admin" ? <AdminSummaryProvider>{frame}</AdminSummaryProvider> : <AccountSummaryProvider>{frame}</AccountSummaryProvider>;
 }
 
 function DashFrame({ role, children, logoUrl }: { role: DashRole; children: ReactNode; logoUrl?: string }) {

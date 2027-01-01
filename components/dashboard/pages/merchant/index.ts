@@ -20,7 +20,7 @@ export const merchantPages: DashRegistry = {
   "": () => createElement(OverviewPage, { role }),
   orders: ({ rest }) => createElement(OrdersPage, { role, rest }),
   disputes: ({ rest }) => createElement(SellerDisputes, { role, rest }),
-  offers: () => createElement(OffersPage, { role }),
+  offers: ({ rest }) => createElement(OffersPage, { role, rest }),
   messages: () => createElement(MessagesPage, { role }),
   inventory: ({ rest }) => createElement(MerchantInventory, { rest }),
   wallet: ({ rest }) => (rest[0] === "setup" ? createElement(WalletSetup, { role }) : createElement(WalletPage, { role })),

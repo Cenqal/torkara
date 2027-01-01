@@ -1,17 +1,26 @@
-import { formatMoney } from "@/lib/format";
-import { Card, DashTitle, DataTable, Field, PendingButton, SelectField, Stat, StatGrid } from "../../ui";
+"use client";
+import { useState } from "react";
+import { Card, DashTitle, Stat, StatGrid } from "../../ui";
+import { AccountList, tile, tileMoney, useAccountSummary } from "../../account/Account";
+import { AdminForm, type FormField } from "../../admin/kit";
+import { accountService } from "@/lib/account/services";
+
+const FIELDS: readonly FormField[] = [
+  { name: "email", label: "Business email", type: "email", required: true, placeholder: "dealer@company.com" },
+  { name: "tier", label: "Price tier", type: "select", required: true, options: [["1", "Tier 1"], ["2", "Tier 2"], ["3", "Tier 3"]] },
+];
 
 export function DistributorDealers() {
+  const sum = useAccountSummary().data;
+  const [n, setN] = useState(0);
   return (
     <>
-      <DashTitle sub="Distributor · gold tick" actions={<PendingButton tone="outline" small>Export list</PendingButton>}>Dealer accounts</DashTitle>
-      <div className="mb-6"><StatGrid><Stat label="Dealers" value="0" /><Stat label="Pending invites" value="0" /><Stat label="Orders this month" value="0" /><Stat label="Trade volume" value={formatMoney(0)} /></StatGrid></div>
+      <DashTitle sub="Distributor · gold tick">Dealer accounts</DashTitle>
+      <div className="mb-6"><StatGrid><Stat label="Dealers" value={tile(sum, "dealers")} /><Stat label="Pending invites" value={tile(sum, "dealerInvites")} /><Stat label="Orders this month" value={tile(sum, "dealerOrders")} /><Stat label="Trade volume" value={tileMoney(sum, "tradeVolume")} /></StatGrid></div>
       <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
-        <Card><DataTable columns={["Dealer", "Tier", "Credit limit", "Status", ""]} min={560} empty={{ icon: "users", title: "No dealers yet", text: "Invite businesses to buy from you at trade prices." }} /></Card>
+        <div className="min-w-0"><AccountList key={n} role="distributor" resource="dealers" /></div>
         <Card title="Invite a dealer">
-          <Field label="Business email" type="email" placeholder="dealer@company.com" />
-          <SelectField label="Price tier" options={["Tier 1", "Tier 2", "Tier 3"]} />
-          <PendingButton className="mt-4">Send invite</PendingButton>
+          <AdminForm fields={FIELDS} grid="" submitLabel="Send invite" resetOnSuccess onSubmit={async (v) => { await accountService("dealers").create({ email: v.email, tier: Number(v.tier) }); setN((x) => x + 1); return { message: "Invite sent." }; }} />
           <p className="mt-2 text-xs text-muted">Dealers buy at trade prices and pay from their Tòrkárà Wallet.</p>
         </Card>
       </div>

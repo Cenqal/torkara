@@ -1,37 +1,41 @@
 "use client";
 import { useState } from "react";
-import { Card, DashTitle, DataTable, Field, PendingButton, SelectField, Stat, StatGrid } from "../../ui";
+import { Card, DashTitle, Stat, StatGrid } from "../../ui";
+import { AccountList, tile, useAccountSummary } from "../../account/Account";
+import { AdminForm, type FormField } from "../../admin/kit";
+import { accountService } from "@/lib/account/services";
+import { useAccountList } from "@/lib/account/hooks";
 
-const TYPES = ["Product discount", "Store-wide promotion", "Flash sale"];
+const TYPES = [["discount", "Product discount"], ["store_wide", "Store-wide promotion"], ["flash_sale", "Flash sale"]] as const;
 
 export function SellerPromotions() {
-  const [t, setT] = useState(TYPES[0]!);
-  const flash = t === "Flash sale";
+  const sum = useAccountSummary().data;
+  const [n, setN] = useState(0);
+  const [t, setT] = useState<string>("discount");
+  const flash = t === "flash_sale";
+  const products = useAccountList("products", { filters: { sellingMode: "fixed", status: "live" }, page: 1, pageSize: 100 });
+  const opts = (products.data?.items ?? []).map((p) => [p.reference, p.title] as const);
+  const fields: FormField[] = [
+    { name: "kind", label: "Type", type: "select", required: true, options: TYPES.map(([v, l]) => [v, l] as const) },
+    ...(t === "discount" || flash ? [{ name: "product", label: "Product", type: "select", required: true, options: opts } as FormField] : []),
+    ...(flash ? [{ name: "days", label: "Days in Flash Sales (1 to 7)", type: "number", required: true, min: 1, max: 7 } as FormField, { name: "value", label: "Discount (%)", type: "number", required: true, min: 1, max: 90 } as FormField]
+      : [{ name: "valueType", label: "Discount type", type: "select", required: true, options: [["percent", "Percentage off"], ["fixed", "Fixed amount off"]] } as FormField,
+         { name: "value", label: "Value", type: "number", required: true, min: 1 } as FormField,
+         { name: "startsAt", label: "Starts", type: "date", required: true } as FormField,
+         { name: "endsAt", label: "Ends", type: "date", required: true, check: (v, a) => (a.startsAt && v < a.startsAt ? "Must not be before the start date." : "") } as FormField]),
+  ];
   return (
     <>
       <DashTitle sub="Discounts, store-wide offers and flash sales for your products.">Promotions</DashTitle>
-      <div className="mb-6"><StatGrid><Stat label="Active" value="0" /><Stat label="Scheduled" value="0" /><Stat label="Awaiting approval" value="0" /><Stat label="Completed" value="0" /></StatGrid></div>
+      <div className="mb-6"><StatGrid><Stat label="Active" value={tile(sum, "promosActive")} /><Stat label="Scheduled" value={tile(sum, "promosScheduled")} /><Stat label="Awaiting approval" value={tile(sum, "promosAwaiting")} /><Stat label="Completed" value={tile(sum, "promosCompleted")} /></StatGrid></div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card title="Your promotions">
-          <DataTable columns={["Promotion", "Owner", "Applies to", "Value", "Funding", "Dates", "Status", ""]} min={820} empty={{ icon: "tag", title: "Nothing here yet", }} />
-        </Card>
+        <div className="min-w-0"><AccountList key={n} role="merchant" resource="seller-promotions" /></div>
         <Card title="Create a promotion">
-          <label className="mt-3 block text-sm text-muted">Type<select className="fld" value={t} onChange={(e) => setT(e.target.value)}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select></label>
-          {t === "Product discount" && <SelectField label="Product" options={["No fixed-price products"]} disabled />}
-          {flash && (
-            <fieldset className="mt-3">
-              <legend className="text-sm text-muted">Fixed-price products</legend>
-              <p className="mt-1 text-sm text-muted">Pick the products to put in Flash Sales. Choose how long each one stays, from 1 to 7 days.</p>
-              <div className="mt-2 rounded-xl border border-line"><div className="flex items-center justify-between gap-3 border-b border-line bg-tint px-3 py-2 text-xs font-bold text-muted"><span>Product</span><span>Days in Flash Sales (max 7)</span></div><p className="px-3 py-4 text-sm text-muted">No fixed-price products yet.</p></div>
-            </fieldset>
-          )}
-          <div className="grid gap-x-4 sm:grid-cols-2">
-            {!flash && <SelectField label="Discount type" options={["Percentage off", "Fixed amount off"]} />}
-            <Field label={flash ? "Discount (%)" : "Value"} type="number" placeholder="10" />
-            {!flash && <><Field label="Starts" type="date" /><Field label="Ends" type="date" /></>}
+          <div onChange={(e) => { const el = e.target as unknown as HTMLSelectElement; if (el.id === "af-kind") setT(el.value); }}>
+            <AdminForm key={t} fields={fields} initial={{ kind: t }} grid="sm:grid-cols-2" submitLabel={flash ? "Add to Flash Sales" : "Create promotion"} resetOnSuccess
+              onSubmit={async (v) => { await accountService("seller-promotions").create({ ...v, value: Number(v.value), days: v.days ? Number(v.days) : undefined }); setN((x) => x + 1); return { message: "Sent. The server decides whether it needs approval." }; }} />
           </div>
-          <p className="mt-2 text-xs text-muted">{flash ? "Each product keeps its own time in Flash Sales, up to seven days. Negotiation products can’t take part." : "Starts automatically. You fund the discount, so your settlement is reduced by it."} Only one promotion applies to a product at a time.</p>
-          <PendingButton className="mt-3">{flash ? "Add to Flash Sales" : "Create promotion"}</PendingButton>
+          <p className="mt-2 text-xs text-muted">{flash ? "Each product keeps its own time in Flash Sales, up to seven days. Negotiation products can’t take part." : "You fund the discount, so your settlement is reduced by it."} Only one promotion applies to a product at a time.</p>
         </Card>
       </div>
     </>

@@ -113,3 +113,8 @@ Loader policy: the full-screen loader shows when the site opens, on every reload
 ## Admin Dashboard backend readiness
 
 The Master Dashboard is frontend-complete: every list has columns, search, status tabs with counts, sorting and pagination; records open to a detail page with history and role-gated actions (confirm step and required reason); forms validate and call services; loading, empty, error and success states exist. Nothing is simulated: with no `NEXT_PUBLIC_API_BASE_URL` every call fails as "not connected", lists show their empty state, and actions say nothing was changed. Overview, sidebar badges and stat tiles read one `GET /admin/summary`. The full contract, endpoints, action list, open decisions and untestable items are in `docs/ADMIN_API.md`. Detail URLs are `/dashboard/admin/<section>/view/<resource>/<reference>`. New nav item: Staff (`/dashboard/admin/staff`). Six new proposed role actions in `lib/staff-roles.ts` need owner approval.
+
+## Account dashboards backend readiness (Individual, Merchant, Distributor)
+
+Orders, offers, disputes and returns, reviews, listings/inventory/catalogue, saved, garage, wallet (deposit, withdraw, PIN setup), messages, notifications, promotions, advertising, dealers, reports, and the Settings sections for payments, NIN, password, notification preferences and addresses are wired to typed services under `/me/...`. With no `NEXT_PUBLIC_API_BASE_URL` they show honest empty states and say nothing was changed. Contract, tile keys, endpoints, open decisions and gaps: `docs/ACCOUNT_API.md`. Role-based UI is convenience only; the server must enforce every rule.
+

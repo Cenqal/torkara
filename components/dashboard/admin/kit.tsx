@@ -23,7 +23,7 @@ export function errorText(e: unknown, fallback = "Something went wrong. Try agai
 
 /* ---------- Form fields ---------- */
 export interface FormField {
-  name: string; label: string; type?: "text" | "email" | "number" | "date" | "textarea" | "select";
+  name: string; label: string; type?: "text" | "email" | "number" | "date" | "textarea" | "select" | "password";
   options?: readonly (readonly [value: string, label: string])[];
   required?: boolean; min?: number; max?: number; maxLength?: number; placeholder?: string; rows?: number;
   /** Extra rule: return an error message or "". */
@@ -62,7 +62,7 @@ export function FieldControl({ f, value, error, onChange }: { f: FormField; valu
             <option value="" disabled>Choose…</option>
             {f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-        ) : <input {...common} type={f.type ?? "text"} inputMode={f.type === "number" ? "decimal" : undefined} min={f.min} max={f.max} maxLength={f.maxLength} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.target.value)} />}
+        ) : <input {...common} type={f.type ?? "text"} inputMode={f.type === "number" ? "decimal" : f.type === "password" && f.maxLength === 4 ? "numeric" : undefined} autoComplete={f.type === "password" ? "off" : undefined} min={f.min} max={f.max} maxLength={f.maxLength} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.target.value)} />}
       {error && <p id={`${id}-e`} className="ferr" role="alert">{error}</p>}
     </div>
   );

@@ -8,7 +8,7 @@ import type { AdminSettings, AdminSummary, DetailResponse, ListQuery, ListRespon
 export type LoadState = "loading" | "ready" | "unconnected" | "error";
 export interface Loaded<T> { state: LoadState; data: T | null; error: ApiError | null; reload: () => void }
 
-function useLoader<T>(fetcher: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[]): Loaded<T> {
+export function useLoader<T>(fetcher: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[]): Loaded<T> {
   const [s, setS] = useState<{ state: LoadState; data: T | null; error: ApiError | null }>({ state: "loading", data: null, error: null });
   const [n, setN] = useState(0);
   const f = useRef(fetcher); f.current = fetcher;
