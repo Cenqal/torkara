@@ -12,7 +12,7 @@ export function SellerLogin() {
     <AuthFrame deskHeading={false} eyebrow="SELLER CENTER" title="Sign in to your store" sub="Sign in to see your listings, orders and payouts."
       asideTitle="Sell spare parts to buyers across Africa." asideText="List your parts, reach verified buyers and get paid safely." pills={["Tòrkárà Shield", "Simple commission"]}
       back={{ href: "/seller", label: "About Seller Center" }}
-      asideExtra={<Link href="/seller/signup" className="mt-6 inline-block text-sm font-bold text-white underline">New here? Open a store</Link>}>
+      footLink={<Link href="/seller/signup" className="ml-auto text-sm font-bold text-white underline">New here? Open a store</Link>}>
       <NoSubmitForm>
         <p className="font-display text-xs font-bold tracking-widest text-spark">SIGN IN</p>
         <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">Welcome back. Ready to manage your store?</h2>
