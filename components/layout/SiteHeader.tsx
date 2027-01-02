@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useViewer } from "@/lib/session";
 import { dashHref } from "@/components/dashboard/nav";
 import { AccountMenu } from "./AccountMenu";
+import { SearchBox } from "./SearchBox";
 import { ProfileBadge } from "@/components/profile/ProfileBadge";
 import { HEADER_SYSTEMS, SYSTEM_ICONS } from "@/lib/content/categories";
 
@@ -34,10 +35,8 @@ function DrawerRow({ icon, label, href, onNavigate }: { icon: string; label: str
 }
 
 export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
-  const router = useRouter();
   const [menu, setMenu] = useState(false);
-  const [q, setQ] = useState("");
-  const drawerRef = useRef<HTMLElement>(null);
+    const drawerRef = useRef<HTMLElement>(null);
   const path = usePathname() ?? "";
   const onDash = path.startsWith("/dashboard");
   const viewer = useViewer();
@@ -55,11 +54,6 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
     };
   }, [menu]);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const term = q.trim();
-    router.push(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
-  };
   const close = () => setMenu(false);
 
   return (
@@ -73,21 +67,7 @@ export function SiteHeader({ cartCount = 0 }: { cartCount?: number }) {
             <Link href="/" className="mr-auto font-display text-2xl font-extrabold text-brand lg:mr-4 xl:mr-10" aria-label="Tòrkárà home">
               Tòrkárà<span className="text-spark">.</span>
             </Link>
-            <form onSubmit={submit} role="search" className="relative order-last w-full basis-full lg:order-none lg:mr-auto lg:w-auto lg:max-w-[820px] lg:basis-0 lg:flex-1">
-              <div className="flex overflow-hidden rounded-full border-[1.5px] border-line bg-panel focus-within:border-brand">
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  autoComplete="off"
-                  aria-label="Search"
-                  placeholder="Search parts, merchants, distributors or people"
-                  className="min-w-0 flex-1 bg-transparent px-5 py-3 text-sm outline-none focus-visible:!outline-none"
-                />
-                <button type="submit" className="m-1 flex h-9 w-11 items-center justify-center rounded-full bg-brand text-white hover:bg-[#1C46C4]" aria-label="Search" title="Search">
-                  <Icon name="search" size={18} />
-                </button>
-              </div>
-            </form>
+            <SearchBox />
             <span className="hidden w-4 shrink-0 lg:block xl:w-10" aria-hidden="true" />
             {viewer.kind !== "guest" && (
               <Link href={dashHref(viewer.kind === "individual" ? "buyer" : viewer.kind, "notifications")} className={ICON_BTN} aria-label="Notifications" title="Notifications">

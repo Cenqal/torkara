@@ -50,3 +50,7 @@ export async function listCampaignBanners(): Promise<CampaignBanner[]> {
 export async function listNotifications(): Promise<import("@/lib/types").AppNotification[]> {
   return [];
 }
+/** Sponsored-search parts for the searched words: live paid placements only, chosen and ordered by the server. */
+export async function listSponsoredSearch(_q: string): Promise<Product[]> {
+  return [];
+}

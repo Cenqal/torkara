@@ -118,3 +118,15 @@ export function FollowingHome({ products, suggested, limits }: { products: Produ
     </section>
   );
 }
+
+/** Paid sponsored-search placements for the searched words, shown above the organic results. Renders nothing when there are none. */
+export function SponsoredSearch({ parts }: { parts: Product[] }) {
+  if (!parts.length) return null;
+  return (
+    <div className="mb-6">
+      <SponsoredSection title="Sponsored parts" note="Paid placements for parts that match your search. Other results follow below.">
+        <div className="hg">{parts.map((p) => <div key={p.id} className="hgi"><div className="rounded-2xl ring-1 ring-[#F7D26A]"><p className="px-3 pt-2"><SponsoredLabel /></p><ProductCard product={p} /></div></div>)}</div>
+      </SponsoredSection>
+    </div>
+  );
+}
