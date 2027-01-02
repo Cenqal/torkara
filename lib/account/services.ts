@@ -53,6 +53,9 @@ export const walletService = {
   /** POST /me/wallet/withdrawals { amount, bankAccountReference, pin }: the server verifies the PIN, limits and balance. */
   withdraw: (amount: number, bankAccountReference: string, pin: string, idempotencyKey = newIdempotencyKey()) =>
     apiRequest<ActionResponse>("POST", "/me/wallet/withdrawals", { body: { amount, bankAccountReference, pin }, idempotencyKey }),
+  /** POST /me/wallet/pin { currentPin, newPin }: the server checks the current PIN (with attempt limits) and stores only a hash. */
+  changePin: (currentPin: string, newPin: string, idempotencyKey = newIdempotencyKey()) =>
+    apiRequest<ActionResponse>("POST", "/me/wallet/pin", { body: { currentPin, newPin }, idempotencyKey }),
 };
 export const uploadService = {
   /** POST /me/uploads (multipart). Never treat a file as uploaded until this resolves. */

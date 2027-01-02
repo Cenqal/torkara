@@ -22,6 +22,13 @@ export function PasswordForm() {
   return <AdminForm fields={f} grid="" tone="outline" submitLabel="Change password" resetOnSuccess onSubmit={async (v) => { await profileService.changePassword(v.current!, v.next!); return { message: "Password changed." }; }} />;
 }
 
+const four = (v: string) => (/^\d{4}$/.test(v) ? "" : "Enter your 4-digit PIN.");
+const PIN_FIELDS: FormField[] = [
+  { name: "current", label: "Current PIN", type: "pin", required: true, check: four },
+  { name: "next", label: "New PIN", type: "pin", required: true, check: four },
+  { name: "again", label: "Confirm new PIN", type: "pin", required: true, check: (v, a) => four(v) || (v !== a.next ? "The two PINs do not match." : "") },
+];
+
 /** Withdrawal accounts (max 2, masked by the server) and the wallet PIN status. */
 export function PaymentsSection({ role }: { role: DashRole }) {
   const w = useWallet();
@@ -61,6 +68,7 @@ export function PaymentsSection({ role }: { role: DashRole }) {
       <h3 className="mt-6 font-display text-base font-bold">Wallet PIN</h3>
       <p className="text-sm text-muted">Your 4-digit PIN approves every withdrawal and wallet purchase. <span className="chip">{w.data ? (w.data.pinSet ? "Set" : "Not set") : "—"}</span></p>
       {w.data && !w.data.pinSet && <Link href={dashHref(role, "wallet/setup")} className="btn bs mt-3">Set up your wallet PIN</Link>}
+      {w.data?.pinSet && <AdminForm fields={PIN_FIELDS} grid="" submitLabel="Change PIN" resetOnSuccess onSubmit={async (v) => { await walletService.changePin(v.current!, v.next!); return { message: "PIN changed." }; }} />}
     </div>
   );
 }
