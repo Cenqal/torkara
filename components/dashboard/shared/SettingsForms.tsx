@@ -16,7 +16,7 @@ export function NinForm() {
 export function PasswordForm() {
   const f: FormField[] = [
     { name: "current", label: "Current password", type: "password", required: true },
-    { name: "next", label: "New password", type: "password", required: true, check: (v) => (v.length < 10 ? "Use at least 10 characters." : "") },
+    { name: "next", label: "New password", type: "password", required: true, check: (v) => (v.length < 8 ? "Use at least 8 characters." : "") },
     { name: "again", label: "Repeat new password", type: "password", required: true, check: (v, a) => (v !== a.next ? "The passwords do not match." : "") },
   ];
   return <AdminForm fields={f} grid="" tone="outline" submitLabel="Change password" resetOnSuccess onSubmit={async (v) => { await profileService.changePassword(v.current!, v.next!); return { message: "Password changed." }; }} />;

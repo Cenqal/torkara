@@ -43,7 +43,7 @@ Query: `search, tab, page, pageSize, sort, dir`, plus filters. Response `{items,
 - `POST /me/products` body: title, partNumber?, sku?, vehicleType, category, fits[], condition (New|Tokunbo (Used)), description?, location?, shipment{weightKg,lengthCm,widthCm,heightCm,unitsPerPackage}, sellingMode (individual: always `offer`), price, stock, moq?, bulkTiers?, imageReferences[], `submitForReview`.
 - `POST /me/disputes {orderReference,category,description,evidenceReferences[]}`; server checks ownership, delivered state and the 5-day window.
 - `GET /me/reviews/summary`, `GET /me/reports?days=7|30|90`, `GET /me/reports/export?days=` (CSV), `PUT /me/offer-rules`.
-- `PUT /me/profile`, `POST /me/password {current,next}` (min 10 chars shown in the UI), `POST /me/identity {nin}` (stored encrypted, never echoed), `GET|PUT /me/notification-preferences`.
+- `PUT /me/profile`, `POST /me/password {current,next}` (min 8 chars, as shown in the UI), `POST /me/identity {nin}` (stored encrypted, never echoed), `GET|PUT /me/notification-preferences`.
 
 ## Open decisions for the owner
 VAT switch wording and VAT by jurisdiction (pending professional tax confirmation); Bachs.io deposit methods (card, transfer, USSD are placeholders in the UI). Decided rules are in `docs/DECISIONS.md`.

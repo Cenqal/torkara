@@ -10,7 +10,7 @@ Status: **contract only. The UI for sign-in, sign-up, reset, terms review and st
 - **Email verification:** a 6-digit code (same pattern as password reset), not a link. Approved.
 - **Seller email timing:** a seller does not need a verified email to submit the Seller Center form. The email must be verified before the application is reviewed; the review queue shows only applications with a verified email.
 - **Email provider:** Resend (transactional email: verification and reset codes, staff invitations, notices). **No phone or SMS verification**, at launch or as a requirement; the phone number stays an optional contact field and no SMS provider is needed.
-- **Passwords:** Argon2id (or bcrypt at a strong cost). Minimum 10 characters (the UI already says so). Check against common-password lists. Never log or return them.
+- **Passwords:** Argon2id (or bcrypt at a strong cost). Minimum 8 characters (the sign-up, reset and Settings forms all say so); the server may require more. Check against common-password lists. Never log or return them.
 
 ## Common rules
 - `GET /auth/csrf` returns `{token}` and sets the CSRF cookie. Send it as `X-CSRF-Token` on every POST, PUT and DELETE (the client already does this).
@@ -32,13 +32,14 @@ Status: **contract only. The UI for sign-in, sign-up, reset, terms review and st
 | Password reset | `POST /auth/reset/request {email}`, `POST /auth/reset/verify {email,code}` → `{resetToken}` (single use, 15 min), `POST /auth/reset/complete {resetToken,password}` | Matches the existing three-step page. Completing revokes every other session. Generic responses. |
 | Change password | `POST /me/password {current,next}` | Revokes other sessions. |
 | Sessions | `GET /me/sessions`, `DELETE /me/sessions/{reference}` | Optional "where you are signed in". |
-| Staff invitation | `POST /admin/staff/invitations {email,role}` (exists in the admin contract) | Admin only. The email holds a single-use, 72-hour link. Accepting it sets a password and enrols TOTP. The invited role is never editable by the invitee. |
+| Staff invitation | `POST /admin/staff/invitations {email,role}` (exists in the admin contract); `POST /staff/invitations/accept {token,password}` | Admin only to invite. The email holds a single-use, 72-hour link of the form `/staff/invite#token=…`; the token is in the URL fragment (never sent to a server or logs) and the page removes it from the address bar at once. Accepting sets the password and opens a partial session that can only enrol TOTP. The invited role is never editable by the invitee. |
 | Staff sign-in | `POST /staff/signin {email,password}` → `{requires:"totp"}`; `POST /staff/totp {code}` | Staff use separate endpoints and cookie scope; idle and absolute limits above. Failed attempts lock the account and notify admins. |
-| Staff enrolment | `POST /staff/totp/enrol/start` → `{otpauthUri}`, `POST /staff/totp/enrol/confirm {code}` → `{backupCodes}` | Shown once. |
+| Staff enrolment | `POST /staff/totp/enrol/start` → `{secret,otpauthUri}`, `POST /staff/totp/enrol/confirm {code}` → `{backupCodes}` | Shown once. Also used when sign-in returns `requires:"totp_enrolment"` (the UI sends the user to `/staff/invite` with no token, at the authenticator step). |
 
 ## Frontend behaviour (already built or required)
-- Built: sign-in, sign-up, seller sign-in and sign-up, reset (email, code, new password), terms review, staff route. Forms validate but do not submit anywhere yet.
-- **Missing UI, needed for the decisions above:** an "Enter your email code" step after sign-up (6 boxes, same pattern as reset; for sellers it appears after submitting, with a resend option), the TOTP step on staff sign-in, TOTP enrolment for invited staff, and the staff invitation acceptance page. The access gate in the UI is convenience; the server returns `terms_required` or `email_unverified` (`403`) and must not rely on the UI.
+- Built: sign-in, sign-up, seller sign-in and sign-up, reset (email, code, new password), terms review. Those forms validate but do not submit anywhere yet.
+- Built and wired to `lib/auth/services.ts` (they call the endpoints above and show "This is not available yet. Nothing was changed." until a server exists): `/verify-email` (email plus 6-digit code, resend), staff sign-in with the authenticator step (`/staff/signin`), and the staff invitation page with password, authenticator enrolment and backup codes (`/staff/invite`). Backup codes are 10 single-use 6-digit numbers (so they fit the same six boxes); `POST /staff/totp` must accept either an authenticator code or an unused backup code, and mark a used backup code as spent.
+- **Still to connect:** after sign-up the server should send the user to `/verify-email` (for sellers, after submitting); `email_unverified` on sign-in should do the same. Sign-up and sign-in forms do not call the server yet. The access gate in the UI is convenience; the server returns `terms_required` or `email_unverified` (`403`) and must not rely on the UI.
 - The UI must never store credentials, must clear in-memory CSRF on sign-out, and must treat any `401` as signed out.
 
 ## Decisions still needed

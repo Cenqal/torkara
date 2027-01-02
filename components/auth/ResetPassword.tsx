@@ -1,52 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PasswordInput } from "@/components/ui/PasswordField";
 import { PendingButton } from "@/components/ui/primitives";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { NoSubmitForm } from "@/components/auth/NoSubmitForm";
 import { Fld, PasswordRules, Section } from "@/components/auth/formkit";
+import { CodeBoxes } from "@/components/auth/CodeBoxes";
 
 const STEPS = ["Email", "Code", "New password"] as const;
-
-/** Six one-digit boxes for the reset code, with auto-advance, arrow keys, backspace and paste. */
-function CodeBoxes({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const refs = useRef<(HTMLInputElement | null)[]>([]);
-  const put = (from: number, digits: string) => {
-    const next = [...value];
-    for (let k = 0; k < digits.length && from + k < 6; k++) next[from + k] = digits.charAt(k);
-    onChange(next);
-    refs.current[Math.min(from + digits.length, 5)]?.focus();
-  };
-  const key = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); refs.current[i - 1]?.focus(); }
-    else if (e.key === "ArrowRight" && i < 5) { e.preventDefault(); refs.current[i + 1]?.focus(); }
-    else if (e.key === "Backspace" && !value[i] && i > 0) { e.preventDefault(); const next = [...value]; next[i - 1] = ""; onChange(next); refs.current[i - 1]?.focus(); }
-  };
-  const paste = (i: number, e: ClipboardEvent<HTMLInputElement>) => {
-    const digits = e.clipboardData.getData("text").replace(/\D/g, "");
-    if (!digits) return;
-    e.preventDefault();
-    put(i, digits);
-  };
-  return (
-    <div className="mt-2 grid grid-cols-6 gap-2" role="group" aria-label="6-digit reset code">
-      {value.map((d, i) => (
-        <input key={i} ref={(el) => { refs.current[i] = el; }} className="fld !mt-0 aspect-square !px-0 text-center font-display text-xl font-extrabold"
-          type="text" inputMode="numeric" pattern="[0-9]" maxLength={1} autoComplete={i === 0 ? "one-time-code" : "off"}
-          aria-label={`Digit ${i + 1} of 6`} value={d}
-          onChange={(e) => {
-            const digits = e.target.value.replace(/\D/g, "");
-            if (!digits) { const next = [...value]; next[i] = ""; onChange(next); return; }
-            put(i, digits);
-          }}
-          onKeyDown={(e) => key(i, e)} onPaste={(e) => paste(i, e)}
-        />
-      ))}
-    </div>
-  );
-}
 
 /** Three-step password recovery: email, 6-digit code, then the new password twice. Nothing is sent anywhere yet: sending and checking the code, and resetting, need the authentication service. */
 export function ResetPassword() {
@@ -104,7 +67,7 @@ export function ResetPassword() {
       {step === 2 && (
         <form noValidate onSubmit={(e) => { e.preventDefault(); if (codeOk) go(3); }}>
           <Section title="Confirm the code" hint="Check your inbox for the 6-digit code.">
-            <CodeBoxes value={code} onChange={setCode} />
+            <CodeBoxes label="6-digit reset code" value={code} onChange={setCode} />
           </Section>
           <div className="mt-6"><button type="submit" className="btn bs w-full" disabled={!codeOk}>Confirm code</button></div>
           <button type="button" className="btn bl mt-3 w-full" onClick={() => go(1)}>Use a different email</button>
