@@ -23,7 +23,7 @@ const SECTIONS: Record<StaffRole, readonly string[] | "all"> = {
 };
 
 export type StaffAction = "seller.decide" | "listing.decide" | "user.restore" | "dispute.decide" | "vat.save" | "announcement.post" | "settings.edit" | "export.csv" | "profile.moderate" | "staff.assign"
-  // Proposed, not yet decided by the owner (docs/ADMIN_API.md, "Open decisions"):
+  // "order.intervene" is approved as admin-only (docs/DECISIONS.md). The rest are proposals still awaiting the owner:
   | "order.intervene" | "money.decide" | "report.resolve" | "review.remove" | "delivery.manage" | "campaign.manage";
 
 const ACTIONS: Record<StaffRole, readonly StaffAction[] | "all"> = {
