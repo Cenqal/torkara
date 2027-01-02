@@ -22,7 +22,7 @@ Binding for the backend. The UI only reflects these; the server enforces them.
 
 **Dealers.** Two separate attributes. Verification status: Invited, Verified, Authorized. Price tier: Tier 1, 2, 3. Tòrkárà independently verifies and approves dealers and assigns price tiers in the admin Dealer applications screen (`dealer.decide`, Admin only); every approval, rejection and tier change records the administrator and a required reason. An invitation grants neither verification nor pricing. Verified distributors and Tòrkárà admins may invite; the inviter is recorded. Dealer status never grants distributor privileges and stays separate from the merchant, distributor and official-store badges.
 
-**Authentication (2027-01-02).** Server-side sessions in HttpOnly cookies. Customers and sellers: 24 hours idle, 7 days absolute; staff: 2 hours idle, 8 hours absolute (owner's answer read as idle and absolute; confirm if you meant otherwise). Authenticator-app second factor required for all staff. The dashboard needs only a verified email and accepted terms; the wallet PIN, identity (NIN) and seller verification are asked when needed. Full contract: `docs/AUTH_API.md`.
+**Authentication (2027-01-02).** Server-side sessions in HttpOnly cookies. Customers and sellers: 24 hours idle, 7 days absolute; staff: 2 hours idle, 8 hours absolute (owner's answer read as idle and absolute; confirm if you meant otherwise). Authenticator-app second factor required for all staff. The dashboard needs only a verified email and accepted terms; the wallet PIN, identity (NIN) and seller verification are asked when needed. Email verification is a 6-digit code. A seller may submit without verifying, but the application is reviewed only after the email is verified. Email provider: Resend. No phone or SMS verification is required. Full contract: `docs/AUTH_API.md`.
 
 **Earlier.** 5-day return and fitment window; conditions New and Tokunbo (Used) only; platform coupons only.
 
@@ -32,3 +32,4 @@ The audit trail and server-side authorization are mandatory backend requirements
 ## Still open
 1. VAT rules per jurisdiction (tax professional).
 2. `dealer.decide` is Admin only for now; widen it (for example to Moderator for verification only) if you want.
+3. Resend sender domain and addresses (and DNS records).
