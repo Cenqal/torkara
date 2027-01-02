@@ -92,19 +92,20 @@ export const RESOURCES: Defs = {
     ],
   },
   orders: {
-    label: "Orders", slug: "orders", searchPlaceholder: "Search orders", tabs: tabs("open", "returns", "completed", "cancelled"),
+    label: "Orders", slug: "orders", searchPlaceholder: "Search orders", tabs: tabs("open", "escalated", "returns", "completed", "cancelled"),
     columns: [
       { label: "Order", sort: "reference", cell: (r) => r.reference }, { label: "Item", cell: (r) => r.itemSummary }, { label: "Buyer", cell: (r) => r.buyerName }, { label: "Seller", cell: (r) => r.sellerName },
       { label: "Amount", sort: "amount", cell: (r) => money(r.amount) }, { label: "Status", cell: st }, { label: "Intervene", cell: (r) => <Link className="font-extrabold text-brand" href={dashHref("admin", `orders/view/orders/${encodeURIComponent(r.reference)}`)}>{r.interventionOpen ? "In progress" : "Open"}</Link> },
     ],
     defaultSort: { sort: "createdAt", dir: "desc" }, empty: { icon: "package", title: "No orders yet" }, min: 820,
-    detail: (r) => [["Item", r.itemSummary], ["Buyer", r.buyerName], ["Seller", r.sellerName], ["Amount", money(r.amount)], ["Shield", humanize(r.shield)], ["Intervention open", yes(r.interventionOpen)]],
+    detail: (r) => [["Item", r.itemSummary], ["Buyer", r.buyerName], ["Seller", r.sellerName], ["Amount", money(r.amount)], ["Shield", humanize(r.shield)], ["Intervention open", yes(r.interventionOpen)], ["Escalated to an admin", yes(!!r.escalated)]],
     actions: [
       { key: "pause-shield", label: "Pause protected payment", tone: "outline", permission: "order.intervene", when: (r) => r.shield === "protected", title: "Pause the protected payment?", text: "The payment stays protected and is not released until you resume it.", reason: "required" },
       { key: "resume-shield", label: "Resume protected payment", tone: "outline", permission: "order.intervene", when: (r) => r.shield === "paused", title: "Resume the protected payment?", reason: "required" },
       { key: "cancel", label: "Cancel order", tone: "danger", permission: "order.intervene", when: (r) => r.status === "awaiting_shipment", title: "Cancel this order?", text: "The buyer is refunded by the backend according to the rules. Large amounts may need a second approval.", reason: "required", confirmLabel: "Cancel order" },
       { key: "refund", label: "Refund buyer", tone: "danger", permission: "money.decide", when: (r) => r.shield === "protected" || r.shield === "paused", title: "Refund the buyer?", text: "The amount and limits are checked by the backend. Large amounts may need a second approval.", reason: "required", confirmLabel: "Refund" },
-      { key: "add-note", label: "Add a note", tone: "outline", permission: "order.intervene", title: "Add a note", text: "Visible to staff only.", reason: "required", confirmLabel: "Save note" },
+      { key: "add-note", label: "Add a note", tone: "outline", permission: "order.note", title: "Add a note", text: "Visible to staff only. A note does not change the order.", reason: "required", confirmLabel: "Save note" },
+      { key: "escalate", label: "Escalate to an admin", tone: "outline", permission: "order.escalate", when: (r) => !r.escalated, title: "Escalate this order to an admin?", text: "An admin reviews it and decides what to do. Escalating does not change the order or the payment.", reason: "required", confirmLabel: "Escalate" },
     ],
   },
   shipments: {
@@ -171,12 +172,14 @@ export const RESOURCES: Defs = {
     ],
   },
   reports: {
-    label: "Reports and support", slug: "reports", searchPlaceholder: "Search reports", tabs: tabs("open", "in_progress", "closed"),
+    label: "Reports and support", slug: "reports", searchPlaceholder: "Search reports", tabs: tabs("open", "in_progress", "escalated", "returned", "closed"),
     columns: [{ label: "Report", cell: (r) => r.reference }, { label: "About", cell: (r) => `${kind(r.kind)}: ${r.subject}` }, { label: "Reported by", cell: (r) => r.reporterName }, { label: "Assigned to", cell: (r) => r.assignee ?? "—" }, { label: "Status", cell: st }],
     defaultSort: { sort: "createdAt", dir: "asc" }, empty: { icon: "flag", title: "Nothing here." }, min: 720,
     detail: (r) => [["About", `${kind(r.kind)}: ${r.subject}`], ["Reported by", r.reporterName], ["Reason", r.reason], ["Assigned to", r.assignee ?? "—"]],
     actions: [
-      { key: "assign-me", label: "Take this report", tone: "outline", permission: "report.resolve", when: (r) => r.status === "open", title: "Take this report?", reason: "none" },
+      { key: "escalate", label: "Escalate to Support", tone: "outline", permission: "report.escalate", when: (r) => r.status === "open" || r.status === "in_progress" || r.status === "returned", title: "Escalate this report to Support?", text: "Support decides and closes it. You cannot close a report.", reason: "required", confirmLabel: "Escalate" },
+      { key: "assign-me", label: "Take this report", tone: "outline", permission: "report.resolve", when: (r) => r.status === "open" || r.status === "escalated", title: "Take this report?", reason: "none" },
+      { key: "return", label: "Return to a moderator", tone: "outline", permission: "report.resolve", when: (r) => r.status === "escalated", title: "Return this report to a moderator?", text: "Explain what the moderator should look at or do next. The explanation is saved with the report.", reason: "required", confirmLabel: "Return report" },
       { key: "resolve", label: "Close report", permission: "report.resolve", when: (r) => r.status !== "closed", title: "Close this report", text: "Say what was done.", reason: "required", confirmLabel: "Close report" },
       { key: "reopen", label: "Reopen", tone: "outline", permission: "report.resolve", when: (r) => r.status === "closed", title: "Reopen this report?", reason: "required" },
     ],
@@ -253,12 +256,28 @@ export const RESOURCES: Defs = {
   },
   "promotion-requests": {
     label: "Requests", slug: "promotions", tabs: tabs("waiting", "approved", "rejected"),
-    columns: [{ label: "Seller", cell: (r) => r.sellerName }, { label: "Product", cell: (r) => r.productTitle }, { label: "Discount", cell: (r) => r.discount }, { label: "Dates", cell: (r) => `${D(r.startsAt)} to ${D(r.endsAt)}` }, { label: "Status", cell: st }],
+    columns: [{ label: "Seller", cell: (r) => r.sellerName }, { label: "Product", cell: (r) => r.productTitle }, { label: "Requested discount", cell: (r) => `${r.requestedPercent}%` }, { label: "Dates", cell: (r) => `${D(r.startsAt)} to ${D(r.endsAt)}` }, { label: "Status", cell: st }],
     empty: { title: "No requests to review." }, min: 640,
-    detail: (r) => [["Seller", r.sellerName], ["Product", r.productTitle], ["Discount", r.discount], ["Dates", `${D(r.startsAt)} to ${D(r.endsAt)}`]],
+    detail: (r) => [["Seller", r.sellerName], ["Product", r.productTitle], ["Requested discount", `${r.requestedPercent}% off`], ["Dates", `${D(r.startsAt)} to ${D(r.endsAt)}`], ["Decision", r.status === "waiting" ? "Waiting" : humanize(r.status)], ["Decided by", r.decidedBy ?? "—"], ["Decided on", r.decidedAt ? fmtDateTime(r.decidedAt) : "—"], ["Reason", r.decisionReason ?? "—"]],
     actions: [
-      { key: "approve", label: "Approve", permission: "campaign.manage", when: (r) => r.status === "waiting", title: "Approve this request?", reason: "none" },
-      { key: "reject", label: "Reject", tone: "danger", permission: "campaign.manage", when: (r) => r.status === "waiting", title: "Reject this request?", reason: "required" },
+      { key: "approve", label: "Approve", permission: "promotion.approve", when: (r) => r.status === "waiting", title: "Approve this discount?", text: "Discounts above 30% and up to 50% need an admin's approval. The server records who approved it, the product, the discount and the time.", reason: "optional", confirmLabel: "Approve" },
+      { key: "reject", label: "Reject", tone: "danger", permission: "promotion.approve", when: (r) => r.status === "waiting", title: "Reject this discount?", text: "The seller is told why.", reason: "required", confirmLabel: "Reject" },
+    ],
+  },
+  dealers: {
+    label: "Dealer applications", slug: "sellers", searchPlaceholder: "Search dealers", tabs: tabs("invited", "submitted", "verified", "authorized", "rejected", "suspended"),
+    columns: [{ label: "Dealer", sort: "businessName", cell: (r) => r.businessName }, { label: "Invited by", cell: (r) => r.invitedByName }, { label: "Country", cell: (r) => r.country }, { label: "Price tier", cell: (r) => (r.priceTier ? `Tier ${r.priceTier}` : "Not assigned") }, { label: "Status", cell: st }],
+    defaultSort: { sort: "createdAt", dir: "asc" }, empty: { icon: "users", title: "No dealer applications", text: "Dealers invited by distributors appear here." }, min: 720,
+    detail: (r) => [["Business", r.businessName], ["Contact", r.contactName], ["Country", r.country], ["Invited by", `${r.invitedByName} (${r.invitedByReference})`], ["Status", humanize(r.status)], ["Price tier", r.priceTier ? `Tier ${r.priceTier}` : "Not assigned"], ["Submitted", r.submittedAt ? fmtDateTime(r.submittedAt) : "Not submitted yet"],
+      ["Verification documents", r.documents.length === 0 ? "None submitted" : <ul key="d" className="space-y-1">{r.documents.map((d) => <li key={d.label}>{d.viewUrl ? <a className="font-extrabold text-brand" href={d.viewUrl} target="_blank" rel="noopener noreferrer">{d.label}</a> : d.label} · {humanize(d.status)}</li>)}</ul>],
+      ["Last decision", r.decidedBy ? `${r.decidedBy}, ${r.decidedAt ? fmtDateTime(r.decidedAt) : ""}${r.decisionReason ? `: ${r.decisionReason}` : ""}` : "None yet"]],
+    actions: [
+      { key: "verify", label: "Approve as verified", permission: "dealer.decide", when: (r) => r.status === "submitted" || r.status === "in_review", title: "Approve this dealer as verified?", text: "Verification does not set a price tier. Assign the tier separately.", reason: "required", confirmLabel: "Approve" },
+      { key: "reject", label: "Reject", tone: "danger", permission: "dealer.decide", when: (r) => r.status === "submitted" || r.status === "in_review", title: "Reject this application?", text: "The dealer and the distributor are told why.", reason: "required", confirmLabel: "Reject" },
+      { key: "authorize", label: "Give Authorized status", tone: "outline", permission: "dealer.decide", when: (r) => r.status === "verified", title: "Give this dealer Authorized status?", text: "For a defined relationship or product authorization agreed with Tòrkárà.", reason: "required", confirmLabel: "Authorize" },
+      { key: "set-tier", label: "Assign price tier", tone: "outline", permission: "dealer.decide", when: (r) => r.status === "verified" || r.status === "authorized", title: "Assign a price tier", text: "This sets the trade pricing the dealer sees.", reason: "required", fields: [{ name: "tier", label: "Price tier", type: "select", required: true, options: [["1", "Tier 1"], ["2", "Tier 2"], ["3", "Tier 3"]] }], confirmLabel: "Save tier" },
+      { key: "suspend", label: "Suspend", tone: "danger", permission: "dealer.decide", when: (r) => r.status === "verified" || r.status === "authorized", title: "Suspend this dealer?", reason: "required" },
+      { key: "restore", label: "Restore", tone: "outline", permission: "dealer.decide", when: (r) => r.status === "suspended", title: "Restore this dealer?", reason: "required" },
     ],
   },
   "flash-sales": {

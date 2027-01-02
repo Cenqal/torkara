@@ -372,7 +372,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "- Flash sale: pick individual fixed-price products, set the discount and choose how long each product stays in Flash Sales, up to seven days.",
    "Discounts apply automatically. Buyers do not need a code.",
    "## Rules",
-   "- No discount can be more than 50% off a product.",
+   "- Discounts up to 30% off need no approval. A discount above 30% and up to 50% off waits for Admin approval before it starts. No discount can be more than 50% off a product.",
    "- Only one promotion applies to a product at a time, the one with the lowest price. Promotions do not stack.",
    "- Negotiation products and negotiated prices are never discounted.",
    "- You can pause, resume or end your own discounts at any time. A flash sale can be ended.",

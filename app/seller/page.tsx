@@ -16,7 +16,7 @@ const BENEFITS = [
 const WHY = [
   ["Buyers who are ready", "Buyers search by part number, vehicle type, system, make, model and year, so they arrive with intent."],
   ["Sell your way", "List a Normal product at a fixed price, or open it to Negotiation. Buyers send offers and you accept, reject or counter."],
-  ["Promote your parts", "Run product discounts, store-wide offers and flash sales. You set the discount, up to 50% off. For a flash sale, pick individual fixed-price products and how long each stays, up to seven days."],
+  ["Promote your parts", "Run product discounts, store-wide offers and flash sales. You set the discount: up to 30% starts straight away, and 30% to 50% needs Admin approval. Nothing goes above 50% off. For a flash sale, pick individual fixed-price products and how long each stays, up to seven days."],
   ["Advertise with approval first", "Apply for a homepage, category or search banner. The fee is taken from your wallet only after Tòrkárà approves it."],
   ["Know who pays for a discount", "Your own promotions come off your payout. In Tòrkárà-funded campaigns, Tòrkárà covers its share and you only cover yours."],
   ["Paid safely", "Each payment is protected for five days after delivery, then the seller’s proceeds are released."],

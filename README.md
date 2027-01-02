@@ -80,7 +80,7 @@ Until accounts exist the Master Dashboard opens as Full admin; pass the signed-i
 - **Homepage banner management (approved, not yet built).** Authorised staff will manage the public banner below Shop by Category (announcements and advertisements, scrolling right to left): create, edit, activate, deactivate and reorder messages. This is separate from inbox announcements (Announcements page), which post to users' notification inboxes. Today the banner shows fixed platform messages (`components/layout/AnnouncementTicker.tsx`).
 - **Wallet deposit methods.** The Deposit card shows Card / Bank transfer / USSD as the approved design. These are not confirmed payment capabilities. Reconcile them with the methods Bachs.io actually supports per country once integration is final.
 - **Staff roles.** Four fixed roles in `lib/staff-roles.ts`. The Master Dashboard opens as Full admin until backend authentication supplies the signed-in staff member's role; restrictions only take effect then, and the backend must enforce them.
-- **Admin Orders "Intervene".** Proposed action `order.intervene` (admin only) is in the matrix; the owner must confirm who may intervene and the approval limits (docs/ADMIN_API.md).
+- **Admin Orders "Intervene".** `order.intervene` is Admin only (approved, docs/DECISIONS.md). Approval limits are ₦100,000 for refunds and ₦250,000 for payouts, configurable in Platform settings. Audit trail and server-side authorization are mandatory backend requirements (docs/ADMIN_API.md).
 
 ## Sign-in flow states built for review
 

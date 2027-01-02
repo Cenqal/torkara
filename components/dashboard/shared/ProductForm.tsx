@@ -83,7 +83,7 @@ export function ProductForm({ role, onSaved }: { role: DashRole; onSaved?: (refe
     num("Units in one package", "unitsPerPackage", { min: 1, placeholder: "1" }),
     ...(ind ? [] : [{ name: "sellingMode", label: "How do you want to sell this?", type: "select", required: true, options: [["fixed", "Normal product: fixed price"], ["offer", "Negotiation: buyers send their price"]] } as FormField]),
     num(dist ? "Unit price (NGN)" : ind ? "Asking price (NGN)" : "Price (NGN)", "price", { required: true, min: 1 }),
-    ...(ind ? [] : [num("Stock", "stock", { required: true, min: 0 })]),
+    ...(ind ? [] : [num("Stock", "stock", { required: true, min: 0 }), num("Low stock alert level (optional)", "lowStockThreshold", { min: 0, placeholder: "Platform default" })]),
     ...(dist ? [num("Minimum order quantity", "moq", { required: true, min: 1 }), num("Bulk tier: from quantity (optional)", "tierQty", { min: 2 }), num("Bulk tier: unit price (optional)", "tierPrice", { min: 1, check: (v, a) => (a.tierQty && !v ? "Enter the tier unit price." : "") })] : []),
   ];
   const body = (v: Record<string, string>, submitForReview: boolean) => {
@@ -94,7 +94,7 @@ export function ProductForm({ role, onSaved }: { role: DashRole; onSaved?: (refe
       fits: [{ make: v.fitMake, model: v.fitModel, yearFrom: Number(v.fitYearFrom), yearTo: n("fitYearTo") }], condition: v.condition,
       description: v.description || undefined, location: ind ? { state: v.state, city: v.city } : undefined,
       shipment: { weightKg: n("weightKg"), lengthCm: n("lengthCm"), widthCm: n("widthCm"), heightCm: n("heightCm"), unitsPerPackage: n("unitsPerPackage") ?? 1 },
-      sellingMode: ind ? "offer" : v.sellingMode, price: n("price"), stock: ind ? 1 : n("stock"), moq: n("moq"),
+      sellingMode: ind ? "offer" : v.sellingMode, price: n("price"), stock: ind ? 1 : n("stock"), lowStockThreshold: ind ? undefined : n("lowStockThreshold"), moq: n("moq"),
       bulkTiers: v.tierQty ? [{ minQuantity: n("tierQty"), unitPrice: n("tierPrice") }] : undefined,
       imageReferences: images.current, submitForReview,
     };

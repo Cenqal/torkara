@@ -42,6 +42,7 @@ export interface OrderRecord extends AdminRecordBase {
   itemSummary: string; buyerName: string; sellerName: string; amount: AdminMoney;
   status: "awaiting_shipment" | "shipped" | "delivered" | "return_requested" | "completed" | "refunded" | "cancelled";
   shield: "protected" | "paused" | "released" | "refunded"; interventionOpen: boolean;
+  /** Set when Support escalated the order to an admin (`escalate` action). */ escalated?: boolean;
 }
 export interface ShipmentRecord extends AdminRecordBase {
   orderReference: string; merchantName: string; option: string; charge: AdminMoney; waybill?: string;
@@ -69,7 +70,8 @@ export interface WithdrawalRecord extends AdminRecordBase {
 }
 export interface ReportRecord extends AdminRecordBase {
   kind: "listing" | "seller" | "profile" | "support"; subject: string; reporterName: string; reason: string;
-  status: "open" | "in_progress" | "closed"; assignee?: string;
+  status: "open" | "in_progress" | "escalated" | "returned" | "closed"; assignee?: string;
+  /** Set when a moderator escalated the report to Support. */ escalatedBy?: string;
 }
 export interface ReviewRecord extends AdminRecordBase {
   productTitle: string; buyerName: string; sellerName: string; rating: 1 | 2 | 3 | 4 | 5; excerpt: string; status: "visible" | "reported" | "removed";
@@ -87,7 +89,22 @@ export interface PromotionRecord extends AdminRecordBase {
   name: string; owner: string; kind: "campaign" | "discount"; appliesTo: string; value: string; funding: "tokara" | "shared" | "seller";
   startsAt: Iso; endsAt: Iso; status: "draft" | "scheduled" | "active" | "paused" | "completed";
 }
-export interface PromotionRequestRecord extends AdminRecordBase { sellerName: string; productTitle: string; discount: string; startsAt: Iso; endsAt: Iso; status: "waiting" | "approved" | "rejected" }
+/** A seller discount above the approval-free limit (30%) and up to 50%. Above 50% is refused by the server and never becomes a request. */
+export interface PromotionRequestRecord extends AdminRecordBase {
+  sellerName: string; productTitle: string; /** Display text of the discount, for example "40% off". */ discount: string; requestedPercent: number; startsAt: Iso; endsAt: Iso;
+  status: "waiting" | "approved" | "rejected";
+  /** Filled by the server when an authorised Admin decides: who, when and why. */
+  decidedBy?: string; decidedAt?: Iso; decisionReason?: string;
+}
+/** A dealer invited by a distributor (or by Tòrkárà). Verification and the price tier are separate, set only by Tòrkárà. */
+export interface DealerApplicationRecord extends AdminRecordBase {
+  businessName: string; contactName: string; country: string; invitedByName: string; invitedByReference: string;
+  status: "invited" | "submitted" | "in_review" | "verified" | "authorized" | "rejected" | "suspended";
+  /** Tier 1 to 3. Absent until an admin assigns one; an invitation or verification alone never sets it. */
+  priceTier?: 1 | 2 | 3; submittedAt?: Iso; documents: DocumentRef[];
+  /** Latest decision (approval, rejection, tier change): who, when and why. Full history is in `timeline` and the audit log. */
+  decidedBy?: string; decidedAt?: Iso; decisionReason?: string;
+}
 export interface FlashSaleRecord extends AdminRecordBase { productTitle: string; sellerName: string; discount: string; funding: "tokara" | "shared" | "seller"; endsAt: Iso; featured: boolean; status: "active" | "ended" | "removed" }
 export interface CouponRecord extends AdminRecordBase {
   code: string; discountType: "percent" | "fixed"; value: number; minimumOrder?: AdminMoney; used: number; usageLimit?: number; expiresAt?: Iso; status: "active" | "expired" | "disabled";
@@ -109,7 +126,7 @@ export interface ResourceRecords {
   shipments: ShipmentRecord; measurements: MeasurementRecord; disputes: DisputeRecord; returns: ReturnRecord; transactions: TransactionRecord;
   wallets: WalletRecord; withdrawals: WithdrawalRecord; reports: ReportRecord; reviews: ReviewRecord; feedback: HelpFeedbackRecord;
   "ad-campaigns": AdCampaignRecord; "ad-performance": AdCampaignRecord; "ad-products": AdProductRecord; "ad-bundles": AdBundleRecord; advertisers: AdvertiserRecord;
-  promotions: PromotionRecord; "promotion-requests": PromotionRequestRecord; "flash-sales": FlashSaleRecord; coupons: CouponRecord; influencers: InfluencerRecord;
+  promotions: PromotionRecord; "promotion-requests": PromotionRequestRecord; dealers: DealerApplicationRecord; "flash-sales": FlashSaleRecord; coupons: CouponRecord; influencers: InfluencerRecord;
   announcements: AnnouncementRecord; staff: StaffRecord; audit: AuditRecord;
 }
 export type ResourceKey = keyof ResourceRecords;
@@ -166,9 +183,16 @@ export interface AdminSummary {
 /* ---------- Settings ---------- */
 /** GET/PUT /admin/settings. Values that are fixed in code today and should become settings are listed in docs/ADMIN_API.md. */
 export interface AdminSettings {
-  commissionRate: number;
+  /** Percent of the discounted item price, per seller category. Changes apply to future eligible orders only. */
+  commissionRates: { merchant: number; distributor: number; individual: number; officialStore: number };
+  /** VAT rules by country (and jurisdiction where needed). Pending professional tax confirmation; never one hard-coded rate. */
   vatRates: Record<string, number>;
-  maxDiscountPercent: number;
+  /** Seller discounts: up to `maxWithoutApprovalPercent` need no approval; above it and up to `absoluteMaxPercent` need Admin approval; above `absoluteMaxPercent` is refused. `absoluteMaxPercent` is fixed at 50 and read-only. */
+  discountRules: { maxWithoutApprovalPercent: number; readonly absoluteMaxPercent: number };
+  /** Amounts in NGN above which a second, different authorised staff member must approve. */
+  approvalLimits: { refund: number; payout: number };
+  /** Platform default low-stock level (units). A seller may set their own per product. */
+  lowStockDefault: number;
   adRules: { maxCampaignsPerAdvertiser: number; sponsoredPartsPerSearch: number; sponsoredItemsPerPage: number; bundleDiscounts: { two: number; three: number; fourOrMore: number } };
 }
 

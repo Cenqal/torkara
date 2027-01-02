@@ -46,7 +46,12 @@ Query: `search, tab, page, pageSize, sort, dir`, plus filters. Response `{items,
 - `PUT /me/profile`, `POST /me/password {current,next}` (min 10 chars shown in the UI), `POST /me/identity {nin}` (stored encrypted, never echoed), `GET|PUT /me/notification-preferences`.
 
 ## Open decisions for the owner
-Approved stock-keeping thresholds for "Low stock"; listing slot maximum (currently from `listingSlots.max`); VAT switch wording; whether dealers may be invited before verification; Bachs.io deposit methods (card, transfer, USSD are placeholders in the UI).
+VAT switch wording and VAT by jurisdiction (pending professional tax confirmation); Bachs.io deposit methods (card, transfer, USSD are placeholders in the UI). Decided rules are in `docs/DECISIONS.md`.
+
+## Rules the contract now carries (docs/DECISIONS.md)
+- Products: optional `lowStockThreshold` on create/update; the server uses it or `lowStockDefault`. `stock === 0` is `out_of_stock`, a separate status; Low stock is `0 < stock <= level`.
+- Promotions: a percentage above `discountRules.maxWithoutApprovalPercent` (30) and up to 50 is created as `awaiting_approval`; above 50 is refused (422). Commission is computed on the discounted price and reversed proportionately on refunds.
+- Dealers: `POST /me/dealers {email}` only. The body has no tier. Record fields: `status` (`invited|verified|authorized|suspended|removed`, set by Tòrkárà) and `priceTier` (1 to 3, assigned by Tòrkárà). Only verified or authorized dealers can get a trade discount. Only verified distributors (and Tòrkárà admins) may invite. An invitation grants no verification or pricing: `POST /me/dealers {email}` creates an `invited` record with no tier. Tòrkárà admins verify or reject it and assign the tier in the admin Dealer applications list (`/admin/dealers`, see ADMIN_API.md); the distributor sees the result read-only.
 
 ## Remaining frontend gaps (honest)
 Still showing "not available yet" on save because no contract exists for them yet: Settings → Account/profile details, Storefront (logo, banner, bio), Community, Preferences (language/country/currency), selling preferences, VAT switch, privacy (data download, account closure), connected apps, Terms and consent status. Product editing after creation is limited to the listed actions (no full edit form yet). Service reminders and fault-code lookup were removed from My garage until a contract exists.

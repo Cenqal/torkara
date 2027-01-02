@@ -1,23 +1,32 @@
 # Business decisions (owner-approved)
 
-Each entry is binding for the backend. The UI only reflects these; the server enforces them.
+Binding for the backend. The UI only reflects these; the server enforces them.
 
-## Approved
+## Approved (2027-01-02)
 
-| Date | Decision | Detail |
-|---|---|---|
-| 2027-01-02 | Order intervention | Admin only. Support and Finance may recommend or escalate; cancelling an order in progress, forcing a refund, and releasing or reversing Shield-protected money are done by a full admin and written to the audit log. `order.intervene` stays admin-only in `lib/staff-roles.ts`. |
-| 2027-01-02 | Dual approval | Refunds and payouts above a set amount need a second, different staff member to approve. Below the limit one authorised person decides. **The amount is not set yet** (see Open). The requester can never be the approver. Actions respond `outcome: "awaiting_approval"`. |
-| 2027-01-02 | Listing slots (individual) | Fixed limit of 4. Pending, approved and live listings use a slot; sold and rejected listings free it. The server returns `listingSlots {used,max}` and rejects a fifth listing. |
-| 2027-01-02 | Low stock | Both: a platform default number (set in admin settings) that a seller can override per product with their own alert level. Low stock means stock at or below the effective level. |
-| earlier | Return and fitment window | 5 days from delivery. |
-| earlier | Conditions | New and Tokunbo (Used) only. |
-| earlier | Coupons | Platform coupons only; sellers cannot create codes. |
+**Order intervention.** Admin only (`order.intervene`). Support can investigate, communicate and escalate, but cannot change order states. Finance handles authorised financial actions. No Operations role. Every intervention records a reason and audit history.
 
-## Still open (business rules)
+**Dual approval.** Refunds above ₦100,000 and seller payouts above ₦250,000 need a second, different authorised staff member. Up to those amounts one authorised person decides. Both limits are configurable by authorised admins (`approvalLimits`). Staff cannot approve their own initiated action; the second approver must hold `money.decide`; every approval and rejection is recorded; admins cannot bypass the audit trail.
 
-1. The refund and payout amount above which a second approver is required (and whether it differs for refunds and payouts).
-2. The platform default low-stock number.
-3. Commission rate(s) and whether they differ for merchants, distributors and individuals; VAT rate per country; maximum discount percentage (UI currently reads `maxDiscountPercent`).
-4. Dealer rules: who may invite, whether invites need the distributor to be verified first, tiers, and trade-price visibility.
-5. Support, Finance and Moderator action lists: `money.decide`, `report.resolve`, `review.remove`, `delivery.manage`, `campaign.manage` are still proposals.
+**Discounts.** Approval by an authorised Admin (`promotion.approve`), recording approver, product, requested discount, decision and timestamp. Absolute maximum 50%. Up to 30% needs no approval. Above 30% and up to 50% needs Admin approval. Above 50% is prohibited. Any authorised Admin holding `promotion.approve` may approve (not a named individual). Sellers fund their own discounts; Tòrkárà-funded promotions are separate and need an approved campaign budget. Discounts are recorded against the original price.
+
+**Commission.** 5% for merchants, distributors and individual sellers; 0% for the official store. Calculated on the discounted selling price, excluding delivery. Reversed proportionately on refunds. Changes apply to future eligible orders only.
+
+**VAT.** Configurable by jurisdiction; never one hard-coded rate. Recorded separately from price and commission. Nigerian treatment is pending confirmation by a tax professional before implementation.
+
+**Low stock.** Platform default 5 units; a seller may set a level per product. Low stock when available units are at or below the level and above 0. Out of stock (0 units) is a separate status. Without an override the platform default applies.
+
+**Listing slots (individual).** Fixed limit of 4. Pending, approved and live listings use a slot.
+
+**Staff roles.** Four roles only: Admin, Support, Finance, Moderator. Permissions: `order.note` and `order.escalate` Support (internal notes and escalation only; Support cannot change order states or money); `promotion.approve` Admin only; `dealer.decide` Admin only; `report.escalate` Moderator; `money.decide` Finance; `report.resolve` Support only (a Moderator can view and investigate reports, moderate reviews and escalate reports to Support, but cannot close them; Support can return an escalated report to the moderators with a required explanation); `review.remove` Moderator (reason required, recorded, not for criticism of a seller); `delivery.manage` Support (cannot alter payment or settlement records); `campaign.manage` Admin (campaigns above approved budget need extra authorisation). Admin keeps overall authority.
+
+**Dealers.** Two separate attributes. Verification status: Invited, Verified, Authorized. Price tier: Tier 1, 2, 3. Tòrkárà independently verifies and approves dealers and assigns price tiers in the admin Dealer applications screen (`dealer.decide`, Admin only); every approval, rejection and tier change records the administrator and a required reason. An invitation grants neither verification nor pricing. Verified distributors and Tòrkárà admins may invite; the inviter is recorded. Dealer status never grants distributor privileges and stays separate from the merchant, distributor and official-store badges.
+
+**Earlier.** 5-day return and fitment window; conditions New and Tokunbo (Used) only; platform coupons only.
+
+## Backend requirements (mandatory)
+The audit trail and server-side authorization are mandatory backend requirements, specified in `docs/ADMIN_API.md` ("Mandatory backend requirements"). Every staff action, approval, rejection, tier change and discount decision must be recorded append-only with actor, time, reason and outcome; no role can bypass it. The UI never enforces security.
+
+## Still open
+1. VAT rules per jurisdiction (tax professional).
+2. `dealer.decide` is Admin only for now; widen it (for example to Moderator for verification only) if you want.

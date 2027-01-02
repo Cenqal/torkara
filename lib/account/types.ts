@@ -42,6 +42,8 @@ export interface ProductRecord extends AccountRecordBase {
   status: "draft" | "pending_review" | "approved" | "live" | "paused" | "sold" | "rejected" | "removed" | "out_of_stock"; offersCount: number;
   /** Catalogue (distributor) only. */ bulkTiers?: { minQuantity: number; unitPrice: Money }[];
   rejectionReason?: string;
+  /** Seller's own low-stock level for this product; when absent the platform default applies. Low stock: stock <= level and stock > 0. Out of stock: stock === 0. */
+  lowStockThreshold?: number;
 }
 export interface SavedRecord extends AccountRecordBase { kind: "part" | "price_drop" | "seller"; title: string; sellerName?: string; price?: Money; previousPrice?: Money; available: boolean }
 export interface VehicleRecord extends AccountRecordBase { make: string; model: string; year: number; vehicleType: string; vin?: string }
@@ -54,7 +56,7 @@ export interface AddressRecord extends AccountRecordBase { kind: "delivery" | "p
 export interface ConversationRecord extends AccountRecordBase { counterpartyName: string; subject: string; lastMessage: string; unread: boolean }
 export interface MessageRecord { reference: string; at: Iso; mine: boolean; text: string }
 export interface NotificationRecord extends AccountRecordBase { kind: "wallet" | "order" | "update"; title: string; text?: string; read: boolean; targetReference?: string }
-export interface DealerRecord extends AccountRecordBase { businessName: string; contactName: string; status: "invited" | "active" | "suspended" | "removed"; discountPercent?: number }
+export interface DealerRecord extends AccountRecordBase { businessName: string; contactName: string; /** Verification status: set by Tòrkárà, never by the invite. */ status: "invited" | "verified" | "authorized" | "suspended" | "removed"; /** Price tier 1 to 3: assigned by Tòrkárà; absent until assigned. */ priceTier?: 1 | 2 | 3; discountPercent?: number }
 export interface SellerPromotionRecord extends AccountRecordBase {
   name: string; kind: "discount" | "store_wide" | "flash_sale"; appliesTo: string; value: string; startsAt: Iso; endsAt: Iso;
   status: "awaiting_approval" | "scheduled" | "active" | "completed" | "rejected" | "ended";

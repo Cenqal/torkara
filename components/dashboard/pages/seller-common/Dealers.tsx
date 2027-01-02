@@ -7,7 +7,6 @@ import { accountService } from "@/lib/account/services";
 
 const FIELDS: readonly FormField[] = [
   { name: "email", label: "Business email", type: "email", required: true, placeholder: "dealer@company.com" },
-  { name: "tier", label: "Price tier", type: "select", required: true, options: [["1", "Tier 1"], ["2", "Tier 2"], ["3", "Tier 3"]] },
 ];
 
 export function DistributorDealers() {
@@ -20,8 +19,8 @@ export function DistributorDealers() {
       <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
         <div className="min-w-0"><AccountList key={n} role="distributor" resource="dealers" /></div>
         <Card title="Invite a dealer">
-          <AdminForm fields={FIELDS} grid="" submitLabel="Send invite" resetOnSuccess onSubmit={async (v) => { await accountService("dealers").create({ email: v.email, tier: Number(v.tier) }); setN((x) => x + 1); return { message: "Invite sent." }; }} />
-          <p className="mt-2 text-xs text-muted">Dealers buy at trade prices and pay from their Tòrkárà Wallet.</p>
+          <AdminForm fields={FIELDS} grid="" submitLabel="Send invite" resetOnSuccess onSubmit={async (v) => { await accountService("dealers").create({ email: v.email }); setN((x) => x + 1); return { message: "Invite sent." }; }} />
+          <p className="mt-2 text-xs text-muted">An invite does not verify a dealer or give trade prices. Tòrkárà verifies each dealer and sets their price tier.</p>
         </Card>
       </div>
     </>

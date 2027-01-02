@@ -72,7 +72,7 @@ function Analytics() {
 function Campaigns() {
   const [n, refresh] = useRefresh();
   const S = useAdminSettings();
-  const max = S.data?.maxDiscountPercent;
+  const rules = S.data?.discountRules;
   const create = (status: "draft" | "publish") => async (v: Record<string, string>) => {
     const r = await adminService("promotions").create({ ...v, ...num(v, "value", "sellerShare", "budget"), kind: "campaign", status }); refresh(); return r;
   };
@@ -81,7 +81,7 @@ function Campaigns() {
       <div><ResourceList key={n} resource="promotions" fixedFilters={{ kind: "campaign" }} initialTab="all" /></div>
       <Side title="Create a campaign">
         <AdminForm fields={CAMPAIGN} grid="sm:grid-cols-2" permission="campaign.manage" submitLabel="Publish" small resetOnSuccess onSubmit={create("publish")} secondary={{ label: "Save as draft", onSubmit: create("draft") }} />
-        <p className="mt-2 text-xs text-muted">Applies automatically. No coupon needed. {max !== undefined ? `Capped at ${max}% off per product. ` : ""}Shared campaigns split the cost 50/50 unless you change the seller share. Negotiation products never take part.</p>
+        <p className="mt-2 text-xs text-muted">Applies automatically. No coupon needed. {rules ? `No product can go above ${rules.absoluteMaxPercent}% off. ` : ""}Shared campaigns split the cost 50/50 unless you change the seller share. Negotiation products never take part.</p>
       </Side>
     </Split>
   );
@@ -89,12 +89,13 @@ function Campaigns() {
 
 function Discounts() {
   const S = useAdminSettings();
-  const initial = S.data ? { maxDiscountPercent: String(S.data.maxDiscountPercent) } : undefined;
+  const initial = S.data ? { maxWithoutApprovalPercent: String(S.data.discountRules.maxWithoutApprovalPercent) } : undefined;
   return (
     <Card>
       <div className="mb-3"><h2 className="font-display font-bold">All discounts on the marketplace</h2>
-        <AdminForm fields={[{ name: "maxDiscountPercent", label: "Max discount allowed (%)", type: "number", required: true, min: 1, max: 100 }]} initial={initial} grid="" permission="settings.edit" tone="outline" small submitLabel="Save rule"
-          onSubmit={(v) => settingsService.save({ maxDiscountPercent: Number(v.maxDiscountPercent) })} /></div>
+        <p className="mb-2 text-sm text-muted">Sellers can discount up to this without approval. Above it, and up to {S.data?.discountRules.absoluteMaxPercent ?? 50}%, an admin must approve. Above {S.data?.discountRules.absoluteMaxPercent ?? 50}% is not allowed.</p>
+        <AdminForm fields={[{ name: "maxWithoutApprovalPercent", label: "Approval-free discount limit (%)", type: "number", required: true, min: 1, max: 50 }]} initial={initial} grid="" permission="settings.edit" tone="outline" small submitLabel="Save rule"
+          onSubmit={(v) => settingsService.save({ discountRules: { maxWithoutApprovalPercent: Number(v.maxWithoutApprovalPercent), absoluteMaxPercent: 50 } })} /></div>
       <ResourceList resource="promotions" fixedFilters={{ kind: "discount" }} bare />
     </Card>
   );

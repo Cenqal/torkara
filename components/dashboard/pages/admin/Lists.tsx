@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { StorefrontSettings } from "../seller-common/Storefront";
 import { COUNTRIES } from "@/lib/content/countries";
-import { COMMISSION_RATE, SERVICE_VAT_RATE } from "@/lib/content/policy";
+import { SERVICE_VAT_RATE } from "@/lib/content/policy";
 import { STAFF_ROLES, STAFF_ROLE_INFO } from "@/lib/staff-roles";
 import { useAdminSettings } from "@/lib/admin/hooks";
 import { adminService, moderationService, settingsService, staffService } from "@/lib/admin/services";
@@ -48,15 +48,18 @@ export const AdminUsers = () => (
   </>
 );
 
-export const AdminSellers = () => (
+export function AdminSellers() {
+  const queues = useAdminSummary().data?.queues;
+  return (
   <>
     <DashTitle sub="Review applications, documents and store status">Merchants and distributors</DashTitle>
-    <Sub tabs={[["sellers", "Merchants and distributors"], ["applications", "Verification applications"], ["stores", "Storefronts"]]}>
-      {(k) => k === "applications" ? <ResourceList resource="applications" /> : k === "stores" ? <ResourceList resource="stores" /> : <ResourceList resource="sellers" />}
+    <Sub tabs={[["sellers", "Merchants and distributors"], ["applications", "Verification applications"], ["dealers", `Dealer applications${queues?.dealers ? ` (${queues.dealers})` : ""}`], ["stores", "Storefronts"]]}>
+      {(k) => k === "applications" ? <ResourceList resource="applications" /> : k === "dealers" ? <ResourceList resource="dealers" /> : k === "stores" ? <ResourceList resource="stores" /> : <ResourceList resource="sellers" />}
     </Sub>
     <ProfileModeration who="store" />
   </>
-);
+  );
+}
 
 export const AdminListings = () => (
   <>
@@ -193,22 +196,36 @@ export const AdminAudit = () => (
   </>
 );
 
+const reasonField: FormField = { name: "reason", label: "Reason for the change", type: "textarea", rows: 2, required: true, maxLength: 300, check: (v) => (v.length < 10 ? "Give a reason of at least 10 characters." : "") };
+const pct = (name: string, label: string): FormField => ({ name, label, type: "number", required: true, min: 0, max: 100 });
+
 export function AdminSettings() {
   const S = useAdminSettings();
-  const code = String(COMMISSION_RATE);
-  const initial = { commissionRate: S.data ? String(S.data.commissionRate) : code };
-  const fields: FormField[] = [
-    { name: "commissionRate", label: "Commission rate (%)", type: "number", required: true, min: 0, max: 100 },
-    { name: "reason", label: "Reason for the change", type: "textarea", rows: 2, required: true, maxLength: 300, check: (v) => (v.length < 10 ? "Give a reason of at least 10 characters." : "") },
-  ];
+  const d = S.data;
+  const s = (n: number | undefined) => (n === undefined ? "" : String(n));
   return (
     <>
       <DashTitle sub="Applies across the whole site">Platform settings</DashTitle>
-      <div className="grid items-start gap-5 lg:max-w-xl">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title="Sales commission">
-          <p className="text-sm text-muted">Taken automatically from the item price of each sale when the order is released to the seller. Not taken on refunded orders. Orders already placed keep the rate they were placed at.</p>
-          <AdminForm fields={fields} initial={initial} grid="" permission="settings.edit" submitLabel="Save commission rate"
-            onSubmit={(v) => settingsService.save({ commissionRate: Number(v.commissionRate) }, v.reason)} />
+          <p className="text-sm text-muted">Percent of the discounted item price of each sale, taken automatically when the order is released to the seller. Delivery is not included. A refund reverses the matching commission. Orders already placed keep the rate they were placed at.</p>
+          <AdminForm key={d ? "c1" : "c0"} fields={[pct("merchant", "Merchants (%)"), pct("distributor", "Distributors (%)"), pct("individual", "Individual sellers (%)"), pct("officialStore", "Official store (%)"), reasonField]}
+            initial={d ? { merchant: s(d.commissionRates.merchant), distributor: s(d.commissionRates.distributor), individual: s(d.commissionRates.individual), officialStore: s(d.commissionRates.officialStore) } : undefined}
+            grid="sm:grid-cols-2" permission="settings.edit" submitLabel="Save commission rates"
+            onSubmit={(v) => settingsService.save({ commissionRates: { merchant: Number(v.merchant), distributor: Number(v.distributor), individual: Number(v.individual), officialStore: Number(v.officialStore) } }, v.reason)} />
+        </Card>
+        <Card title="Approval limits">
+          <p className="text-sm text-muted">Above these amounts a second, different authorised staff member must approve. Nobody can approve their own request. Every approval and rejection is recorded.</p>
+          <AdminForm key={d ? "a1" : "a0"} fields={[{ name: "refund", label: "Refunds above (NGN)", type: "number", required: true, min: 0 }, { name: "payout", label: "Seller payouts above (NGN)", type: "number", required: true, min: 0 }, reasonField]}
+            initial={d ? { refund: s(d.approvalLimits.refund), payout: s(d.approvalLimits.payout) } : undefined}
+            grid="sm:grid-cols-2" permission="settings.edit" submitLabel="Save approval limits"
+            onSubmit={(v) => settingsService.save({ approvalLimits: { refund: Number(v.refund), payout: Number(v.payout) } }, v.reason)} />
+        </Card>
+        <Card title="Low stock">
+          <p className="text-sm text-muted">A product is Low stock when its available units are at or below its alert level. Sellers can set their own level per product; this is the default. A product with no units left is Out of stock.</p>
+          <AdminForm key={d ? "l1" : "l0"} fields={[{ name: "lowStockDefault", label: "Default alert level (units)", type: "number", required: true, min: 0 }, reasonField]}
+            initial={d ? { lowStockDefault: s(d.lowStockDefault) } : undefined} grid="" permission="settings.edit" submitLabel="Save default"
+            onSubmit={(v) => settingsService.save({ lowStockDefault: Number(v.lowStockDefault) }, v.reason)} />
         </Card>
       </div>
       <div className="mt-5"><Card title="Supported markets">

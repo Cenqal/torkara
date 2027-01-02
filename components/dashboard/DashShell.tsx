@@ -85,7 +85,7 @@ function DashFrame({ role, children, logoUrl }: { role: DashRole; children: Reac
           </div>
           <nav className="mt-4 flex flex-col gap-1" aria-label="Dashboard">
             {items.map((n) => (
-              <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} badge={role === "admin" ? queues?.[n.slug] : undefined} />
+              <SbRow key={n.slug} icon={n.icon} label={n.label} href={dashHref(role, n.slug)} on={n.slug === current.slug && (n.slug !== "" || rest === "")} badge={role === "admin" && queues ? (queues[n.slug] ?? 0) + (n.slug === "sellers" ? queues.dealers ?? 0 : 0) : undefined} />
             ))}
           </nav>
           <div className="mt-auto space-y-1 border-t border-line pt-3 lg:mt-6">
