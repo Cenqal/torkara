@@ -14,3 +14,6 @@ Sponsored search (paid plan, the "Sponsored search" ad product):
 - Rate-limit `/search/suggest` per IP/session; never return hidden, suspended or unpublished sellers or products; people only for signed-in requests.
 
 Until the endpoint exists nothing drops down (no placeholder notice); search still works with Enter or the button. When connected and nothing matches, the box says "No quick matches yet."
+
+## Featured stores on the sellers directory
+`/sellers` (merchants, distributors, individuals) shows a "Featured stores" block above the list for stores on a paid featured-storefront plan, labelled "Sponsored", up to 3, narrowed by the seller-type filter (a merchant-only view shows only featured merchants, and so on). Data: `GET /sellers/featured` → `Seller[]`, chosen and ordered by the server with the same rules as sponsored search (live, paid, seller in good standing, one placement per advertiser). The organic list must not repeat a featured store. Impressions and clicks are counted by the server.

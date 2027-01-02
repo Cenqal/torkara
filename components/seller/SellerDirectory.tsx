@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Seller, SellerKind } from "@/lib/types";
+import { SponsoredStores } from "@/components/home/AdSections";
 import { GhostSellerCard, SellerCard } from "./SellerCard";
 
 const OPTIONS: [string, string][] = [
@@ -10,9 +11,11 @@ const OPTIONS: [string, string][] = [
   ["individual", "Individuals"],
 ];
 
-export function SellerDirectory({ sellers }: { sellers: Seller[] }) {
+/** `sponsored` are the paid featured stores, already chosen and ordered by the server; they are filtered here only by the seller-type choice. */
+export function SellerDirectory({ sellers, sponsored = [] }: { sellers: Seller[]; sponsored?: Seller[] }) {
   const [kind, setKind] = useState<"all" | SellerKind>("all");
   const list = sellers.filter((s) => kind === "all" || s.kind === kind);
+  const featured = sponsored.filter((s) => kind === "all" || s.kind === kind);
   return (
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       <div className="pn h-fit">
@@ -26,6 +29,8 @@ export function SellerDirectory({ sellers }: { sellers: Seller[] }) {
           </select>
         </label>
       </div>
+      <div className="min-w-0">
+      <SponsoredStores stores={featured} />
       {list.length === 0 ? (
         <div className="relative">
           <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3" aria-hidden="true">
@@ -41,6 +46,7 @@ export function SellerDirectory({ sellers }: { sellers: Seller[] }) {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

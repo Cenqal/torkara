@@ -130,3 +130,23 @@ export function SponsoredSearch({ parts }: { parts: Product[] }) {
     </div>
   );
 }
+
+/** Paid featured-store placements on the sellers directory, above the organic list. Renders nothing when there are none. */
+export function SponsoredStores({ stores, limit = 3 }: { stores: Seller[]; limit?: number }) {
+  if (!stores.length) return null;
+  return (
+    <div className="mb-6">
+      <SponsoredSection title="Featured stores" note="Stores that chose to be featured. Other sellers follow below.">
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+          {stores.slice(0, limit).map((s) => (
+            <Link key={s.id} href={`/store/${s.id}`} className="flex items-center gap-3 rounded-2xl border border-[#F7D26A] bg-panel p-4 transition hover:shadow-lg">
+              <Avatar name={s.name} kind={s.kind} src={s.avatarUrl} className="h-14 w-14 text-lg" />
+              <span className="min-w-0 flex-1"><span className="block"><SponsoredLabel /></span><b className="mt-1 block truncate font-display">{s.name}</b>{s.tagline && <span className="block truncate text-sm text-muted">{s.tagline}</span>}</span>
+              <Icon name="arrow-right" size={18} />
+            </Link>
+          ))}
+        </div>
+      </SponsoredSection>
+    </div>
+  );
+}

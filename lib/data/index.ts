@@ -54,3 +54,7 @@ export async function listNotifications(): Promise<import("@/lib/types").AppNoti
 export async function listSponsoredSearch(_q: string): Promise<Product[]> {
   return [];
 }
+/** Paid featured stores for the sellers directory (merchants and distributors on a featured-storefront plan), chosen and ordered by the server. */
+export async function listSponsoredSellers(): Promise<Seller[]> {
+  return [];
+}
