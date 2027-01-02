@@ -32,7 +32,7 @@ export function PaymentsSection({ role }: { role: DashRole }) {
     { name: "bankName", label: "Bank", required: true },
     { name: "accountNumber", label: "Account number", required: true, maxLength: 10, check: (v) => (/^\d{10}$/.test(v) ? "" : "Enter the 10-digit account number.") },
     { name: "holderName", label: "Account holder name", required: true },
-    { name: "pin", label: "Wallet PIN", type: "password", required: true, maxLength: 4, check: (v) => (/^\d{4}$/.test(v) ? "" : "Enter your 4-digit PIN.") },
+    { name: "pin", label: "Wallet PIN", type: "pin", required: true, check: (v) => (/^\d{4}$/.test(v) ? "" : "Enter your 4-digit PIN.") },
   ];
   const remove = async (ref: string) => {
     try { await accountService("bank-accounts").remove(ref); w.reload(); toast.success("Account removed."); } catch (e) { toast.error(errorText(e)); }

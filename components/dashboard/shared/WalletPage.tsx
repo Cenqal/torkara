@@ -22,7 +22,7 @@ export function WalletPage({ role }: { role: DashRole }) {
   const withdraw: readonly FormField[] = [
     { name: "account", label: "Saved account", type: "select", required: true, options: accounts.map((a) => [a.reference, `${a.bankName} · ${a.accountMasked}`] as const) },
     { name: "amount", label: "Amount (NGN)", type: "number", required: true, min: 100, check: (v) => (info && Number(v) > info.balance.amount ? "That is more than your available balance." : "") },
-    { name: "pin", label: "Wallet PIN", type: "password", required: true, maxLength: 4, check: (v) => (/^\d{4}$/.test(v) ? "" : "Enter your 4-digit PIN.") },
+    { name: "pin", label: "Wallet PIN", type: "pin", required: true, check: (v) => (/^\d{4}$/.test(v) ? "" : "Enter your 4-digit PIN.") },
   ];
   return (
     <>

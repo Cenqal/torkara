@@ -135,11 +135,11 @@ export function Field({ label, type = "text", placeholder, hint, disabled, name,
     </label>
   );
 }
-export function SelectField({ label, options, disabled, required }: { label: string; options: readonly string[]; disabled?: boolean; required?: boolean }) {
+export function SelectField({ label, options, disabled, required, name }: { label: string; options: readonly string[]; disabled?: boolean; required?: boolean; name?: string }) {
   return (
     <label className="mt-3 block text-sm text-muted">
       {label}{required && <Req />}
-      <select className="fld" disabled={disabled} required={required} defaultValue={required ? "" : undefined}>
+      <select className="fld" name={name} disabled={disabled} required={required} defaultValue={required ? "" : undefined}>
         {required && <option value="" disabled>Choose…</option>}
         {options.map((o) => <option key={o}>{o}</option>)}
       </select>

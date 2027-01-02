@@ -1,4 +1,5 @@
 "use client";
+import { PinBoxes } from "@/components/ui/PinBoxes";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "@/lib/admin/api";
 import type { ActionResponse, AdminMoney, Iso } from "@/lib/admin/types";
@@ -23,7 +24,7 @@ export function errorText(e: unknown, fallback = "Something went wrong. Try agai
 
 /* ---------- Form fields ---------- */
 export interface FormField {
-  name: string; label: string; type?: "text" | "email" | "number" | "date" | "textarea" | "select" | "password";
+  name: string; label: string; type?: "text" | "email" | "number" | "date" | "textarea" | "select" | "password" | "pin";
   options?: readonly (readonly [value: string, label: string])[];
   required?: boolean; min?: number; max?: number; maxLength?: number; placeholder?: string; rows?: number;
   /** Extra rule: return an error message or "". */
@@ -55,8 +56,9 @@ export function FieldControl({ f, value, error, onChange }: { f: FormField; valu
   const common = { id, "aria-invalid": !!error || undefined, "aria-describedby": error ? `${id}-e` : undefined, required: f.required, className: "fld" } as const;
   return (
     <div className="mt-3 text-sm text-muted">
-      <label htmlFor={id}>{f.label}{f.required && <Req />}</label>
-      {f.type === "textarea" ? <textarea {...common} rows={f.rows ?? 4} maxLength={f.maxLength} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+      <label htmlFor={f.type === "pin" ? undefined : id}>{f.label}{f.required && <Req />}</label>
+      {f.type === "pin" ? <PinBoxes id={id} label={f.label} value={value} onChange={onChange} invalid={!!error} />
+        : f.type === "textarea" ? <textarea {...common} rows={f.rows ?? 4} maxLength={f.maxLength} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
         : f.type === "select" ? (
           <select {...common} value={value} onChange={(e) => onChange(e.target.value)}>
             <option value="" disabled>Choose…</option>
