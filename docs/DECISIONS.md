@@ -24,6 +24,8 @@ Binding for the backend. The UI only reflects these; the server enforces them.
 
 **Authentication (2027-01-02).** Server-side sessions in HttpOnly cookies. Customers and sellers: 24 hours idle, 7 days absolute; staff: 2 hours idle, 8 hours absolute (owner's answer read as idle and absolute; confirm if you meant otherwise). Authenticator-app second factor required for all staff. The dashboard needs only a verified email and accepted terms; the wallet PIN, identity (NIN) and seller verification are asked when needed. Email verification is a 6-digit code. A seller may submit without verifying, but the application is reviewed only after the email is verified. Email provider: Resend. No phone or SMS verification is required. Full contract: `docs/AUTH_API.md`.
 
+**Sponsored search (2027-01-02).** Merchants on a paid sponsored-search plan have their parts shown first when buyers search, in the header suggestions and on the search results page, always labelled "Sponsored". Up to 3 sponsored parts, one per advertiser (the admin "search max" rule). Ranking and eligibility are decided by the server only. Contract: `docs/SEARCH_API.md`.
+
 **Earlier.** 5-day return and fitment window; conditions New and Tokunbo (Used) only; platform coupons only.
 
 ## Backend requirements (mandatory)
