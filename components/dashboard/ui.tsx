@@ -9,11 +9,11 @@ import { cx } from "@/lib/cx";
 export function DashTitle({ children, actions, sub }: { children: ReactNode; actions?: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 basis-[19rem]">
         <h1 className="font-display text-3xl font-extrabold">{children}</h1>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 max-sm:w-full">{actions}</div>}
     </div>
   );
 }
