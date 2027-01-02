@@ -22,7 +22,7 @@ const WHY = [
   ["Paid safely", "Each payment is protected for five days after delivery, then the seller’s proceeds are released."],
 ] as const;
 const HOW = [["Sign up", "Create your seller account."], ["Verify business", "KYB checks on your documents."], ["List parts", "Add the vehicle type, system category and price."], ["Get paid", "Withdraw from your wallet."]] as const;
-const CHECKS = ["Business name and country", "Address and contact", "Verification documents", "Where you ship"];
+const CHECKS = ["Your business and country", "Owner and sign-in details", "What you sell and where you ship", "Verification documents"];
 
 export default function SellerCenterPage() {
   return (
@@ -35,8 +35,8 @@ export default function SellerCenterPage() {
             <p className="text-lg text-[#C9D4F5]">Reach buyers, mechanics and fleets. Sell at a fixed price or take offers, run your own promotions, get paid into your wallet and earn your blue or gold tick.</p>
           </div>
           <div className="rounded-[24px] bg-panel p-6 text-ink">
-            <h2 className="font-display text-xl font-extrabold">Open your store, one question at a time</h2>
-            <p className="my-2 text-sm text-muted">10 short questions. Your progress saves as you go, so you can finish later.</p>
+            <h2 className="font-display text-xl font-extrabold">Open your store in four short steps</h2>
+            <p className="my-2 text-sm text-muted">Four short steps, with a check of your answers before you submit.</p>
             <ul className="mb-4 space-y-1 text-sm">
               {CHECKS.map((c) => (
                 <li key={c} className="flex items-center gap-2"><span className="text-brand"><Icon name="check" size={16} /></span>{c}</li>

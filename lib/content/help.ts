@@ -308,19 +308,13 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
   "open-a-seller-account",
   "selling-on-torkara",
   "How to open a seller account",
-  "Ten short questions, one at a time.",
+  "Four short steps, then we verify your business.",
   [
-   "Go to Seller Center and select Start sign-up. You answer one question per screen, and your progress is saved so you can finish later.",
-   "1. Seller type: merchant or distributor.",
-   "2. Business name.",
-   "3. Country and currency.",
-   "4. Business address.",
-   "5. Phone and email.",
-   "6. Your password.",
-   "7. The vehicle systems your parts belong to, such as Engine, Braking or Suspension.",
-   "8. Verification documents.",
-   "9. The countries you ship to.",
-   "10. Review and submit.",
+   "Go to Seller Center and select Start sign-up. The questions are grouped into four steps, each on its own screen. You can go back to an earlier step to change an answer. Your answers stay on the page while you fill them in, so finish in one visit.",
+   "Step 1, Your business: choose merchant or distributor, then enter your business name, your store username, and your country and currency.",
+   "Step 2, Owner and sign-in: the owner’s first and last name and gender, your business email and phone number, and the password you will use to sign in to Seller Center.",
+   "Step 3, What you sell: the vehicle systems your parts belong to, such as Engine, Braking or Suspension, and where you ship: your country only, selected countries, or all supported countries.",
+   "Step 4, Verify and submit: say how your business is registered, upload your business documents (KYB) and the owner’s ID documents (KYC), check your answers and agree to the seller terms. The documents we ask for depend on your business country.",
    "After you submit, we verify your business. You can set up your wallet and draft listings while you wait. Your store goes live once you are verified."
   ]
  ],
@@ -362,7 +356,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
    "- Normal product: buyers add it to the cart and pay your price.",
    "- Negotiation: buyers send their own price. You accept, reject or counter, and they can answer your counter. Negotiation products are not included in discounts or flash sales.",
    "Distributors can also add wholesale items from Catalogue with a minimum order quantity.",
-   "Label parts honestly as genuine, OEM, aftermarket or used. You can change a product’s listing method later from Inventory."
+   "Label the condition honestly as New or Tokunbo (Used). You can change a product’s listing method later from Inventory."
   ]
  ],
  [
@@ -432,10 +426,11 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
   "create-an-account",
   "account-and-settings",
   "Create an account",
-  "Sign up as a buyer in a minute.",
+  "Sign up for an individual account in a minute.",
   [
-   "Select the account icon in the header and choose Sign up. Enter your name, email address, phone number (optional) and password. Your country sets your currency, and you can change it.",
-   "Dashboards, your wallet and messages are only available to signed-in accounts. Sellers sign up through Seller Center and get a merchant or distributor dashboard."
+   "Select the account icon in the header and choose Sign up, or continue with Google. Enter your first and last name, a username, your gender, your email address, your phone number (optional) and a password, then select Create account. Your username can never be changed.",
+   "The first time you sign in, you review and accept the Terms of Use and the Privacy Policy and confirm that you are 18 or older. An individual account can buy parts and can also list parts for sale.",
+   "Dashboards, your wallet and messages are only available to signed-in accounts. Businesses sign up through Seller Center and get a merchant or distributor dashboard."
   ]
  ],
  [
